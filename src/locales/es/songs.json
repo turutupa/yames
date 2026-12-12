@@ -63,6 +63,7 @@
       "body": "Abre un archivo de Guitar Pro o MusicXML y Yames te enseña la tablatura, lleva el tiempo y te sigue. Suelta el archivo en cualquier parte de esta pantalla, o elige uno.",
       "private": "El archivo se queda en este dispositivo. No se sube nada.",
       "bodyShort": "Guitar Pro o MusicXML. Suelta el archivo en cualquier parte de esta pantalla, o elige uno.",
+      "what": "Los dos son archivos de tablatura. La mayoría de las webs de tablaturas y muchos libros de método los ofrecen para descargar.",
       "bodyMobile": "Abre un archivo de Guitar Pro o MusicXML y Yames te enseña la tablatura, lleva el tiempo y te sigue.",
       "stays": "Se queda en este dispositivo, y Yames guarda su propia copia."
     },
@@ -391,7 +392,9 @@
       "notationNote": "Mostrar también el pentagrama sobre la tablatura",
       "bigger": "Más grande",
       "smaller": "Más pequeño",
-      "size": "Tamaño"
+      "size": "Tamaño",
+      "fit": "Ajustar",
+      "fitNote": "Ajustar la tablatura al escenario (Ctrl/⌘ + rueda sobre la música cambia el tamaño por pasos)"
     },
     "clickChip": "Clic",
     "clickNote": "Marca el pulso sobre la canción. Empieza apagado si el archivo trae su propia banda.",

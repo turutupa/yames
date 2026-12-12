@@ -216,6 +216,8 @@
       "noMidi": "Nie wykryto urządzeń MIDI",
       "audioInputHint": "Czego słucha Yames. Według tego oceniane są nagrania.",
       "audioOutputHint": "Gdzie grają klik i zespół",
+      "clickSound": "Dźwięk kliku",
+      "clickSoundHint": "Klik w sesjach i w narzędziach.",
       "midiHint": "Przełącznik nożny lub kontroler, by mieć wolne ręce"
     },
     "hotkeys": {

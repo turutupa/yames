@@ -79,6 +79,7 @@
     "countIn": "Giriş sayımı",
     "backToStart": "Başa dön",
     "setUpInput": "Girişi ayarla",
+    "inputDone": "Bitti",
     "inputNamed": "Giriş: {{name}}"
   },
   "rail": {

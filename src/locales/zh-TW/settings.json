@@ -216,6 +216,8 @@
       "noMidi": "未偵測到 MIDI 裝置",
       "audioInputHint": "Yames 聽到的聲音。錄音片段據此評分。",
       "audioOutputHint": "節拍聲和樂隊從哪裡播放",
+      "clickSound": "節拍聲",
+      "clickSoundHint": "課程和各個工具裡的節拍聲。",
       "midiHint": "腳踏開關或控制器，解放雙手"
     },
     "hotkeys": {

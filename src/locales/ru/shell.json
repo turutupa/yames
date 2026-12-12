@@ -79,6 +79,7 @@
     "countIn": "Отсчёт",
     "backToStart": "В начало",
     "setUpInput": "Настроить вход",
+    "inputDone": "Готово",
     "inputNamed": "Вход: {{name}}"
   },
   "rail": {

@@ -1459,14 +1459,14 @@
      to their right, instead of pinned to the window's edge ~600px away. */
   body .settings-timeline[data-anchored] {
     right: auto;
-    left: var(--stl-left);
+    left: var(--stl-left, auto);
     align-items: flex-start;
   }
 
   .settings-timeline[data-anchored] .stl-tooltip {
     right: auto;
     left: calc(100% + 10px);
-    max-width: calc(100vw - var(--stl-left) - 40px);
+    max-width: calc(100vw - var(--stl-left, 0px) - 40px);
   }
 }
 

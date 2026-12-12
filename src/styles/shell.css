@@ -312,7 +312,7 @@
    (w3-polish2 item 2). The mic is plain; the name is the chip's ink. */
 button.context-chip-input[data-off] {
   cursor: pointer;
-  background: var(--ui-panel);
+  background: var(--bg-panel);
   color: var(--text-secondary);
 }
 button.context-chip-input[data-off] .context-chip-label {

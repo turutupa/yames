@@ -79,6 +79,7 @@
     "countIn": "Aftellen",
     "backToStart": "Terug naar het begin",
     "setUpInput": "Ingang instellen",
+    "inputDone": "Klaar",
     "inputNamed": "Ingang: {{name}}"
   },
   "rail": {

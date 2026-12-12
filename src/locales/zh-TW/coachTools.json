@@ -195,7 +195,8 @@
         "alreadySubdivision": "已經是每拍 {{subdivision}} 下了。",
         "alreadySetting": "{{key}}已經是{{value}}了。",
         "alreadyGoal": "那已經是你的目標了。",
-        "loopHere": "循環要在一次練習中、兩遍之間，從某個練習開始。"
+        "loopHere": "循環要在一次練習中、兩遍之間，從某個練習開始。",
+        "tempoRange": "這個練習的速度從 {{min}} 到 {{max}} BPM。"
       },
       "notWiredYet": "應用程式暫時還不能在這裡做到。",
       "refused": {
@@ -249,7 +250,8 @@
           "unreadable": "讀不了今天的收尾，所以什麼也沒復原。",
           "failed": "剛才儲存不了今天的收尾，所以它保持原樣。"
         }
-      }
+      },
+      "loopWraps_other": "這個練習有 {{count}} 小節，所以第{{asked}}小節又是第{{bar}}小節。"
     },
     "yours": {
       "input": "這個由你來決定。教練從不開關輸入。工具裡的「聆聽」和練習列可以開關，輸入在設定裡。",

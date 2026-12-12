@@ -111,6 +111,24 @@ export type WizardLearningEnv = {
   setGrading?: (next: GradingChoice) => void;
 };
 
+/**
+ * How a step wants the shell's footer to look (w3-setup D, 2026-12-11). The
+ * shell owns the footer so Back and the right-hand button sit at the same
+ * place on every step; a step only says what goes in it.
+ *   - `right`: what the right-hand slot is. "next" (the default) is the solid
+ *     Next; "skip" is a tonal Skip in the same box, for a step where Next and
+ *     Skip would do the same thing (Hear it work before a Take). Enter and →
+ *     follow the slot.
+ *   - `skip`: the extra button left of the slot. Leave it out for the
+ *     shell's default (a plain Skip on most steps), `null` for none, or a
+ *     label (and test id) of the step's own ("Skip, I'll set this up later").
+ *     It always means SKIP_STEP.
+ */
+export type WizardFooterLook = {
+  right?: "next" | "skip";
+  skip?: { label: string; testId?: string } | null;
+};
+
 export type WizardEnv = {
   /** App version, for the W0 footer. */
   appVersion: string;
@@ -185,14 +203,22 @@ export type WizardEnv = {
    * the step changes, so a step that never calls it is always advanceable.
    */
   setNextEnabled: (enabled: boolean) => void;
+  /**
+   * The footer's look for this step (see `WizardFooterLook`); `null` puts the
+   * shell's default back. Reset when the step changes, like `setNextEnabled`.
+   */
+  setFooter: (look: WizardFooterLook | null) => void;
   /** Jump to a step (W7 summary rows). */
   jumpTo: (id: StepId) => void;
   /** "Just give me the click" — end the wizard, skipping everything left. */
   skipAll: () => void;
   /** W0 → first step. */
   startSetup: () => void;
-  /** Close the wizard (W7 "Start practicing"). */
-  finish: () => void;
+  /**
+   * Close the wizard (W7). `then: "session"` asks the app to start the first
+   * Session once the wizard has closed (the desktop's "Start my Session").
+   */
+  finish: (then?: "session") => void;
   /** Wired by O6. The W7 tour button is hidden while this is undefined. */
   onRequestTour?: () => void;
   /**

@@ -34,7 +34,8 @@ async function send(page: Page, panel: string, text: string) {
   await page.locator(`${panel} [data-testid=ask-send]`).click();
 }
 
-const turns = (page: Page, panel: string) => page.locator(`${panel} .ask-thread .ask-turn`);
+// A model-off pointer (leg w3-askoff) is its own turn, drawn as a tool turn.
+const turns = (page: Page, panel: string) => page.locator(`${panel} .ask-thread :is(.ask-turn, .ask-pointer)`);
 const lastCard = (page: Page, panel: string) => page.locator(`${panel} [data-testid=ask-card]`).last();
 
 /** Sends fixture questions until one is answered by a quoted passage; returns it. */

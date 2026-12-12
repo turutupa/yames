@@ -79,6 +79,7 @@
     "countIn": "Einzähler",
     "backToStart": "Zurück zum Anfang",
     "setUpInput": "Eingang einrichten",
+    "inputDone": "Fertig",
     "inputNamed": "Eingang: {{name}}"
   },
   "rail": {

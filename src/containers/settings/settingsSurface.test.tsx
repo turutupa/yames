@@ -224,10 +224,22 @@ describe("Devices", () => {
     for (const key of [
       "settings.devices.audioOutput",
       "settings.devices.audioInput",
+      "settings.devices.clickSound",
       "settings.devices.midi",
     ]) {
       expect(section.textContent).toContain(t(key));
     }
+  });
+
+  // w3-setup E1: the click's sound has a home in Settings, and it is the
+  // engine's own value (the Metronome's chip writes the same one).
+  it("chooses the click's sound, through the engine", async () => {
+    await inSettings();
+    const row = document.querySelector<HTMLElement>("#settings-click-sound")!;
+    expect(row).toBeTruthy();
+    fireEvent.click(within(row).getByRole("button", { expanded: false }));
+    fireEvent.click(within(row).getByRole("option", { name: /Wood/ }));
+    await waitFor(() => expect(wasInvoked("set_sound_type", { soundType: "wood" })).toBe(true));
   });
 
   it("can open the input test from here", async () => {

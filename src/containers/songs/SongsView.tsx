@@ -95,7 +95,7 @@ import { SongSpeed } from "./SongSpeed";
 import { SongStripMore } from "./SongStripMore";
 import { useStageIsNarrow } from "./useStageIsNarrow";
 import { useStageView } from "./useStageView";
-import { ZOOM_MAX, ZOOM_MIN } from "../../songs/stageView";
+import { fitLabel, STEP_MAX, STEP_MIN } from "../../songs/stageView";
 import { SONG_FILE_EXTENSIONS } from "../../songs/types";
 import { buildSchedule, meterAt, rangeTicks, sectionRange } from "../../songs/schedule";
 import { portionRange } from "../../songs/selection";
@@ -810,26 +810,52 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
   /** The same facts, as a list of their own, for wherever they fold to. */
   const factsList = facts ? <dl className="songs-facts">{facts}</dl> : null;
 
-  /** How big the music is drawn. On the bar, or in its overflow. */
+  /**
+   * How big the music is drawn: [−] [Fit] [+] (w3-sizes I.1). On the bar, or
+   * in its overflow.
+   *
+   * Fitted by default. "Fit" is the chosen chip while the player is on it;
+   * off it the chip says by how much ("Fit +3", "Fit −1", from the step and
+   * never from the scale) and pressing it goes back. The chip keeps the width
+   * of its longest label, so the + under the hand does not move as it is
+   * pressed again (`.songs-fit-chip`).
+   */
+  const fitWord = t("songs.view.fit");
   const zoomControls = (
-    <div className="songs-zoom">
+    <div className="songs-zoom" data-step={stage.view.step}>
       <button
         type="button"
         className="songs-chip songs-zoom-btn"
         aria-label={t("songs.view.smaller")}
         title={t("songs.view.smaller")}
-        disabled={stage.view.zoom <= ZOOM_MIN}
-        onClick={() => stage.zoom(-1)}
+        disabled={stage.view.step <= STEP_MIN}
+        onClick={() => stage.step(-1)}
       >
         −
+      </button>
+      <button
+        type="button"
+        className="songs-chip songs-fit-chip"
+        data-active={stage.view.step === 0 ? "" : undefined}
+        aria-pressed={stage.view.step === 0}
+        title={t("songs.view.fitNote")}
+        onClick={stage.fit}
+      >
+        <span className="songs-fit-label">{fitLabel(fitWord, stage.view.step)}</span>
+        <span className="songs-fit-sizer" aria-hidden="true">
+          {fitLabel(fitWord, STEP_MAX)}
+        </span>
+        <span className="songs-fit-sizer" aria-hidden="true">
+          {fitLabel(fitWord, STEP_MIN)}
+        </span>
       </button>
       <button
         type="button"
         className="songs-chip songs-zoom-btn"
         aria-label={t("songs.view.bigger")}
         title={t("songs.view.bigger")}
-        disabled={stage.view.zoom >= ZOOM_MAX}
-        onClick={() => stage.zoom(1)}
+        disabled={stage.view.step >= STEP_MAX}
+        onClick={() => stage.step(1)}
       >
         +
       </button>
@@ -990,6 +1016,10 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
           {/* A phone has no drag and drop, so its line does not offer one
               (w3-polish2 item 14). */}
           <p className="songs-empty-body">{t(IS_MOBILE ? "songs.empty.bodyMobile" : "songs.empty.bodyShort")}</p>
+          {/* What those two are and where players get them (w3-setup F2):
+              one quieter line. It names no tab site, as "Find a tab for it"
+              names none; a locale test holds every language to that. */}
+          <p className="songs-empty-what">{t("songs.empty.what")}</p>
           <button
             type="button"
             className="songs-btn songs-btn-primary"
@@ -1054,7 +1084,7 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
                   onClear={session.clearSelection}
                   playhead={session.playFrom}
                   view={stage.view}
-                  onZoom={stage.zoom}
+                  onZoom={stage.step}
                 />
               </Suspense>
             </div>

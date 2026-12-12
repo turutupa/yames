@@ -80,6 +80,7 @@ import "../../styles/transitions.css";
 import "../../styles/evaluation.css";
 import type { BrainTier, InstrumentId, ModelTier, Preset, Setlist, Subdivision } from "../../types";
 import { OnboardingWizard } from "../onboarding/OnboardingWizard";
+import { InputSetupSheet } from "./InputSetupSheet";
 import type { WizardCoachEnv, WizardEvaluationEnv, WizardLearningEnv } from "../onboarding/WizardContext";
 import { FinishSetupChip } from "../onboarding/FinishSetupChip";
 import { useOnboarding } from "../onboarding/useOnboarding";
@@ -159,6 +160,7 @@ import { useSongsSession } from "./hooks/useSongsSession";
 import { isLearnTab, isPlayTab, sessionIsTheView, type PlayTab } from "./hooks/useTabRouting";
 import { useSessionRun } from "../session/hooks/useSessionRun";
 import { startSessionInput } from "../../session/inputStart";
+import { startAfterWizard } from "./startAfterWizard";
 import { useSessionPedal } from "../session/hooks/useSessionPedal";
 import { TodayView } from "../session/TodayView";
 import { ChosenTodayParts } from "../session/ChosenTodayParts";
@@ -1600,6 +1602,12 @@ export function MainWindow() {
     ],
   );
 
+  // The header's input chip opens a short sheet with the wizard's input setup
+  // (w3-setup F1), fed the same narrowed evaluation hook as the wizard.
+  const [inputSheetOpen, setInputSheetOpen] = useState(false);
+  const openInputSheet = useCallback(() => setInputSheetOpen(true), []);
+  const closeInputSheet = useCallback(() => setInputSheetOpen(false), []);
+
   // The voice question W4 leaves open, asked when the voices actually land.
   const voicePrompt = IS_MOBILE ? null : useVoicePrompt();
   const openVoiceSettings = useCallback(() => {
@@ -1635,8 +1643,11 @@ export function MainWindow() {
   // "Run setup again" from Settings: a run closed early (Esc on its welcome
   // screen) goes back to Settings rather than to the tab behind it (P1-6).
   const wizardFromSettingsRef = useRef(false);
+  // W7's "Start my Session" (desktop; w3-setup D): the first Session starts
+  // once the wizard has closed onto Today (the effect below).
+  const [startAfterWizardOn, setStartAfterWizard] = useState(false);
   const handleWizardFinish = useCallback(
-    (outcome: "completed" | "skipped" | "closed") => {
+    (outcome: "completed" | "skipped" | "closed", then?: "session") => {
       const fromSettings = wizardFromSettingsRef.current;
       wizardFromSettingsRef.current = false;
       void stopSoftClick().then(() => {
@@ -1663,6 +1674,7 @@ export function MainWindow() {
         // early stays where it was.
         if (outcome === "completed") {
           setBpm(SOFT_CLICK_BPM);
+          if (then === "session") setStartAfterWizard(true);
           setView("today");
         } else if (outcome === "skipped") {
           setView("beat");
@@ -1673,6 +1685,15 @@ export function MainWindow() {
     },
     [stopSoftClick, applyInstrument, setView],
   );
+  // The first Session, started where Today's own Start would start it. If
+  // there is no plan, or the run holds it (`startToday` says "held"), the
+  // player is simply on Today with its Start button.
+  useEffect(() => {
+    const next = startAfterWizard(startAfterWizardOn, view, sessionRun.run.phase, sessionRun.plan.steps.length);
+    if (next.clear) setStartAfterWizard(false);
+    if (!next.start) return;
+    sessionRun.actions.startToday();
+  }, [startAfterWizardOn, view, sessionRun.run.phase, sessionRun.plan, sessionRun.actions]);
 
   // Tab switching and settings are handled by the unified dispatcher via keyBindings
   const soundDropdownRef = useRef<HTMLDivElement>(null);
@@ -2738,7 +2759,9 @@ export function MainWindow() {
           /* On the pages that plan graded work, the input chip is also the way
              to set it up while it is off (UX audit TODAY-10). */
           onSetUpInput={
-            view === "today" || view === "paths" || view === "progress" ? openAudioSettings : undefined
+            // A short input sheet over the page (w3-setup F1), not Settings
+            // scrolled to Devices in a 6,500 px page.
+            view === "today" || view === "paths" || view === "progress" ? openInputSheet : undefined
           }
           inputName={inputChipName(evaluation.devices, evaluation.selectedDevice)}
           inputListed={evaluation.devicesListed}
@@ -3179,6 +3202,12 @@ export function MainWindow() {
             voiceDiagnostics={coach.voiceDiagnostics}
             instrument={instrument}
             setInstrument={pickInstrumentInSettings}
+            // The engine keeps and saves it (set_sound_type), as for the
+            // Metronome's chip: one value, not a separate default.
+            soundType={state.soundType}
+            onSoundType={(id) => {
+              setSoundType(id).catch(() => {});
+            }}
             jamCues={jamCues}
             setJamCues={setJamCues}
             jamHear={jamHear}
@@ -3518,6 +3547,15 @@ export function MainWindow() {
       evaluationActive={evaluation.enabled}
       inputChannel={evaluation.selectedChannel}
       onChannelChange={(ch) => evaluation.selectChannel(ch)}
+    />
+    <InputSetupSheet
+      open={inputSheetOpen}
+      onClose={closeInputSheet}
+      evaluation={wizardEvaluation}
+      instrument={instrument}
+      instrumentChosen={instrumentChosen}
+      grading={sessionRun.grading}
+      onOpenAudioSettings={openAudioSettings}
     />
     <OnboardingWizard
       state={onboarding.state}

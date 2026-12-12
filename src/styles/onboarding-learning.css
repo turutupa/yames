@@ -274,9 +274,8 @@
 }
 
 /* ---- W7: the first Session, as Today will show it ---- */
-.onboarding-overlay .onboarding-card[data-step="ready"] {
-  max-width: 460px;
-}
+/* W7 is as wide as every other step (w3-setup D, 2026-12-11): at 460 its
+   Back sat 50 px right of every other step's. */
 .onboarding-first-session {
   display: flex;
   flex-direction: column;

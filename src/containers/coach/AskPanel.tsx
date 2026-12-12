@@ -12,6 +12,7 @@ import { Notebook } from "./Notebook";
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { modelTurnWanted, stopModelTurn } from "./askModelTurn";
 import { AskToolTurn } from "./AskToolTurn";
+import { AskPointerTurn } from "./AskPointerTurn";
 import { WarmupNoteNamesOffer } from "./WarmupNoteNamesOffer";
 import { AskCardChips, AskCardTurn } from "./AskCardTurn";
 import { pressSource } from "./askSources";
@@ -64,6 +65,10 @@ export const AskPanel = memo(function AskPanel({ lookingAt, onClose, place = "" 
   const { t } = useTranslation();
   const { turns, focusPending, about, tab } = useAskState();
   const titleId = useId();
+  // Leg w3-askoff (mocks, every 412 state): on a phone the lone "Off" chip is not drawn when there
+  // is no model to choose (every row is "not on this device").
+  const modelRows = useCoachModel().rows;
+  const modelToChoose = modelRows.some((r) => r.state !== "notOnThisDevice");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const [typing, setTyping] = useState(false);
 
@@ -102,7 +107,7 @@ export const AskPanel = memo(function AskPanel({ lookingAt, onClose, place = "" 
           </button>
         )}
       </div>
-      {IS_MOBILE && (
+      {IS_MOBILE && modelToChoose && (
         <div className="ask-head-model">
           <CoachModelSelector placement="down" />
         </div>
@@ -126,7 +131,7 @@ export const AskPanel = memo(function AskPanel({ lookingAt, onClose, place = "" 
     tab === "notebook" ? (
       <Notebook />
     ) : (
-      <AskConversation turns={turns} inputRef={inputRef} onTyping={setTyping} lookingKey={`${lookingKey ?? ""}#${place}`} />
+      <AskConversation turns={turns} inputRef={inputRef} onTyping={setTyping} typing={typing} lookingKey={`${lookingKey ?? ""}#${place}`} />
     );
 
   if (IS_MOBILE) {
@@ -223,11 +228,14 @@ function AskConversation({
   turns,
   inputRef,
   onTyping,
+  typing = false,
   lookingKey,
 }: {
   turns: readonly AskTurn[];
   inputRef: React.RefObject<HTMLTextAreaElement>;
   onTyping: (typing: boolean) => void;
+  /** The text box has the focus (on a phone: the keyboard is up). */
+  typing?: boolean;
   /** Where the panel is looking: the chips are chosen again when it moves. */
   lookingKey: string | null;
 }) {
@@ -242,9 +250,16 @@ function AskConversation({
   useEffect(() => keepAskDraft(draft), [draft]);
   const threadRef = useRef<HTMLDivElement>(null);
 
+  // To the end of the thread, but never past the top of the last question (leg w3-askoff, mocks
+  // `pointer-path-*`): after a long answer the question stays in view.
   useEffect(() => {
     const el = threadRef.current;
-    if (el) el.scrollTop = el.scrollHeight;
+    if (!el) return;
+    const end = el.scrollHeight;
+    const asked = el.querySelectorAll<HTMLElement>(".ask-turn-user");
+    const last = asked.length > 0 ? asked[asked.length - 1] : null;
+    const top = last ? el.scrollTop + last.getBoundingClientRect().top - el.getBoundingClientRect().top - 8 : end;
+    el.scrollTop = Math.min(end, Math.max(0, top));
   }, [turns]);
 
   // After the router, the rule-made answerers (legs c2b1b, c2cb): tuning, the fact cards,
@@ -322,19 +337,26 @@ function AskConversation({
             <p className="ask-empty-title">{t("ask.empty.title")}</p>
             <p className="ask-empty-text">{t(emptyKey)}</p>
             {ungraded && <p className="ask-empty-text" data-testid="ask-card-ungraded">{t("ask.card.canAnswer.ungraded")}</p>}
-            {cardRow && takeCards && <p className="ask-empty-text ask-empty-tools">{t("ask.card.chips")}</p>}
-            {cardRow}
-            {chipRow && <p className="ask-empty-text ask-empty-tools">{t("coachTools.ui.chipsIntro")}</p>}
-            {chipRow}
+            {/* On a phone while typing the chips are the one-line row above the box (mocks `typing`). */}
+            {!(IS_MOBILE && typing) && (
+              <>
+                {cardRow && takeCards && <p className="ask-empty-text ask-empty-tools">{t("ask.card.chips")}</p>}
+                {cardRow}
+                {chipRow && <p className="ask-empty-text ask-empty-tools">{t("coachTools.ui.chipsIntro")}</p>}
+                {chipRow}
+              </>
+            )}
           </div>
         ) : (
           turns.map((turn) => <Turn key={turn.id} turn={turn} />)
         )}
       </div>
-      {turns.length > 0 && (cardRow || chipRow) && (
-        <div className="ask-chip-row">
-          {cardRow}
+      {/* Above the text box after an answer, and on a phone while typing in the empty state too (leg w3-askoff,
+          mocks `typing`): the action chips first. */}
+      {(turns.length > 0 || (IS_MOBILE && typing)) && (cardRow || chipRow) && (
+        <div className="ask-chip-row" data-testid="ask-chip-row">
           {chipRow}
+          {cardRow}
         </div>
       )}
       <form className="ask-compose" onSubmit={send}>
@@ -380,7 +402,13 @@ function Turn({ turn }: { turn: AskTurn }) {
     case "user":
       return <div className="ask-turn ask-turn-user">{turn.text}</div>;
     case "app":
-      return <div className="ask-turn ask-turn-app">{turn.text}</div>;
+      return (
+        <div className="ask-turn ask-turn-app" data-testid={turn.canDo ? "ask-off-fallback" : undefined}>
+          {turn.text}
+        </div>
+      );
+    case "pointer":
+      return <AskPointerTurn pointers={turn.pointers} />;
     case "warmupScale":
       return turn.notes && (
         <div className="ask-turn ask-turn-app" data-testid="ask-warmup-scale-notes">

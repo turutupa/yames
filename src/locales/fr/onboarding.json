@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio demande au moins 16 Go de RAM — cette machine en a {{gb}}.",
       "standardNeedsRam": "Le modèle Standard demande au moins 8 Go de RAM — cette machine en a {{gb}}.",
       "unavailableInBuild": "Indisponible dans cette version.",
-      "reasonNoLlm": "Cette version ne peut pas exécuter de modèle : Désactivé est le choix honnête ici.",
+      "reasonNoLlm": "Le coach fonctionne tel quel dans cette version. Rien à télécharger.",
       "reasonLowMemory": "Cette machine a {{gb}} Go de RAM — pas assez pour faire tourner un modèle confortablement.",
       "reasonInstalled": "Déjà téléchargé sur cette machine — rien à récupérer.",
       "downloadNote": "Le téléchargement démarre quand tu continues et se poursuit en arrière-plan.",
@@ -157,7 +157,8 @@
         "mic": "Joue plus près du micro, et un peu plus fort.",
         "direct": "Monte le volume de la guitare et le gain de l'interface, et choisis le canal d'entrée où ton câble est branché.",
         "permission": "Accès au micro : sur macOS, Réglages système › Confidentialité et sécurité › Micro, active Yames ; sur Windows, Paramètres › Confidentialité › Microphone, autorise les applications de bureau. Puis redémarre Yames.",
-        "other": "Toujours rien ? Essaie un autre appareil de la liste, ou passe : les outils marchent sans entrée."
+        "other": "Toujours rien ? Essaie un autre appareil de la liste, ou passe : les outils marchent sans entrée.",
+        "otherSheet": "Toujours rien ? Essaie un autre appareil de la liste."
       },
       "retry": "Réessayer",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "Tout est prêt",
-      "start": "Aller à ma séance",
+      "start": "Vers Aujourd'hui",
+      "startSession": "Commencer ma séance",
       "tour": "Faites-moi visiter",
       "moreOnToday": "+{{count}} de plus dans Aujourd'hui",
       "nextSession": "Ta prochaine séance",

@@ -216,6 +216,8 @@
       "noMidi": "MIDI デバイスが見つかりません",
       "audioInputHint": "Yames が聴くもの。テイクはこれで採点されます。",
       "audioOutputHint": "クリックとバンドが鳴る場所",
+      "clickSound": "クリック音",
+      "clickSoundHint": "セッションとツールで鳴るクリック。",
       "midiHint": "ハンズフリー操作用のフットスイッチやコントローラー"
     },
     "hotkeys": {

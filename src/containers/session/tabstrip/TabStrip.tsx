@@ -30,10 +30,12 @@ import { DisplayClock, dueAt, takeRate } from "../../../stage3d/takeRate";
 import {
   FOLLOW_SEGMENTS,
   SCROLL_BELOW,
+  countPxFor,
   currentOnset,
   describePattern,
   followLayout,
   type FollowSize,
+  labelPxFor,
   noteXIn,
   occurrences,
   overviewLayout,
@@ -212,7 +214,7 @@ const Segment = memo(function Segment({ model, segment, segTicks, width, ppt, ge
       ))}
       {barStart && <line className="tabstrip-barline" x1={1.5} x2={1.5} y1={geo.top} y2={geo.bottom} />}
       {label && (
-        <text className="tabstrip-label" x={barStart ? 10 : 4} y={geo.labelY} style={{ fontSize: Math.max(11, geo.fretPx * 0.47) }}>
+        <text className="tabstrip-label" x={barStart ? 10 : 4} y={geo.labelY} style={{ fontSize: labelPxFor(geo.fretPx) }}>
           {label}
         </text>
       )}
@@ -223,7 +225,7 @@ const Segment = memo(function Segment({ model, segment, segTicks, width, ppt, ge
           x={x(b - start)}
           y={geo.beatY}
           textAnchor="middle"
-          style={{ fontSize: Math.max(10, geo.fretPx * 0.53) }}
+          style={{ fontSize: countPxFor(geo.fretPx) }}
         >
           {Math.floor((b % model.barTicks) / model.beatTicks) + 1}
         </text>
@@ -486,10 +488,17 @@ export function TabStrip({
     where: { bar: number; fromBeat: number; toBeat: number; whole: boolean },
     room: number,
     px: number,
-    rel: "now" | "next" | "other",
+    rel: "now" | "next" | "paused" | "other",
     again = false,
   ) => {
-    const wrap = (w: string) => (rel === "now" ? t("session.tabstrip.now", { where: w }) : rel === "next" ? t("session.tabstrip.next", { where: w }) : w);
+    const wrap = (w: string) =>
+      rel === "now"
+        ? t("session.tabstrip.now", { where: w })
+        : rel === "next"
+          ? t("session.tabstrip.next", { where: w })
+          : rel === "paused"
+            ? t("session.tabstrip.pausedHere", { where: w })
+            : w;
     const fits = (text: string) => text.length * px * 0.56 <= room - 14;
     const first = again ? t("session.tabstrip.barAgain", { n: where.bar }) : place(where);
     for (const w of [first, t("session.tabstrip.bar", { n: where.bar }), String(where.bar)]) {
@@ -716,7 +725,7 @@ export function TabStrip({
     // 2" stays at the window's left edge; every bar ahead is named at its own
     // bar line, so a header and the counts under it always agree.
     const geo = fl.geo;
-    const labelPx = Math.max(11, geo.fretPx * 0.5);
+    const labelPx = labelPxFor(geo.fretPx);
     const nowSpot = segmentPlace(model, page, fl.segTicks);
     const fitsLeft = (text: string) => text.length * labelPx * 0.56 <= fl.cursorX + 8;
     const nowWords = [t("session.tabstrip.now", { where: t("session.tabstrip.bar", { n: nowSpot.bar }) }), t("session.tabstrip.bar", { n: nowSpot.bar })];
@@ -800,7 +809,7 @@ export function TabStrip({
               const rel = s === page ? "now" : s === page + 1 ? "next" : s < page ? "past" : "later";
               const spot = segmentPlace(model, s, fl.segTicks);
               const where = place(spot);
-              const labelPx = Math.max(11, geo.fretPx * 0.47);
+              const labelPx = labelPxFor(geo.fretPx);
               return (
                 <Segment
                   key={`${s}:${fl.segTicks}:${fl.fretPx}`}
@@ -860,7 +869,9 @@ export function TabStrip({
                     rel={marked ? "mark" : "plain"}
                     label={
                       marked
-                        ? t("session.tabstrip.pausedHere", { where: place(where) })
+                        ? // Through `fitPlace` like the follow view's labels: at 13 px on a phone's half-bar segment
+                          // "paused here · bar 2, beats 3–4" ran into the next segment's "bar 3" (tech H-M2).
+                          fitPlace(where, ov.segWidth, labelPxFor(geo.fretPx), "paused")
                         : startsBar
                           ? t("session.tabstrip.bar", { n: where.bar })
                           : ""

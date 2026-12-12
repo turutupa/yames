@@ -49,6 +49,32 @@ describe("the flat neck's fret numbers (w3-neck)", () => {
     expect(fretNumberSize(139)).toBeCloseTo(63.9, 1);
     expect(fretNumberSize(20)).toBe(15);
   });
+
+  // w3-sizes H8 (tech H-M3): a Take's zoom is read from the stand, so 16 / 14 px at the least there; the whole
+  // neck (Today's picture, frets 10 and 11 about 14 px wide on a phone) keeps 15 / 12.
+  it("are 16 and 14 px at the least in a Take's zoom, 15 and 12 on the whole neck", async () => {
+    const { fretNumberSize, fretNumberSizeOther } = await import("./FallbackNeck");
+    expect(fretNumberSize(20, true)).toBe(16);
+    expect(fretNumberSize(20, false)).toBe(15);
+    expect(fretNumberSizeOther(34, true)).toBe(14);
+    expect(fretNumberSizeOther(6.5)).toBe(12);
+    expect(fretNumberSizeOther(43, true)).toBeCloseTo(14.62, 2);
+    expect(fretNumberSize(63.2, true)).toBeCloseTo(29.1, 1);
+  });
+});
+
+describe("the flat neck's FRET word (w3-sizes H9, tech H-M4)", () => {
+  it("is 13 px at the least, shrinks to 11 where the gutter is short, and is left out below that", async () => {
+    const { fretWordPx, fretWordWidthGuess } = await import("./FallbackNeck");
+    const fret = fretWordWidthGuess("FRET");
+    expect(fretWordPx(34, 41, fret)).toBe(13);
+    expect(fretWordPx(100, 400, fret)).toBe(20);
+    // A word 48 px wide at 13 in 41 px: drawn at 41/48 x 13 = 11.1 px, its end still inside the slot.
+    expect(fretWordPx(34, 41, 48)).toBeCloseTo(11.1, 1);
+    expect((48 * fretWordPx(34, 41, 48)!) / 13).toBeLessThanOrEqual(41.01);
+    // ja "フレット" (about 56 px at 13) does not fit 41 px even at 11: left out.
+    expect(fretWordPx(34, 41, fretWordWidthGuess("フレット"))).toBeNull();
+  });
 });
 
 describe("the 3D neck's gutter (w3-neck2 mocks, B)", () => {

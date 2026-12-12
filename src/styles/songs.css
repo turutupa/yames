@@ -113,6 +113,16 @@
   color: var(--text-secondary);
 }
 
+/* One step quieter than the body: title, what it takes, the button (w3-setup F2). */
+.songs-empty-what {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
 .songs-empty-note {
   margin: 6px 0 0;
   font-size: 12px;
@@ -451,6 +461,28 @@
 .songs-zoom-btn:disabled {
   opacity: 0.4;
   cursor: default;
+}
+
+/* Fit, between − and + (w3-sizes I.1). Chosen (the shared `[data-active]`
+   look) while the tab is fitted; off fit it reads "Fit +3" / "Fit −1" as a
+   plain chip, and pressing it goes back. The label and two hidden sizers
+   ("Fit +6", "Fit −3") share one grid cell, so the chip is always as wide as
+   its longest label: the + beside it does not move under a hand pressing it
+   twice. */
+.songs-fit-chip {
+  display: inline-grid;
+  justify-items: center;
+  line-height: 1;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.songs-fit-chip > span {
+  grid-area: 1 / 1;
+}
+
+.songs-fit-sizer {
+  visibility: hidden;
 }
 
 /* ── Which part of the file you are reading (W29 item 2) ──────────────── */

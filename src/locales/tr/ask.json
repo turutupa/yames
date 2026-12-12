@@ -368,6 +368,12 @@
         "cleanNone": "Bu alıştırmada henüz temiz tempon yok.",
         "cleanNotFair": "Adil değil diye işaretlediğin denemeler buna sayılmaz.",
         "cleanMine": "Kendi alıştırmaların bir yolda değil, bu yüzden onlar için temiz tempo alıntılamıyorum."
+      },
+      "pointer": {
+        "lead": "Yollarındaki en yakın eşleşme:",
+        "also": "Ayrıca:",
+        "openStep": "Bu adımı aç",
+        "openPath": "Bu yolu aç"
       }
     },
     "source": {

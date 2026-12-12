@@ -37,6 +37,19 @@ listed here, not fixed in a leg.
 | `session:session.practice.legendFingersOpen` (new) | pending | w3-neck mocks | "1–4 on a dot = finger · 0 = open" (desktop key; the phone keeps `legendFingers`) |
 | `session:session.practice.nextChord` (new) | pending | w3-neck mocks | "next: {{chord}}" (the tag at a chord change) |
 | `session:session.practice.legendPlayed` (English changed) | pending | w3-neck mocks | "played" (was "just played"; other locales unchanged) |
+| `session:session.progress.statSessionMinutes` (new) | pending | w3-sizes I.3 | "Minutes in Sessions" (Progress's first tile, under 120 min) |
+| `session:session.progress.statSessionTime` (new) | pending | w3-sizes I.3 | "In Sessions" (the same label from 120 min, when the number reads in hours) |
+| `session:session.progress.statTakeTimeOf` (new) | pending | w3-sizes I.3 | "{{time}} of it in Takes" (the line under it; tr "{{time}} denemelerde" and ja "うちテイク {{time}}" drop "of it" and need a translator's check) |
+| `session:session.progress.duration` (new) | pending | w3-sizes I.3 | "{{h}} h {{m}} min" (hours from 120 min, on the tile, its line and the week foot) |
+| `session:session.progress.minutes` (new) | pending | w3-sizes I.3 | "{{minutes}} min" (copied from each locale's `session.today.minutes`) |
+| `companion:companion.weekly.foot` / `footLeftOut` (changed) | pending | w3-sizes I.3 | "That week: Sessions {{sessions}} ({{sessionTime}}) · Takes {{takes}} ({{takeTime}})" (was "... · Minutes {{minutes}}"; zh uses full-width brackets after 次) |
+| `songs:songs.view.fit` (new) | pending | w3-sizes I.1 | "Fit" (the Songs head chip between − and +; off fit it reads "Fit +3" / "Fit −1", the number appended in code) |
+| `songs:songs.view.fitNote` (new) | pending | w3-sizes I.1 | "Fit the tab to the stage (Ctrl/⌘ + wheel over the music steps it)" (the Fit chip's tooltip) |
+| `settings:settings.devices.clickSound` (new) | pending | w3-setup | "Click sound" (the row in Settings › Devices; also the heading of the Session's Sound menu's sound list) |
+| `settings:settings.devices.clickSoundHint` (new) | pending | w3-setup | "The click in Sessions and the tools." |
+| `session:session.practice.notesAloud` (new) | pending | w3-setup | "Play the notes aloud" (the check item in the Session's Sound menu) |
+| `session:session.practice.soundTitle` (changed) | pending | w3-setup | "The click sound, and whether Watch plays the notes aloud." (was "Watch plays the notes aloud. Off: it only lights them.") |
+| `songs:songs.empty.what` (new) | pending | w3-setup | "Both are tab files. Most tab sites and many lesson books offer them as a download." (names no tab site in any locale: `emptyWhat.locale.test.ts`) |
 | `session:session.paths.subscribe` (changed) | 288277f1 | w3-polish2 | "Add to my Paths" (the Path page's button) |
 | `session:session.paths.unsubscribe` (changed) | 288277f1 | w3-polish2 | "Remove from my Paths" (a quiet link-style button beside "✓ In my Paths") |
 | `session:session.paths.subscribed` (changed) | 288277f1 | w3-polish2 | "In my Paths" (the state on the Path page, the list card's tag) |
@@ -88,8 +101,23 @@ listed here, not fixed in a leg.
 | `settings:settings.coach.brainHint` (changed) | f677e91e | w3-polish2 | "Standard and Studio put the tools' Listen notes in their own words, on this computer. A Session's notes and Ask's answers stay the same." (Settings → Practice coach → Coach model) |
 | `settings:settings.coach.groups.suggestions` (changed) | f677e91e | w3-polish2 | "Nudges" (Settings → Practice coach, the group over Suggestions and Practice reminder) |
 | `help:help.entry.screen.step` (changed again) | 9456c6df3d | w3-polish2 | "…or Skip by testing out tries each one you haven't passed in a single Take…" (the Step help now names the button by its label, `session.paths.testOut`, in each locale; ru quotes it in «» because the label has a comma) |
+| `ask:ask.card.pointer.lead` (new) | pending | w3-askoff | "Closest match in your Paths:" (model off: the line above the pointer card) |
+| `ask:ask.card.pointer.also` (new) | pending | w3-askoff | "Also:" (above the pointer's other matches) |
+| `ask:ask.card.pointer.openStep` (new) | pending | w3-askoff | "Open this Step" (the pointer card's button) |
+| `ask:ask.card.pointer.openPath` (new) | pending | w3-askoff | "Open this Path" |
+| `help:help.ui.reply.off` (new) | pending | w3-askoff | "No match for that. Try a topic from your Paths, like “{{topic}}”, or one of the buttons below." |
+| `help:help.ui.reply.offSession` (new) | pending | w3-askoff | "No match for that. Try a topic from your Paths, like “{{topic}}”, a tempo, like “{{bpm}} bpm”, or one of the buttons below." |
+| `help:help.ui.reply.offPlain` (new) | pending | w3-askoff | "No match for that. Try one of the buttons below." |
+| `help:help.ui.reply.offModelHint` (new) | pending | w3-askoff | "For anything else, turn on the coach model at the bottom of this panel." |
+| `coachTools:coachTools.why.notNow.tempoRange` (new) | pending | w3-askoff | "This Exercise goes from {{min}} to {{max}} BPM." |
+| `coachTools:coachTools.why.loopWraps` (new, all plural forms; count is 2 or more) | pending | w3-askoff | "This Exercise is {{count}} bars long, so bar {{asked}} is bar {{bar}} again." |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
+| `onboarding:onboarding.coach.reasonNoLlm` (changed) | pending | w3-setup | "The coach works as it is in this build. Nothing to download." (the coach step's one line on a build with no model; the old text was never shown) |
+| `onboarding:onboarding.ready.start` (changed) | pending | w3-setup | "Go to Today" (the phone's Ready button, which lands on Today; was "Go to my Session"; each locale no longer than its old one) |
+| `onboarding:onboarding.ready.startSession` (new) | pending | w3-setup | "Start my Session" (the desktop's Ready button; it starts the first Session) |
+| `onboarding:onboarding.audioInput.silent.otherSheet` (new) | pending | w3-setup | "Still nothing? Try another device in the list." (the header input sheet's last nothing-heard tip; the wizard keeps `silent.other`) |
+| `shell:transport.inputDone` (new) | pending | w3-setup | "Done" (the header input sheet's button) |
 
 ## Completed read-backs
 

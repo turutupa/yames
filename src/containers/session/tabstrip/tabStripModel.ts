@@ -386,13 +386,32 @@ export type StaffGeometry = {
   inset: number;
 };
 
+/**
+ * The beat counts' size under a staff with numbers this size (w3-sizes H2): never under 14 px, the floor for
+ * numerals a player reads from the stand at arm's length (was `max(10, 0.53f)`, 10 px on a phone).
+ */
+export function countPxFor(fretPx: number): number {
+  return Math.max(14, fretPx * 0.6);
+}
+
+/**
+ * The "bar 2" labels' size over a staff (w3-sizes H4): the segment labels, the scrolling view's now-label,
+ * the words `fitPlace` chooses for them and `staffGeometry.labelY` all go by this one size. 13 px at least,
+ * and kept under the fret numbers' 14 at a phone's f 14 so the label never competes with the notes.
+ */
+export function labelPxFor(fretPx: number): number {
+  return Math.max(13, fretPx * 0.5);
+}
+
 export function staffGeometry(fretPx: number, lineGap?: number): StaffGeometry {
   const f = fretPx;
   const gap = lineGap && lineGap > 0 ? Math.round(lineGap) : Math.round(f * 1.35);
-  const labelY = Math.round(Math.max(12, f * 0.47) + 4);
+  const labelY = Math.round(labelPxFor(f) + 4);
   const top = Math.round(labelY + f * 0.9 + 10);
   const bottom = top + 5 * gap;
-  const beatY = Math.round(bottom + f + Math.max(10, f * 0.5));
+  // The counts' cap tops (about 0.72 em in Outfit) clear the cursor column and the paused mark, which
+  // reach down to `bottom + f`, by at least 2 px whatever the count's size (w3-sizes H3, tech H-M1).
+  const beatY = Math.round(bottom + f + Math.max(10, Math.ceil(0.72 * countPxFor(f) + 3)));
   return {
     fretPx: f,
     gap,

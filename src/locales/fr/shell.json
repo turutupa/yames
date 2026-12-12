@@ -79,6 +79,7 @@
     "countIn": "Décompte",
     "backToStart": "Revenir au début",
     "setUpInput": "Configurer l'entrée",
+    "inputDone": "Terminé",
     "inputNamed": "Entrée : {{name}}"
   },
   "rail": {

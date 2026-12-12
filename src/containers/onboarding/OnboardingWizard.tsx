@@ -26,6 +26,7 @@ import {
   type WizardCoachEnv,
   type WizardEnv,
   type WizardEvaluationEnv,
+  type WizardFooterLook,
   type WizardLearningEnv,
 } from "./WizardContext";
 import { NO_PROGRESS } from "../../session/progress";
@@ -160,8 +161,12 @@ export type OnboardingWizardProps = {
   /** Engine beat, for the W0 logo pulse. */
   currentBeat?: BeatEvent | null;
 
-  /** Called once when the wizard closes, with how it ended. */
-  onFinish: (outcome: "completed" | "skipped" | "closed") => void;
+  /**
+   * Called once when the wizard closes, with how it ended, and `"session"`
+   * when the player pressed W7's "Start my Session" (desktop): the app then
+   * starts the first Session instead of stopping on Today.
+   */
+  onFinish: (outcome: "completed" | "skipped" | "closed", then?: "session") => void;
   /** Wired by O6; the W7 tour button stays hidden until then. */
   onRequestTour?: () => void;
   /** W2's "More themes in Settings" (O2); the link stays hidden until wired. */
@@ -263,15 +268,25 @@ export function OnboardingWizard({
   // it advances — so a misclick costs nothing and Skip never persists.
   const commitRef = useRef<(() => void) | null>(null);
   const [nextEnabled, setNextEnabled] = useState(true);
-  // Reset both when the visible step changes. Done during render (not in an
-  // effect) because child effects run before the parent's would, and an
+  // The footer's look for this step (w3-setup D): what the right-hand slot is
+  // and what, if anything, sits beside it. Null is the shell's default.
+  const [footerLook, setFooterLook] = useState<WizardFooterLook | null>(null);
+  // Reset all three when the visible step changes. Done during render (not in
+  // an effect) because child effects run before the parent's would, and an
   // effect here would wipe the registration the new step just made.
   const stepRef = useRef(current);
   if (stepRef.current !== current) {
     stepRef.current = current;
     commitRef.current = null;
     if (!nextEnabled) setNextEnabled(true);
+    if (footerLook !== null) setFooterLook(null);
   }
+  const setFooter = useCallback((look: WizardFooterLook | null) => {
+    setFooterLook(look);
+  }, []);
+  // The right-hand slot reads Skip (tonal) where a step asked for it; Enter
+  // and → then skip too, so the key and the button never disagree.
+  const rightIsSkip = footerLook?.right === "skip";
   const setStepCommit = useCallback((fn: (() => void) | null) => {
     commitRef.current = fn;
   }, []);
@@ -289,7 +304,16 @@ export function OnboardingWizard({
     () => dispatch({ type: "START_SETUP" }),
     [dispatch],
   );
-  const finish = useCallback(() => dispatch({ type: "CLOSE" }), [dispatch]);
+  // What W7 asked for on the way out ("Start my Session"), read once by the
+  // outcome hand-off below.
+  const finishThenRef = useRef<"session" | undefined>(undefined);
+  const finish = useCallback(
+    (then?: "session") => {
+      finishThenRef.current = then;
+      dispatch({ type: "CLOSE" });
+    },
+    [dispatch],
+  );
   const jumpTo = useCallback(
     (stepId: StepId) => dispatch({ type: "JUMP", stepId }),
     [dispatch],
@@ -309,7 +333,10 @@ export function OnboardingWizard({
     }
     if (finishedRef.current) return;
     finishedRef.current = true;
-    onFinish(state.outcome ?? "closed");
+    const then = finishThenRef.current;
+    finishThenRef.current = undefined;
+    if (then) onFinish(state.outcome ?? "closed", then);
+    else onFinish(state.outcome ?? "closed");
   }, [state.status, state.outcome, onFinish]);
 
   // --- Focus: trap inside the card, restore on close -----------------------
@@ -468,7 +495,9 @@ export function OnboardingWizard({
       if (e.key === "ArrowRight") {
         e.preventDefault();
         e.stopPropagation();
-        if (!isWelcome && nextEnabled) onNext();
+        if (isWelcome) return;
+        if (rightIsSkip) onSkip();
+        else if (nextEnabled) onNext();
         return;
       }
       if (e.key === "ArrowLeft") {
@@ -486,7 +515,8 @@ export function OnboardingWizard({
         if (!onFooterButton) {
           e.preventDefault();
           e.stopPropagation();
-          if (nextEnabled) onNext();
+          if (rightIsSkip) onSkip();
+          else if (nextEnabled) onNext();
           return;
         }
         return;
@@ -497,7 +527,32 @@ export function OnboardingWizard({
     };
     document.addEventListener("keydown", handler, true);
     return () => document.removeEventListener("keydown", handler, true);
-  }, [open, isWelcome, rerun, nextEnabled, finish, onNext, onBack]);
+  }, [open, isWelcome, rerun, nextEnabled, rightIsSkip, finish, onNext, onBack, onSkip]);
+
+  // --- The body's fade (w3-setup D) ------------------------------------------
+  // On a computer the card is a fixed height and the footer never moves, so
+  // a step taller than its slot scrolls inside the body. While there is more
+  // below, the body's foot fades (`.overflows`), which says so.
+  const bodyRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!open) return;
+    const body = bodyRef.current;
+    if (!body) return;
+    const update = () => {
+      const more = body.scrollTop + body.clientHeight < body.scrollHeight - 1;
+      body.classList.toggle("overflows", more);
+    };
+    update();
+    body.addEventListener("scroll", update, { passive: true });
+    const RO = typeof ResizeObserver === "undefined" ? null : ResizeObserver;
+    const observer = RO ? new RO(update) : null;
+    observer?.observe(body);
+    if (body.firstElementChild) observer?.observe(body.firstElementChild);
+    return () => {
+      body.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, [open, current]);
 
   // --- Step environment ----------------------------------------------------
   // Count main beats only (subdivision 0) so the W0 mark pulses in tempo
@@ -533,6 +588,7 @@ export function OnboardingWizard({
       availableSteps,
       setStepCommit,
       setNextEnabled,
+      setFooter,
       jumpTo,
       skipAll,
       startSetup,
@@ -567,6 +623,7 @@ export function OnboardingWizard({
       availableSteps,
       setStepCommit,
       setNextEnabled,
+      setFooter,
       jumpTo,
       skipAll,
       startSetup,
@@ -579,6 +636,17 @@ export function OnboardingWizard({
 
   if (!open || !def) return null;
   const StepComponent = def.Component;
+  // The extra Skip beside the right-hand slot: the step's own, none, or the
+  // shell's default (none on "Where do you start?" and on the input step
+  // until it asks for one; none when the slot itself is Skip).
+  const defaultSkip = current !== "audio-input" && !current?.startsWith("start");
+  const skipButton: { label: string; testId?: string } | null = rightIsSkip
+    ? null
+    : footerLook?.skip === undefined
+      ? defaultSkip
+        ? { label: t("onboarding.skip") }
+        : null
+      : footerLook.skip;
 
   return (
     <WizardEnvProvider value={env}>
@@ -619,7 +687,7 @@ export function OnboardingWizard({
           </div>
         )}
 
-        <div className="onboarding-body">
+        <div className="onboarding-body" ref={bodyRef}>
           <StepComponent
             onNext={onNext}
             onBack={onBack}
@@ -663,30 +731,45 @@ export function OnboardingWizard({
                 footer only offers Back there. */}
             {!isLastStep && (
               <>
-                {/* "How will I hear you?" says "Skip, I'll set this up
-                    later" in its own body; a second Skip beside it made
-                    three ways out (acceptance pass 2, P2-11). "Where do you
-                    start?" (its three screens) needs none either: with no answer, Next starts
-                    where most players do, and a Skip beside it read as a
-                    different, unexplained outcome (review panel,
-                    2026-11-28). */}
-                {current !== "audio-input" && !current?.startsWith("start") && (
+                {/* "Where do you start?" (its three screens) needs no Skip:
+                    with no answer, Next starts where most players do, and a
+                    Skip beside it read as a different, unexplained outcome
+                    (review panel, 2026-11-28). "How will I hear you?" puts
+                    its own "Skip, I'll set this up later" here, through
+                    `setFooter`, once the player said yes (w3-setup D: it
+                    used to sit in the step's body). */}
+                {skipButton && (
                   <button
                     type="button"
                     className="onboarding-btn onboarding-btn-ghost onboarding-skip"
                     onClick={onSkip}
+                    data-testid={skipButton.testId}
+                  >
+                    {skipButton.label}
+                  </button>
+                )}
+                {/* The right-hand slot: one box (min-width) whether it reads
+                    Next or Skip, so nothing moves when a step swaps them. */}
+                {rightIsSkip ? (
+                  <button
+                    type="button"
+                    className="onboarding-btn onboarding-btn-ghost onboarding-footer-slot"
+                    onClick={onSkip}
+                    data-testid="onboarding-footer-right"
                   >
                     {t("onboarding.skip")}
                   </button>
+                ) : (
+                  <button
+                    type="button"
+                    className="onboarding-btn onboarding-btn-primary onboarding-footer-slot"
+                    onClick={onNext}
+                    disabled={!nextEnabled}
+                    data-testid="onboarding-footer-right"
+                  >
+                    {t("onboarding.next")}
+                  </button>
                 )}
-                <button
-                  type="button"
-                  className="onboarding-btn onboarding-btn-primary"
-                  onClick={onNext}
-                  disabled={!nextEnabled}
-                >
-                  {t("onboarding.next")}
-                </button>
               </>
             )}
           </div>

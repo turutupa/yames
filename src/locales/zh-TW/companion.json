@@ -30,8 +30,8 @@
       "movedNew": "第一個乾淨速度：{{to}}",
       "movedRisen": "現在 {{to}}，新的乾淨速度",
       "milestone": "{{exercise}}：自 {{date}} 起，乾淨速度從 {{from}} 到 {{to}} BPM。",
-      "foot": "那一週：練習 {{sessions}} 次 · 遍數 {{takes}} · 分鐘 {{minutes}}",
-      "footLeftOut": "那一週（不含你自己的練習和標為不公平的遍）：練習 {{sessions}} 次 · 遍數 {{takes}} · 分鐘 {{minutes}}"
+      "foot": "那一週：練習 {{sessions}} 次（{{sessionTime}}） · 遍數 {{takes}}（{{takeTime}}）",
+      "footLeftOut": "那一週（不含你自己的練習和標為不公平的遍）：練習 {{sessions}} 次（{{sessionTime}}） · 遍數 {{takes}}（{{takeTime}}）"
     },
     "plateau": {
       "label": "教練的一個問題",

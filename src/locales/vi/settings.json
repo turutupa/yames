@@ -216,6 +216,8 @@
       "noMidi": "Không phát hiện thiết bị MIDI nào",
       "audioInputHint": "Thứ Yames lắng nghe. Các lần thu được chấm từ đây.",
       "audioOutputHint": "Nơi tiếng click và ban nhạc phát ra",
+      "clickSound": "Âm tích tắc",
+      "clickSoundHint": "Tiếng tích tắc trong buổi tập và các công cụ.",
       "midiHint": "Pedal hoặc bộ điều khiển, để rảnh tay"
     },
     "hotkeys": {

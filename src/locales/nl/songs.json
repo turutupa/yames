@@ -58,6 +58,7 @@
       "body": "Open een Guitar Pro- of MusicXML-bestand en Yames laat je de tab zien, houdt de tijd en volgt waar je bent. Laat het bestand ergens op dit scherm los, of kies er een.",
       "private": "Het bestand blijft op dit apparaat. Er wordt niets geüpload.",
       "bodyShort": "Guitar Pro of MusicXML. Laat het bestand ergens op dit scherm los, of kies er een.",
+      "what": "Allebei zijn het tabbestanden. De meeste tabsites en veel lesboeken bieden ze aan als download.",
       "bodyMobile": "Open een Guitar Pro- of MusicXML-bestand en Yames laat je de tab zien, houdt de tijd en volgt waar je bent.",
       "stays": "Het blijft op dit apparaat, en Yames bewaart een eigen kopie."
     },
@@ -379,7 +380,9 @@
       "notationNote": "Laat ook de notenbalk boven de tab zien",
       "bigger": "Groter",
       "smaller": "Kleiner",
-      "size": "Grootte"
+      "size": "Grootte",
+      "fit": "Passend",
+      "fitNote": "Pas de tab aan het podium aan (Ctrl/⌘ + scrollwiel boven de muziek verandert de grootte stapsgewijs)"
     },
     "clickChip": "Klik",
     "clickNote": "Tikt mee met het nummer. Staat eerst uit als het bestand zijn eigen band meebrengt.",

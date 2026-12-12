@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { mockInvoke } from "../../test/mocks";
+import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { NO_PROGRESS } from "../../session/progress";
 import { engineTick } from "../../test/engineTicks";
 import { useWizardEnv } from "./WizardContext";
@@ -199,16 +199,19 @@ describe("wizard shell", () => {
   });
 
   it("opens the coach step on a control of its own, and on the chosen card once the cards are in", async () => {
+    // A build that can run a model: a build with none shows one line and no
+    // cards (w3-setup D).
+    setInvokeResponse("get_coach_capabilities", { llmCompiled: true });
     const { container } = setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
     const body = container.querySelector(".onboarding-body") as HTMLElement;
     const back = screen.getByRole("button", { name: "Back" });
     expect(document.activeElement).not.toBe(back);
     expect(body.contains(document.activeElement)).toBe(true);
-    // The machine answers (this build: no model), Off is chosen, and focus follows it.
-    const off = await screen.findByTestId("coach-tier-off");
+    // The machine answers, Standard is chosen, and focus follows it.
+    const standard = await screen.findByTestId("coach-tier-standard");
     await act(async () => {});
-    expect(off).toHaveAttribute("aria-pressed", "true");
-    expect(document.activeElement).toBe(off);
+    expect(standard).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(standard);
   });
 
   // Final panel, fix 1: the follow ends once the player acts. Enter on a
@@ -243,12 +246,13 @@ describe("wizard shell", () => {
   });
 
   it("the coach cards arriving after the player pressed a key leave focus where the player is", async () => {
+    setInvokeResponse("get_coach_capabilities", { llmCompiled: true });
     setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
     const placed = document.activeElement as HTMLElement;
     fireEvent.keyDown(placed, { key: "Enter" });
-    const off = await screen.findByTestId("coach-tier-off");
+    const standard = await screen.findByTestId("coach-tier-standard");
     await act(async () => {});
-    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(standard).toHaveAttribute("aria-pressed", "true");
     expect(document.activeElement).toBe(placed);
   });
 
@@ -325,6 +329,85 @@ describe("wizard shell", () => {
   it("drops the entrance animation when view transitions are off", () => {
     const { container } = setup({ animate: false });
     expect(container.querySelector(".onboarding-overlay")).toHaveClass("no-motion");
+  });
+});
+
+/**
+ * The footer's look (w3-setup D, 2026-12-11): a step says what the right-hand
+ * slot is (Next, or a tonal Skip in the same box) and what sits beside it;
+ * Enter and → follow the slot, and the look resets when the step changes.
+ */
+function FooterStep({ look }: { look: Parameters<ReturnType<typeof useWizardEnv>["setFooter"]>[0] }) {
+  const { setFooter } = useWizardEnv();
+  useEffect(() => {
+    setFooter(look);
+  }, [look, setFooter]);
+  return (
+    <div className="onboarding-step">
+      <p>footer step</p>
+    </div>
+  );
+}
+function withFooter(look: Parameters<ReturnType<typeof useWizardEnv>["setFooter"]>[0]) {
+  return ONBOARDING_STEPS.map((s) =>
+    s.id === "instrument" ? { ...s, Component: () => <FooterStep look={look} /> } : s,
+  );
+}
+const SKIP_SLOT = { right: "skip" as const, skip: null };
+const OWN_SKIP = { skip: { label: "Skip, I'll set this up later", testId: "own-skip" } };
+
+describe("wizard shell — the footer's look", () => {
+  it("a right slot set to Skip shows one tonal Skip and no Next, and it skips", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(SKIP_SLOT) });
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    const right = screen.getByTestId("onboarding-footer-right");
+    expect(right).toHaveTextContent("Skip");
+    expect(right).toHaveClass("onboarding-btn-ghost");
+    expect(screen.getAllByRole("button", { name: "Skip" })).toHaveLength(1);
+    fireEvent.click(right);
+    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("Enter and → follow the slot: they skip while it reads Skip", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(SKIP_SLOT) });
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(dispatch.mock.calls).toEqual([[{ type: "SKIP_STEP" }], [{ type: "SKIP_STEP" }]]);
+  });
+
+  it("Enter and → go Next on the default footer", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(null) });
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(dispatch.mock.calls).toEqual([[{ type: "NEXT" }], [{ type: "NEXT" }]]);
+  });
+
+  it("a step's own Skip label replaces the plain Skip beside Next, with its test id", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(OWN_SKIP) });
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    const own = screen.getByTestId("own-skip");
+    expect(own).toHaveTextContent("Skip, I'll set this up later");
+    expect(own.closest(".onboarding-footer")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+    fireEvent.click(own);
+    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+  });
+
+  it("skip: null leaves Back and Next only", () => {
+    setup({ state: stateAt("instrument"), steps: withFooter({ skip: null }) });
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+  });
+
+  it("the look resets when the step changes", () => {
+    const steps = withFooter(SKIP_SLOT);
+    const { rerender, props } = setup({ state: stateAt("instrument"), steps });
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    // The next step (hands-free, a real step that sets no look) gets the default.
+    rerender(<OnboardingWizard {...props} steps={steps} state={stateAt("hands-free")} />);
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
   });
 });
 
@@ -656,7 +739,9 @@ describe("W7 — ready", () => {
   it("is one line and one button: no recap of the settings, no rows to jump from", () => {
     const { container } = setup({ ...ready, instrument: "bass", instrumentChosen: true, soundType: "wood" });
     expect(screen.getByRole("heading", { name: "You're ready" })).toBeInTheDocument();
-    expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
+    // The desktop starts the Session from here, so "waiting on Today" is not
+    // said (w3-setup D); the phone keeps it (OnboardingWizard.phone.test.tsx).
+    expect(screen.queryByText("Your first Session is waiting on Today.")).toBeNull();
     expect(container.querySelectorAll(".onboarding-summary-row")).toHaveLength(0);
     for (const gone of ["Bass", "Wood", "Obsidian", "Keyboard", "Not set up", "Always on top"]) {
       expect(screen.queryByText(new RegExp(gone)), gone).toBeNull();
@@ -687,24 +772,36 @@ describe("W7 — ready", () => {
     ]);
   });
 
-  // w3-polish (2026-12-09): a new player does not know "Today" yet, so the
-  // button names where it goes. It only closes the wizard (Today, where the
-  // Session has its own start button): it promises no playing. One label
-  // since the mocks' panel (2026-12-10): "Go to my Session".
-  it("'Go to my Session' closes the wizard", () => {
-    const { dispatch } = setup(ready);
-    expect(screen.queryByRole("button", { name: "Go to Today" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "My first Session" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
+  // w3-setup D (the panel, 2026-12-11): "Go to my Session" said Session and
+  // landed on Today, behind a second Start. On a computer the button now
+  // starts the first Session: it closes the wizard and hands the shell
+  // `"session"`, which MainWindow turns into Today's own Start.
+  it("'Start my Session' closes the wizard and asks for the Session", () => {
+    const onFinish = vi.fn();
+    const { dispatch, rerender, props } = setup({ ...ready, onFinish });
+    expect(screen.queryByRole("button", { name: "Go to my Session" })).toBeNull();
+    const start = screen.getByTestId("onboarding-ready-start");
+    expect(start).toHaveTextContent("Start my Session");
+    fireEvent.click(start);
     expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE" });
     expect(dispatch).toHaveBeenCalledTimes(1);
+    // The machine closes the run; the shell hands the outcome over once, with the ask.
+    rerender(<OnboardingWizard {...props} onFinish={onFinish} state={{ ...props.state, status: "done", outcome: "completed" }} />);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish).toHaveBeenCalledWith("completed", "session");
   });
 
-  it("says the same 'Go to my Session' to a player with Takes behind them; the lead names the next Session", () => {
+  it("a run closed any other way hands over no Session", () => {
+    const onFinish = vi.fn();
+    const { rerender, props } = setup({ ...ready, onFinish });
+    rerender(<OnboardingWizard {...props} onFinish={onFinish} state={{ ...props.state, status: "done", outcome: "skipped" }} />);
+    expect(onFinish).toHaveBeenCalledWith("skipped");
+  });
+
+  it("says the same 'Start my Session' to a player with Takes behind them", () => {
     const progress = { ...NO_PROGRESS, takes: [{}] } as unknown as typeof NO_PROGRESS;
     setup({ ...ready, learning: { paths: [], progress, plan: null, startPath: () => null } });
-    expect(screen.getByText("Your next Session is waiting on Today.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start my Session" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "My next Session" })).toBeNull();
   });
 
@@ -783,8 +880,8 @@ describe("step commit contract", () => {
         state={stateAt("ready", ["instrument", "ready"])}
       />,
     );
-    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
+    expect(screen.getByRole("button", { name: "Start my Session" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Start my Session" }));
     expect(commitSpy).not.toHaveBeenCalled();
   });
 });

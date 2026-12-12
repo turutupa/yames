@@ -368,6 +368,12 @@
         "cleanNone": "You have no clean tempo on this Exercise yet.",
         "cleanNotFair": "Takes you marked not fair don't count toward it.",
         "cleanMine": "Your own exercises aren't on a Path, so I don't quote a clean tempo for them."
+      },
+      "pointer": {
+        "lead": "Closest match in your Paths:",
+        "also": "Also:",
+        "openStep": "Open this Step",
+        "openPath": "Open this Path"
       }
     },
     "source": {

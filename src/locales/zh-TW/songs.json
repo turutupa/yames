@@ -58,6 +58,7 @@
       "body": "開啟一個 Guitar Pro 或 MusicXML 檔案，Yames 就會顯示六線譜、守住時間，並跟著你彈到哪裡。把檔案放到這個畫面的任何地方，或是挑一個。",
       "private": "檔案留在這台裝置上。什麼都不會上傳。",
       "bodyShort": "Guitar Pro 或 MusicXML。把檔案放到這個畫面的任何地方，或是挑一個。",
+      "what": "兩種都是吉他譜檔案。大多數吉他譜網站和不少教材都提供下載。",
       "bodyMobile": "開啟一個 Guitar Pro 或 MusicXML 檔案，Yames 就會顯示六線譜、守住時間，並跟著你彈到哪裡。",
       "stays": "檔案留在這台裝置上，Yames 也會保存一份自己的副本。"
     },
@@ -379,7 +380,9 @@
       "notationNote": "在六線譜上方也顯示五線譜",
       "bigger": "放大",
       "smaller": "縮小",
-      "size": "大小"
+      "size": "大小",
+      "fit": "自適應",
+      "fitNote": "讓六線譜適應舞台大小（在樂譜上按 Ctrl/⌘ + 滾輪逐級縮放）"
     },
     "clickChip": "滴答",
     "clickNote": "跟著曲子打拍子。檔案自帶伴奏時預設關閉。",

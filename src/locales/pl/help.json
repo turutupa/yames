@@ -62,7 +62,11 @@
       "reply": {
         "local": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada. Z włączonym modelem, wybranym na dole tego panelu, mogłaby odpowiedzieć własnymi słowami.",
         "phone": "Nic w twoich podejściach, ścieżkach ani pomocy aplikacji na to nie odpowiada.",
-        "search": "Nic w twoich ścieżkach na to nie odpowiada."
+        "search": "Nic w twoich ścieżkach na to nie odpowiada.",
+        "off": "Nic do tego nie pasuje. Spróbuj tematu z twoich ścieżek, na przykład „{{topic}}”, albo jednego z przycisków poniżej.",
+        "offSession": "Nic do tego nie pasuje. Spróbuj tematu z twoich ścieżek, na przykład „{{topic}}”, tempa, na przykład „{{bpm}} bpm”, albo jednego z przycisków poniżej.",
+        "offPlain": "Nic do tego nie pasuje. Spróbuj jednego z przycisków poniżej.",
+        "offModelHint": "W pozostałych sprawach włącz model trenera na dole tego panelu."
       },
       "footer": {
         "local": "Odpowiedzi z twoich podejść i ścieżek. Nic, co wpiszesz, nie opuszcza tego komputera.",

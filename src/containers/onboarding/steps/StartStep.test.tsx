@@ -438,8 +438,11 @@ describe("You're ready — one line, the first Session, one button", () => {
     expect(screen.getByTestId("onboarding-ready-path")).toHaveTextContent(
       "Rhythm Foundations and First Chords and Strumming",
     );
-    expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeInTheDocument();
+    // On a computer (w3-setup D) the button starts the Session, so the lead
+    // that sent the player to Today is not drawn; the phone keeps both
+    // (OnboardingWizard.phone.test.tsx).
+    expect(screen.queryByText("Your first Session is waiting on Today.")).toBeNull();
+    expect(screen.getByRole("button", { name: "Start my Session" })).toBeInTheDocument();
     for (const label of ["Instrument", "Click sound", "Theme", "Grading", "Audio input", "Always on top"]) {
       expect(screen.queryByText(label)).toBeNull();
     }

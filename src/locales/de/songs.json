@@ -58,6 +58,7 @@
       "body": "Öffne eine Guitar-Pro- oder MusicXML-Datei, und Yames zeigt dir die Tabulatur, hält die Zeit und folgt dir. Zieh die Datei irgendwo auf diesen Bildschirm oder such eine aus.",
       "private": "Die Datei bleibt auf diesem Gerät. Es wird nichts hochgeladen.",
       "bodyShort": "Guitar Pro oder MusicXML. Zieh die Datei irgendwo auf diesen Bildschirm oder such eine aus.",
+      "what": "Beides sind Tab-Dateien. Die meisten Tab-Seiten und viele Lehrbücher bieten sie zum Herunterladen an.",
       "bodyMobile": "Öffne eine Guitar-Pro- oder MusicXML-Datei, und Yames zeigt dir die Tabulatur, hält die Zeit und folgt dir.",
       "stays": "Sie bleibt auf diesem Gerät, und Yames behält eine eigene Kopie."
     },
@@ -379,7 +380,9 @@
       "notationNote": "Auch das Notensystem über der Tabulatur zeigen",
       "bigger": "Größer",
       "smaller": "Kleiner",
-      "size": "Größe"
+      "size": "Größe",
+      "fit": "Einpassen",
+      "fitNote": "Tabulatur an die Bühne anpassen (Strg/⌘ + Mausrad über den Noten ändert die Größe schrittweise)"
     },
     "clickChip": "Klick",
     "clickNote": "Zum Stück mitticken. Zu Beginn aus, wenn die Datei eine eigene Band mitbringt.",

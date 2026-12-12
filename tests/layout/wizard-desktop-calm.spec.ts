@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { openShot } from "./fits";
+import { withModels } from "./wizard-models";
 
 /**
  * The two desktop wizard steps that read as a wall of text and a shortcut
@@ -13,10 +14,15 @@ import { openShot } from "./fits";
  * scrolling at 1280x800.
  *
  * At both common laptop sizes, in a dark and a light theme: the step's body
- * does not scroll, the card stays under a height that leaves the window
- * calm, and only so many lines of text are on screen before anything is
- * opened. The disclosures open, and the step still does not scroll at
- * 1440x900 once they are.
+ * does not scroll, and only so many lines of text are on screen before
+ * anything is opened. The disclosures open, and the step still does not
+ * scroll at 1440x900 once they are.
+ *
+ * Since w3-setup D (2026-12-11) the card is one height on every desktop step
+ * but Welcome, min(800 px, the window less its two 20 px gutters), so the
+ * footer never moves: 800 at 1440x900, 760 at 1280x800. The coach step is
+ * measured on a build that can run a model (`withModels`): on a build that
+ * cannot, it shows one line instead of the choices and the fold.
  */
 const SIZES = [
   { width: 1440, height: 900 },
@@ -26,16 +32,16 @@ const THEMES = ["ember", "ivory"];
 /** Pictures of the opened step, only when `YAMES_SHOT_DIR` names a folder. */
 const SHOTS_DIR = process.env.YAMES_SHOT_DIR;
 
-/** Scene → the most the card may measure, and the most text blocks on screen. */
-const SCENES: Record<string, { card: number; blocks: number; rows?: number; more: string }> = {
+/** Scene → the most text blocks on screen, and the fold to open. */
+const SCENES: Record<string, { blocks: number; rows?: number; more: string }> = {
   // Title, lead, question, privacy, three cards (title + spec, + reason on
   // the two greyed ones, + the Recommended badge), the disclosure's summary:
   // 14 text blocks (before: 17, three of them paragraphs of two to four lines).
-  "firstrun-coach": { card: 600, blocks: 14, more: '[data-testid="coach-more"]' },
+  "firstrun-coach": { blocks: 14, more: '[data-testid="coach-more"]' },
   // Title, subtitle, "In a Session", four rows, "All keys", "One footswitch",
   // three gestures (two lines each), the device line: 18 (the remap line went
   // inside "All keys" with the mocks, 2026-12-10).
-  "firstrun-hands-free": { card: 640, blocks: 18, rows: 4, more: '[data-testid="hands-free-all-keys"]' },
+  "firstrun-hands-free": { blocks: 18, rows: 4, more: '[data-testid="hands-free-all-keys"]' },
 };
 
 /** The step's body: its own scroller, and how far it would scroll. */
@@ -62,13 +68,15 @@ for (const [scene, limit] of Object.entries(SCENES)) {
     for (const theme of THEMES) {
       test(`${scene} is calm at ${size.width}x${size.height} in ${theme}`, async ({ page }) => {
         test.slow();
+        if (scene === "firstrun-coach") await withModels(page);
         await openShot(page, scene, size, theme);
         const where = `${scene} at ${size.width}x${size.height} in ${theme}`;
         expect(await bodyOverflow(page), `${where}: the step scrolls`).toBeLessThanOrEqual(1);
         const card = await page.locator(".onboarding-card").boundingBox();
         expect(card, where).not.toBeNull();
         console.log(`${where}: card ${Math.round(card!.height)} px, ${await visibleBlocks(page)} text blocks`);
-        expect(card!.height, `${where}: the card's height`).toBeLessThanOrEqual(limit.card);
+        // The frame (w3-setup D): one height, whatever the step holds.
+        expect(Math.abs(card!.height - Math.min(800, size.height - 40)), `${where}: the card's height (${card!.height})`).toBeLessThanOrEqual(1);
         expect(await visibleBlocks(page), `${where}: text blocks on screen`).toBeLessThanOrEqual(limit.blocks);
         if (limit.rows !== undefined) {
           const rows = await page

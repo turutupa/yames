@@ -30,8 +30,8 @@
       "movedNew": "pierwsze czyste tempo: {{to}}",
       "movedRisen": "teraz {{to}}, nowe czyste tempo",
       "milestone": "{{exercise}}: czysto od {{from}} do {{to}} BPM od {{date}}.",
-      "foot": "Tamten tydzień: sesje {{sessions}} · podejścia {{takes}} · minuty {{minutes}}",
-      "footLeftOut": "Tamten tydzień, bez twoich własnych ćwiczeń i podejść oznaczonych jako nieuczciwe: sesje {{sessions}} · podejścia {{takes}} · minuty {{minutes}}"
+      "foot": "Tamten tydzień: sesje {{sessions}} ({{sessionTime}}) · podejścia {{takes}} ({{takeTime}})",
+      "footLeftOut": "Tamten tydzień, bez twoich własnych ćwiczeń i podejść oznaczonych jako nieuczciwe: sesje {{sessions}} ({{sessionTime}}) · podejścia {{takes}} ({{takeTime}})"
     },
     "plateau": {
       "label": "Pytanie od trenera",

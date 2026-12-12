@@ -63,6 +63,7 @@
       "body": "Ouvre un fichier Guitar Pro ou MusicXML et Yames t'affiche la tablature, tient le temps et te suit. Dépose le fichier n'importe où sur cet écran, ou choisis-en un.",
       "private": "Le fichier reste sur cet appareil. Rien n'est envoyé.",
       "bodyShort": "Guitar Pro ou MusicXML. Dépose le fichier n'importe où sur cet écran, ou choisis-en un.",
+      "what": "Ce sont deux formats de tablature. La plupart des sites de tablatures et beaucoup de méthodes les proposent en téléchargement.",
       "bodyMobile": "Ouvre un fichier Guitar Pro ou MusicXML et Yames t'affiche la tablature, tient le temps et te suit.",
       "stays": "Il reste sur cet appareil, et Yames en garde sa propre copie."
     },
@@ -391,7 +392,9 @@
       "notationNote": "Afficher aussi la portée au-dessus de la tablature",
       "bigger": "Plus grand",
       "smaller": "Plus petit",
-      "size": "Taille"
+      "size": "Taille",
+      "fit": "Ajuster",
+      "fitNote": "Ajuster la tablature à la scène (Ctrl/⌘ + molette sur la musique change la taille par paliers)"
     },
     "clickChip": "Clic",
     "clickNote": "Marque le tempo sur le morceau. Éteint au départ quand le fichier a son propre groupe.",

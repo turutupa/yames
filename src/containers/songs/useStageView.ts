@@ -11,7 +11,8 @@ import {
   DEFAULT_STAGE_VIEW,
   loadStageView,
   saveStageView,
-  zoomBy,
+  stepBy,
+  toFit,
 } from "../../songs/stageView";
 import type { StageView } from "../../songs/stageView";
 
@@ -19,8 +20,10 @@ export type StageViewControl = {
   view: StageView;
   /** Tab, or tab and the notation staff above it. */
   setNotation: (notation: boolean) => void;
-  /** A step bigger or smaller. Stops at the ends. */
-  zoom: (steps: number) => void;
+  /** A step bigger or smaller than fit. Stops at the ends. */
+  step: (steps: number) => void;
+  /** Back to fit (step 0). */
+  fit: () => void;
 };
 
 export function useStageView(): StageViewControl {
@@ -47,13 +50,14 @@ export function useStageView(): StageViewControl {
     [],
   );
 
-  const zoom = useCallback(
-    (steps: number) =>
+  /** Apply a change to the view and write it, unless it changed nothing. */
+  const change = useCallback(
+    (to: (current: StageView) => StageView) =>
       setView((current) => {
-        const next = zoomBy(current, steps);
-        // Unchanged at the end of the range: nothing to write, nothing to
-        // re-engrave. `zoomBy` returns the same object so this is an identity
-        // check rather than a comparison of two floats.
+        const next = to(current);
+        // Unchanged at the end of the range, or already fitted: nothing to
+        // write and nothing to draw. `stepBy` and `toFit` return the same
+        // object then, so this is an identity check.
         if (next === current) return current;
         void saveStageView(next).catch(() => {});
         return next;
@@ -61,5 +65,8 @@ export function useStageView(): StageViewControl {
     [],
   );
 
-  return { view, setNotation, zoom };
+  const step = useCallback((steps: number) => change((current) => stepBy(current, steps)), [change]);
+  const fit = useCallback(() => change(toFit), [change]);
+
+  return { view, setNotation, step, fit };
 }

@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio 至少需要 16 GB 記憶體，本機只有 {{gb}} GB。",
       "standardNeedsRam": "標準模型至少需要 8 GB 記憶體，本機只有 {{gb}} GB。",
       "unavailableInBuild": "此版本不提供。",
-      "reasonNoLlm": "此版本無法執行模型，因此這裡如實的選擇是「關閉」。",
+      "reasonNoLlm": "在此版本中，教練可直接使用，無需下載。",
       "reasonLowMemory": "本機記憶體為 {{gb}} GB，不足以順暢執行模型。",
       "reasonInstalled": "本機已下載，不需要再取得。",
       "downloadNote": "繼續時開始下載，並在背景持續進行。",
@@ -157,7 +157,8 @@
         "mic": "離麥克風近一點，彈得稍微大聲一點。",
         "direct": "調大吉他的音量旋鈕和錄音介面的增益，並選擇導線插著的那個輸入聲道。",
         "permission": "麥克風權限：macOS 上在 系統設定 › 隱私權與安全性 › 麥克風 中開啟 Yames；Windows 上在 設定 › 隱私權 › 麥克風 中允許桌面應用程式。然後重新啟動 Yames。",
-        "other": "還是不行？試試清單裡的其他裝置，或者跳過：沒有輸入，工具也能用。"
+        "other": "還是不行？試試清單裡的其他裝置，或者跳過：沒有輸入，工具也能用。",
+        "otherSheet": "還是不行？試試清單裡的其他裝置。"
       },
       "retry": "重試",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "準備就緒",
-      "start": "去上我的課",
+      "start": "去「今天」",
+      "startSession": "開始上課",
       "tour": "帶我看看",
       "moreOnToday": "「今天」裡還有 {{count}} 項",
       "nextSession": "你的下一節課",

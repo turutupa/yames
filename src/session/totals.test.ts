@@ -16,7 +16,17 @@ afterAll(() => {
   if (TZ_BEFORE === undefined) delete process.env.TZ;
   else process.env.TZ = TZ_BEFORE;
 });
-import { totalsFrom, weekStartOf, weekTotals } from "./totals";
+import {
+  COUNT_IN_BARS,
+  SESSION_CAP_MS,
+  SESSION_GAP_MS,
+  sessionSecondsFrom,
+  takeSeconds,
+  totalsFrom,
+  weekStartOf,
+  weekTotals,
+} from "./totals";
+import { TAKE_COUNT_IN_BARS } from "./take";
 import type { Weekday } from "./totals";
 import { ALT, DAY, NOW, take } from "./testKit";
 
@@ -46,8 +56,81 @@ describe("totalsFrom", () => {
   it("keeps no count of days in a row: a gap of days changes nothing", () => {
     const together = totalsFrom([take(EX.id, { startedAt: NOW - 1000 }), take(EX.id, { startedAt: NOW - DAY })], [ALT]);
     const apart = totalsFrom([take(EX.id, { startedAt: NOW - 1000 }), take(EX.id, { startedAt: NOW - 9 * DAY })], [ALT]);
-    expect(Object.keys(together).sort()).toEqual(["minutes", "seconds", "sessions", "takes"]);
+    expect(Object.keys(together).sort()).toEqual(["minutes", "seconds", "sessionMinutes", "sessionSeconds", "sessions", "takes"]);
     expect(apart).toEqual(together);
+  });
+});
+
+// w3-sizes (user review F18): "4 minutes in Takes" after a week of
+// 20-minute Sessions read as "you did nothing". Time in Sessions comes from
+// the rows that exist: each Session's tag (its start) and its Takes.
+describe("sessionSecondsFrom", () => {
+  const MIN = 60_000;
+  // 8 bars of 4/4 at 60 BPM: 32 s of playing, 36 s with the count-in.
+  const inSession = (start: number, at: number, fields: Parameters<typeof take>[1] = {}) =>
+    take(EX.id, { startedAt: at, bpm: 60, bars: 8, facts: { session: start }, ...fields });
+  const S = NOW - 2 * DAY;
+
+  it("counts the count-in the Take's start is taken before", () => {
+    expect(COUNT_IN_BARS).toBe(TAKE_COUNT_IN_BARS);
+    expect(takeSeconds(inSession(S, S), [ALT])).toBe(32);
+  });
+
+  it("counts from the Session's start to the end of its last Take, across the gaps between Takes", () => {
+    const rows = [0, 5, 10, 20].map((m) => inSession(S, S + 8 * MIN + m * MIN));
+    // 8 min of lead-in, then 20 min between the first and last start, then the last Take's 36 s.
+    expect(sessionSecondsFrom(rows, [ALT])).toBe(28 * 60 + 36);
+    const totals = totalsFrom(rows, [ALT]);
+    expect(totals.minutes).toBe(2);
+    expect(totals.sessionMinutes).toBe(29);
+  });
+
+  it("does not count a gap longer than SESSION_GAP_MS, but counts both sides of it", () => {
+    const rows = [inSession(S, S), inSession(S, S + 2 * MIN), inSession(S, S + 2 * MIN + SESSION_GAP_MS + 36_000 + 1)];
+    expect(sessionSecondsFrom(rows, [ALT])).toBe(2 * 60 + 36 + 36);
+  });
+
+  it("counts no lead-in when the first Take came more than 15 minutes after the start", () => {
+    expect(sessionSecondsFrom([inSession(S, S + 20 * MIN)], [ALT])).toBe(36);
+    expect(sessionSecondsFrom([inSession(S, S + 15 * MIN)], [ALT])).toBe(15 * 60 + 36);
+  });
+
+  it("groups older rows by day, with no lead-in, and two sittings apart count apart", () => {
+    const day = at(2026, 12, 2, 9);
+    const rows = [take(EX.id, { startedAt: day }), take(EX.id, { startedAt: day + 5 * MIN }), take(EX.id, { startedAt: day + 3 * 60 * MIN })];
+    expect(sessionSecondsFrom(rows, [ALT])).toBe(5 * 60 + 36 + 36);
+  });
+
+  it("does not count overlapping spans twice, but never less than the Takes' own length", () => {
+    // Spans 0-36 s and 50-86 s: 86 s covered, more than the 64 s of playing.
+    expect(sessionSecondsFrom([inSession(S, S), inSession(S, S + 50_000)], [ALT])).toBe(86);
+    // Rows that overlap (clock trouble): 46 s covered, but 64 s were played.
+    expect(sessionSecondsFrom([inSession(S, S), inSession(S, S + 10_000)], [ALT])).toBe(64);
+  });
+
+  it("caps a Session at three hours", () => {
+    const rows = Array.from({ length: 40 }, (_, i) => inSession(S, S + i * 10 * MIN));
+    expect(sessionSecondsFrom(rows, [ALT]) * 1000).toBe(SESSION_CAP_MS);
+  });
+
+  it("is never less than the Takes' own minutes", () => {
+    let seed = 7;
+    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+    for (let n = 0; n < 50; n += 1) {
+      const rows = Array.from({ length: 1 + Math.floor(rnd() * 12) }, () => {
+        const start = S + Math.floor(rnd() * 3) * DAY;
+        return inSession(start, start + Math.floor(rnd() * 90 * MIN) - 5 * MIN, { bpm: 40 + Math.floor(rnd() * 120), bars: 1 + Math.floor(rnd() * 16) });
+      });
+      const totals = totalsFrom(rows, [ALT]);
+      expect(totals.sessionSeconds).toBeGreaterThanOrEqual(totals.seconds - 1e-9);
+    }
+  });
+
+  it("is in the week totals too", () => {
+    const rows = [0, 10].map((m) => inSession(NOW - 30 * MIN, NOW - 25 * MIN + m * MIN));
+    const { thisWeek } = weekTotals(rows, [ALT], NOW, 1);
+    expect(thisWeek.takes).toBe(2);
+    expect(thisWeek.sessionMinutes).toBe(Math.round((5 * 60 + 10 * 60 + 36) / 60));
   });
 });
 

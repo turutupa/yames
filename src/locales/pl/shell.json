@@ -79,6 +79,7 @@
     "countIn": "Odliczenie",
     "backToStart": "Wróć na początek",
     "setUpInput": "Ustaw wejście",
+    "inputDone": "Gotowe",
     "inputNamed": "Wejście: {{name}}"
   },
   "rail": {
