@@ -54,7 +54,8 @@ describe("src/locales/it: one gender for Take", () => {
     const help = JSON.parse(readFileSync(join(IT, "help.json"), "utf8"));
     const all = [...strings(session), ...strings(help)].join("\n");
     expect(all).toContain("nei vari take");
-    expect(all).toContain("Avvia il take, {{bpm}} BPM · valutato");
+    // w3-attempt moved the tempo to the stepper: the graded start button no longer carries it.
+    expect(all).toContain("Avvia il take · valutato");
     expect(all).toContain("Suonato, senza valutazione");
     expect(all).toContain("Ecco com'è andato il take");
     expect(all).toContain("su questo take");

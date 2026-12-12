@@ -53,6 +53,23 @@ async function toToday() {
   });
 }
 
+const whyOpen = () => document.querySelector('[data-testid="session-why-pop"][data-open]') !== null;
+
+/**
+ * Escape out of a Session that has played nothing. An Exercise met for the
+ * first time opens WHY over the ready band, and Escape closes that first
+ * (w3-attempt, card #188): one press, still in the Session. The next one leaves.
+ */
+async function escapeOut() {
+  expect(whyOpen()).toBe(true);
+  await escape();
+  await settle();
+  expect(whyOpen()).toBe(false);
+  expect(on("session-exit")).toBe(true);
+  await escape();
+  await settle();
+}
+
 async function inSession() {
   await waitFor(() => {
     if (!on("session-exit")) throw new Error("no Session on screen");
@@ -120,8 +137,7 @@ describe("leaving a Session", () => {
     await toToday();
     await click(screen.getByTestId("today-start"));
     await inSession();
-    await escape();
-    await settle();
+    await escapeOut();
     expect(on("today")).toBe(true);
   });
 
@@ -130,8 +146,7 @@ describe("leaving a Session", () => {
     await toStep();
     await click(testid("play-even-eighths.open-string"));
     await inSession();
-    await escape();
-    await settle();
+    await escapeOut();
     expect(on("step-detail")).toBe(true);
     // The same Step: its own Exercises are the ones on the page.
     expect(on("exercise-even-eighths.open-string")).toBe(true);
@@ -172,8 +187,7 @@ describe("leaving a Session", () => {
     await toStep();
     await click(testid("step-test-out"));
     await inSession();
-    await escape();
-    await settle();
+    await escapeOut();
     expect(on("step-detail")).toBe(true);
   });
 

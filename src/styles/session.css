@@ -7817,7 +7817,7 @@ button.session-input-chip:hover {
     max-width: none;
     padding: 0 0 0 14px;
     border: 0;
-    border-left: 3px solid var(--accent-2, var(--coach-mark));
+    border-left: 3px solid var(--accent-2);
     border-radius: 0;
     background: none;
     box-shadow: none;
