@@ -2722,6 +2722,29 @@
   padding-bottom: 24px;
 }
 
+/* =================== Click sound (w3-setup E1) =================== */
+/* The Instrument picker's look; the SOUND_TYPES glyph takes the icon's
+   16 px column. On a phone the menu's rows are a thumb's 44 px. */
+.click-sound-glyph {
+  display: inline-flex;
+  justify-content: center;
+  width: 16px;
+  flex: none;
+  font: 500 14px/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+  color: var(--text-secondary);
+}
+
+.instrument-dropdown-item.selected .click-sound-glyph {
+  color: var(--accent);
+}
+
+@media (pointer: coarse), (max-width: 480px) {
+  .click-sound-dropdown .instrument-dropdown-item {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
 /* =================== Touch targets =================== */
 /* See the note at the foot of shell.css. `.toggle-btn` is the app's general
    two-state control and is used well beyond this file -- the drill view's

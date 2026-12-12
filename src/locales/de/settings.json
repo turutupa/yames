@@ -216,6 +216,8 @@
       "noMidi": "Keine MIDI-Geräte erkannt",
       "audioInputHint": "Worauf Yames hört. Takes werden danach bewertet.",
       "audioOutputHint": "Wo Klick und Band spielen",
+      "clickSound": "Klickklang",
+      "clickSoundHint": "Der Klick in Sitzungen und in den Werkzeugen.",
       "midiHint": "Ein Fußschalter oder Controller, für freie Hände"
     },
     "hotkeys": {

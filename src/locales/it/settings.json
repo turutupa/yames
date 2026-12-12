@@ -216,6 +216,8 @@
       "noMidi": "Nessun dispositivo MIDI rilevato",
       "audioInputHint": "Ciò che Yames ascolta. I take vengono valutati da qui.",
       "audioOutputHint": "Dove suonano il clic e la band",
+      "clickSound": "Suono del clic",
+      "clickSoundHint": "Il clic delle sessioni e degli strumenti.",
       "midiHint": "Una pedaliera o un controller, per avere le mani libere"
     },
     "hotkeys": {

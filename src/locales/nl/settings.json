@@ -216,6 +216,8 @@
       "noMidi": "Geen MIDI-apparaten gedetecteerd",
       "audioInputHint": "Waar Yames naar luistert. Takes worden hiermee beoordeeld.",
       "audioOutputHint": "Waar de klik en de band spelen",
+      "clickSound": "Klikgeluid",
+      "clickSoundHint": "De klik in sessies en in de tools.",
       "midiHint": "Een voetschakelaar of controller, om handsfree te bedienen"
     },
     "hotkeys": {

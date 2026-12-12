@@ -2785,6 +2785,14 @@ export function installShotMock(shot: Shot, theme: string): void {
       return null;
     }
 
+    // The click's sound, from Settings › Devices or the Session's Sound menu
+    // (w3-setup E1, E2): kept and echoed, as the engine does.
+    if (cmd === "set_sound_type" && typeof a?.soundType === "string") {
+      STATE.soundType = a.soundType;
+      emit("state-changed", STATE);
+      return null;
+    }
+
     if (cmd === "set_subdivision" && typeof a?.subdivision === "number") {
       STATE.subdivision = a.subdivision;
       emit("state-changed", STATE);

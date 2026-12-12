@@ -80,6 +80,7 @@ import "../../styles/transitions.css";
 import "../../styles/evaluation.css";
 import type { BrainTier, InstrumentId, ModelTier, Preset, Setlist, Subdivision } from "../../types";
 import { OnboardingWizard } from "../onboarding/OnboardingWizard";
+import { InputSetupSheet } from "./InputSetupSheet";
 import type { WizardCoachEnv, WizardEvaluationEnv, WizardLearningEnv } from "../onboarding/WizardContext";
 import { FinishSetupChip } from "../onboarding/FinishSetupChip";
 import { useOnboarding } from "../onboarding/useOnboarding";
@@ -1599,6 +1600,12 @@ export function MainWindow() {
     ],
   );
 
+  // The header's input chip opens a short sheet with the wizard's input setup
+  // (w3-setup F1), fed the same narrowed evaluation hook as the wizard.
+  const [inputSheetOpen, setInputSheetOpen] = useState(false);
+  const openInputSheet = useCallback(() => setInputSheetOpen(true), []);
+  const closeInputSheet = useCallback(() => setInputSheetOpen(false), []);
+
   // The voice question W4 leaves open, asked when the voices actually land.
   const voicePrompt = IS_MOBILE ? null : useVoicePrompt();
   const openVoiceSettings = useCallback(() => {
@@ -2753,7 +2760,9 @@ export function MainWindow() {
           /* On the pages that plan graded work, the input chip is also the way
              to set it up while it is off (UX audit TODAY-10). */
           onSetUpInput={
-            view === "today" || view === "paths" || view === "progress" ? openAudioSettings : undefined
+            // A short input sheet over the page (w3-setup F1), not Settings
+            // scrolled to Devices in a 6,500 px page.
+            view === "today" || view === "paths" || view === "progress" ? openInputSheet : undefined
           }
           /* W36 item 2 — on Songs the bar carries the song, and the click's
              sound picker is not part of it: over a file that brings its own
@@ -3189,6 +3198,12 @@ export function MainWindow() {
             voiceDiagnostics={coach.voiceDiagnostics}
             instrument={instrument}
             setInstrument={pickInstrumentInSettings}
+            // The engine keeps and saves it (set_sound_type), as for the
+            // Metronome's chip: one value, not a separate default.
+            soundType={state.soundType}
+            onSoundType={(id) => {
+              setSoundType(id).catch(() => {});
+            }}
             jamCues={jamCues}
             setJamCues={setJamCues}
             jamHear={jamHear}
@@ -3531,6 +3546,15 @@ export function MainWindow() {
       evaluationActive={evaluation.enabled}
       inputChannel={evaluation.selectedChannel}
       onChannelChange={(ch) => evaluation.selectChannel(ch)}
+    />
+    <InputSetupSheet
+      open={inputSheetOpen}
+      onClose={closeInputSheet}
+      evaluation={wizardEvaluation}
+      instrument={instrument}
+      instrumentChosen={instrumentChosen}
+      grading={sessionRun.grading}
+      onOpenAudioSettings={openAudioSettings}
     />
     <OnboardingWizard
       state={onboarding.state}
