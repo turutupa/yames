@@ -62,7 +62,11 @@
       "reply": {
         "local": "Niente nei tuoi take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo. Con un modello attivo, scelto in fondo a questo pannello, potrebbe rispondere con parole sue.",
         "phone": "Niente nei tuoi take, nei tuoi percorsi o nell'aiuto dell'app risponde a questo.",
-        "search": "Niente nei tuoi percorsi risponde a questo."
+        "search": "Niente nei tuoi percorsi risponde a questo.",
+        "off": "Nessuna corrispondenza. Prova un argomento dei tuoi percorsi, come “{{topic}}”, o uno dei pulsanti qui sotto.",
+        "offSession": "Nessuna corrispondenza. Prova un argomento dei tuoi percorsi, come “{{topic}}”, un tempo, come “{{bpm}} bpm”, o uno dei pulsanti qui sotto.",
+        "offPlain": "Nessuna corrispondenza. Prova uno dei pulsanti qui sotto.",
+        "offModelHint": "Per tutto il resto, attiva il modello del coach in fondo a questo pannello."
       },
       "footer": {
         "local": "Risposte dai tuoi take e dai tuoi percorsi. Niente di ciò che scrivi lascia questo computer.",

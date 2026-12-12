@@ -195,7 +195,8 @@
         "alreadySubdivision": "Đã là {{subdivision}} click mỗi phách rồi.",
         "alreadySetting": "{{key}} đã là {{value}} rồi.",
         "alreadyGoal": "Đó đã là mục tiêu của bạn rồi.",
-        "loopHere": "Vòng lặp bắt đầu từ một Bài trong một Buổi tập, giữa các Lượt."
+        "loopHere": "Vòng lặp bắt đầu từ một Bài trong một Buổi tập, giữa các Lượt.",
+        "tempoRange": "Bài tập này đi từ {{min}} đến {{max}} BPM."
       },
       "notWiredYet": "Ứng dụng chưa làm được việc đó từ đây.",
       "refused": {
@@ -249,7 +250,8 @@
           "unreadable": "Không đọc được phần kết hôm nay, nên chưa trả lại gì cả.",
           "failed": "Lúc này không lưu được phần kết hôm nay, nên nó giữ nguyên như hiện tại."
         }
-      }
+      },
+      "loopWraps_other": "Bài tập này dài {{count}} ô nhịp, nên ô nhịp {{asked}} lại là ô nhịp {{bar}}."
     },
     "yours": {
       "input": "Việc này là của bạn. Huấn luyện viên không bao giờ bật hay tắt đầu vào. Nút Nghe ở công cụ và thanh buổi tập làm việc đó, còn đầu vào nằm trong Cài đặt.",

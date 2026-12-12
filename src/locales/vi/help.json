@@ -62,7 +62,11 @@
       "reply": {
         "local": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó. Khi bật một mô hình, chọn ở cuối bảng này, nó có thể trả lời bằng lời của chính nó.",
         "phone": "Không có gì trong các lượt chơi, lộ trình hay phần trợ giúp của ứng dụng trả lời được câu đó.",
-        "search": "Không có gì trong các lộ trình của bạn trả lời được câu đó."
+        "search": "Không có gì trong các lộ trình của bạn trả lời được câu đó.",
+        "off": "Không có gì khớp. Hãy thử một chủ đề trong lộ trình của bạn, như “{{topic}}”, hoặc một trong các nút bên dưới.",
+        "offSession": "Không có gì khớp. Hãy thử một chủ đề trong lộ trình của bạn, như “{{topic}}”, một tempo, như “{{bpm}} bpm”, hoặc một trong các nút bên dưới.",
+        "offPlain": "Không có gì khớp. Hãy thử một trong các nút bên dưới.",
+        "offModelHint": "Với mọi điều khác, hãy bật mô hình huấn luyện ở cuối bảng này."
       },
       "footer": {
         "local": "Câu trả lời từ các lượt chơi và lộ trình của bạn. Không có gì bạn gõ rời khỏi máy tính này.",

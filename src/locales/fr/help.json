@@ -62,7 +62,11 @@
       "reply": {
         "local": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça. Avec un modèle activé, choisi au bas de ce panneau, elle pourrait répondre dans ses propres mots.",
         "phone": "Rien dans tes prises, tes parcours ou l'aide de l'appli ne répond à ça.",
-        "search": "Rien dans tes parcours ne répond à ça."
+        "search": "Rien dans tes parcours ne répond à ça.",
+        "off": "Rien ne correspond. Essaie un sujet de tes parcours, comme “{{topic}}”, ou un des boutons ci-dessous.",
+        "offSession": "Rien ne correspond. Essaie un sujet de tes parcours, comme “{{topic}}”, un tempo, comme “{{bpm}} bpm”, ou un des boutons ci-dessous.",
+        "offPlain": "Rien ne correspond. Essaie un des boutons ci-dessous.",
+        "offModelHint": "Pour tout le reste, active le modèle du coach au bas de ce panneau."
       },
       "footer": {
         "local": "Réponses tirées de tes prises et de tes parcours. Rien de ce que tu tapes ne quitte cet ordinateur.",

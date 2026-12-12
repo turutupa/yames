@@ -34,7 +34,8 @@ import type { CoachToolHost } from "../../tools/host";
 import { evalHost, type Situation } from "../evalWorld";
 import { planSession, type SessionPlan } from "../../../session/planner";
 import type { PlayerProgress } from "../../../session/progress";
-import { IDLE, currentStep, loopAsked, runReducer, tempoNudges, type RunState, type TakeOutcome } from "../../../session/runner";
+import { IDLE, bigAction, currentStep, loopAsked, runReducer, tempoNudges, type RunState, type TakeOutcome } from "../../../session/runner";
+import { gradedRungs } from "../../../session/ladder";
 import { buildTake } from "../../../session/take";
 import { gradeTake } from "../../../session/grade";
 import type { TakeMeasures } from "../../../session/takeMeasures";
@@ -147,6 +148,9 @@ function belowTake(path: PathDoc, exercise: Exercise, bpm: number, stepId: strin
     previousValue: null,
     cleanBefore: null,
     takeId: "now",
+    // The spot the Session's note names (as `useSessionRun` sets it from the findings): bars 2 and 3 of the
+    // Take, the two-bar pattern's bar 2 then bar 1; the Session's own loop button offers it.
+    spot: { patternBars: [...new Set([...slipped].map((bar) => (bar % Math.max(1, exercise.bars)) + 1))], repeat: 1, onceMoreHere: false },
   };
   const barTicks = plan.score.bars[0].lengthTicks;
   const onsetResults: OnsetResult[] = plan.schedule.onsets.map((o) => {
@@ -222,6 +226,21 @@ export function offWorld(situation: OffSituation, paths: readonly PathDoc[]): Of
           const can = tempoNudges(state(), played?.exercise ?? null);
           return { slower: can.slower, faster: can.faster };
         },
+        // The Session's doors as the real host has them (`useCoachToolHost`), over the real reducer.
+        nudgeTempo: (direction) => {
+          if (!played || !run) return "notWiredYet";
+          run = runReducer(run, { type: direction, exercise: played.exercise, now: OFF_NOW });
+          return "done";
+        },
+        setRung: (bpm) => {
+          if (!played || !run || (run.phase !== "ready" && run.phase !== "result")) return "notWiredYet";
+          const rungs = gradedRungs(played.exercise);
+          if (!rungs.includes(bpm) || bpm === run.bpm) return "notWiredYet";
+          const way = bpm < run.bpm ? "slower" : "faster";
+          for (let i = 0; i < rungs.length && run.bpm !== bpm; i += 1) run = runReducer(run, { type: way, exercise: played.exercise, now: OFF_NOW });
+          return "done";
+        },
+        startTake: () => (run && run.phase === "ready" && bigAction(run, played?.exercise ?? null).kind === "playTake" ? "done" : "notWiredYet"),
         loopAsk: (fromBar, toBar) => {
           const asked = loopAsked(state(), played?.exercise ?? null, fromBar, toBar);
           if ("refused" in asked) return { refused: asked.refused };

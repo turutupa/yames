@@ -51,6 +51,15 @@ const POSITIVE: ReadonlyArray<[string, OffRule["kind"], ("slower" | "faster")?]>
   ["how can I improve this", "try"],
   ["how can i improve", "try"],
   ["how do i play this better", "try"],
+  ["why did I fail", "whyFail"],
+  ["why did I fail that", "whyFail"],
+  ["what went wrong", "whyFail"],
+  ["loop the bars i messed up", "loopSlipped"],
+  ["loop where I slipped", "loopSlipped"],
+  ["go back to 70", "backTo"],
+  ["back to 70 bpm", "backTo"],
+  ["back to today", "backTo"],
+  ["go back to the paths", "backTo"],
 ];
 
 const NEAR_MISS: readonly string[] = [
@@ -68,7 +77,11 @@ const NEAR_MISS: readonly string[] = [
   "start alternate picking",
   "don't start",
   "go to progress",
-  "go back to 70",
+  "go back",
+  "back to work",
+  "I went back to 70 yesterday",
+  "why did I start",
+  "loop it later",
   "slower",
   "faster",
   "60 bpm",
@@ -93,6 +106,12 @@ describe("matchOffRule", () => {
   it.each(NEAR_MISS)("%s → nothing", (text) => {
     expect(matchOffRule(text, READY)).toBeNull();
     expect(matchOffRule(text, TODAY)).toBeNull();
+  });
+
+  it("\"back to\" names a tempo or a screen", () => {
+    expect(matchOffRule("go back to 70", READY)).toEqual({ kind: "backTo", bpm: 70 });
+    expect(matchOffRule("back to Today", READY)).toEqual({ kind: "backTo", screen: "today" });
+    expect(matchOffRule("back to progress", READY)).toEqual({ kind: "backTo", screen: "progress" });
   });
 
   it("a complaint offers the tempo change only where the tempo can be set", () => {

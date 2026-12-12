@@ -49,7 +49,8 @@ import { listPresets as listPresetsIpc, storeSave } from "../../ipc";
 import { findExercise } from "../../session/packs";
 import { addRecipeToMyExercises, undoAddedRecipe } from "../../session/myExerciseDoor";
 import { finisherOn, finisherState, finisherStored, loadFinisher, setFinisherToday, undoFinisherPress } from "../../session/finisherToday";
-import { loopAsked, tempoNudges } from "../../session/runner";
+import { bigAction, loopAsked, tempoNudges } from "../../session/runner";
+import { gradedRungs } from "../../session/ladder";
 import { THEMES } from "../../themes";
 import type { Preset, Subdivision, VoiceMode } from "../../types";
 import type { MainView } from "../main-window/MainHeader";
@@ -231,6 +232,31 @@ export function buildCoachToolHost(latest: { readonly current: CoachToolHostInpu
     nudges: () => {
       const can = tempoNudges(session().run, session().exercise);
       return { slower: can.slower, faster: can.faster };
+    },
+    // Leg w3-askoff (Ask with the model Off): a graded rung several steps away, as that many
+    // Slower / Faster presses through the Session's own doors (each one a rung, as the reducer
+    // moves it), so nothing new reaches the run. Only between Takes, on an Exercise, never a Test out.
+    setRung: (bpm) => {
+      const { run, exercise } = session();
+      if (!exercise || (run.phase !== "ready" && run.phase !== "result")) return "notWiredYet";
+      const rungs = gradedRungs(exercise);
+      if (!rungs.includes(bpm)) return "notWiredYet";
+      const can = tempoNudges(run, exercise);
+      const down = bpm < run.bpm;
+      if (down ? !can.slower : !can.faster) return "notWiredYet";
+      const presses = rungs.filter((r) => (down ? r < run.bpm && r >= bpm : r > run.bpm && r <= bpm)).length;
+      for (let i = 0; i < presses; i += 1) {
+        if (down) session().actions.slower();
+        else session().actions.faster();
+      }
+      return presses > 0 ? "done" : "notWiredYet";
+    },
+    // Leg w3-askoff: the big button, only while it plays the Take (a typed "start" on the ready screen).
+    startTake: () => {
+      const { run, exercise } = session();
+      if (run.phase !== "ready" || bigAction(run, exercise).kind !== "playTake") return "notWiredYet";
+      session().actions.go();
+      return "done";
     },
     // The Session's loop of bars as printed (leg lb1): the same check `startLoop(bars)` makes.
     loopAsk: (fromBar, toBar) => {

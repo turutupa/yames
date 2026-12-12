@@ -201,7 +201,8 @@
         "alreadySubdivision": "Het zijn al {{subdivision}} kliks per tel.",
         "alreadySetting": "{{key}} is al {{value}}.",
         "alreadyGoal": "Dat is al je doel.",
-        "loopHere": "Een loop start vanuit een oefening in een sessie, tussen takes."
+        "loopHere": "Een loop start vanuit een oefening in een sessie, tussen takes.",
+        "tempoRange": "Deze oefening gaat van {{min}} tot {{max}} BPM."
       },
       "notWiredYet": "De app kan dat vanaf hier nog niet.",
       "refused": {
@@ -255,7 +256,9 @@
           "unreadable": "De afsluiter van vandaag kon niet gelezen worden, dus er is niets teruggezet.",
           "failed": "De afsluiter van vandaag kon net niet opgeslagen worden, dus hij blijft zoals hij is."
         }
-      }
+      },
+      "loopWraps_one": "Deze oefening is {{count}} maat lang, dus maat {{asked}} is weer maat {{bar}}.",
+      "loopWraps_other": "Deze oefening is {{count}} maten lang, dus maat {{asked}} is weer maat {{bar}}."
     },
     "yours": {
       "input": "Dat is aan jou. De coach zet de ingang nooit aan of uit. Luister in de tools en de sessiebalk doen dat, en de Instellingen hebben de ingang.",

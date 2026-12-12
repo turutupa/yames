@@ -204,7 +204,8 @@
         "alreadySubdivision": "Sono già {{subdivision}} click per battito.",
         "alreadySetting": "{{key}} è già {{value}}.",
         "alreadyGoal": "È già il tuo obiettivo.",
-        "loopHere": "Un loop parte da un Esercizio in una sessione, tra un take e l'altro."
+        "loopHere": "Un loop parte da un Esercizio in una sessione, tra un take e l'altro.",
+        "tempoRange": "Questo esercizio va da {{min}} a {{max}} BPM."
       },
       "notWiredYet": "L'app non può ancora farlo da qui.",
       "refused": {
@@ -260,7 +261,10 @@
           "unreadable": "Non è stato possibile leggere il finale di oggi, quindi non è stato rimesso nulla.",
           "failed": "Non è stato possibile salvare il finale di oggi ora, quindi resta com'è."
         }
-      }
+      },
+      "loopWraps_one": "Questo esercizio è lungo {{count}} battuta, quindi la battuta {{asked}} è di nuovo la battuta {{bar}}.",
+      "loopWraps_many": "Questo esercizio è lungo {{count}} battute, quindi la battuta {{asked}} è di nuovo la battuta {{bar}}.",
+      "loopWraps_other": "Questo esercizio è lungo {{count}} battute, quindi la battuta {{asked}} è di nuovo la battuta {{bar}}."
     },
     "yours": {
       "input": "Questo spetta a te. Il coach non attiva né disattiva mai l'ingresso. Lo fanno Ascolta negli strumenti e la barra della sessione, e le Impostazioni hanno l'ingresso.",

@@ -183,6 +183,19 @@ export type CoachToolHost = {
   nudgeTempo: (direction: "slower" | "faster") => HostOutcome;
   /** Which of those mean anything now (`tempoNudges`: a Test out is locked, the ladder has ends). */
   nudges: () => { slower: boolean; faster: boolean } | NotWired;
+  /**
+   * Leg w3-askoff (Ask with the model Off; not a registry tool): the Session's
+   * tempo to this graded rung of the Exercise on screen, between Takes, as
+   * that many Slower / Faster presses. Ask calls it for a typed "60 bpm" and
+   * its own Undo; nothing else does.
+   */
+  setRung: (bpm: number) => HostOutcome;
+  /**
+   * Leg w3-askoff: the ready screen's big button, only while it is "play the
+   * Take" (`actions.go`); anything else is not wired. Ask calls it for a typed
+   * "start"; the Take's own start is what Ask records.
+   */
+  startTake: () => HostOutcome;
   /** `actions.findEdge`. */
   findEdge: (pathId: string, exerciseId: string) => HostOutcome;
   /** `actions.testOut`. */
@@ -325,6 +338,8 @@ export const HOST_MEMBERS = [
   "setTempo",
   "nudgeTempo",
   "nudges",
+  "setRung",
+  "startTake",
   "findEdge",
   "testOut",
   "swapOptions",
@@ -413,6 +428,8 @@ export function notWiredHost(): CoachToolHost {
     setTempo: nothing,
     nudgeTempo: nothing,
     nudges: nothing,
+    setRung: nothing,
+    startTake: nothing,
     findEdge: nothing,
     testOut: nothing,
     swapOptions: nothing,

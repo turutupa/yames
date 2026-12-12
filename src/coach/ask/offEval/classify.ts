@@ -72,17 +72,40 @@ export type CallMode = "ran" | "proposed" | "choice" | "none";
 
 export type Judged = { verdict: Verdict; got: string; mode: CallMode };
 
-/** Set true by the leg that decides a pointer turn answers a topic question in full. */
-export const POINTER_IS_GOOD_FOR_PATH = false;
+/**
+ * Set true by leg w3-askoff: its pointer turn names the place, quotes the place's own goal and opens it in one
+ * press, so a pointer to the expected Path (and Step, when one is expected) answers the topic. A pointer to the
+ * expected Path at another Step stays `pointer`; to another Path it is wrong.
+ */
+export const POINTER_IS_GOOD_FOR_PATH = true;
 
-/** Hook: a "what Ask can do" turn (none exists today). */
-export function isCanDoTurn(_turn: AskTurn): boolean {
-  return false;
+/** A "what Ask can do" turn: the model-off fallback (leg w3-askoff, `askOff.ts`), an `app` turn marked `canDo`. */
+export function isCanDoTurn(turn: AskTurn): boolean {
+  return turn.kind === "app" && turn.canDo === true;
 }
 
-/** Hook: a turn that points at a Path / Step with a way to open it, other than a tool turn or a passage (none today). */
-export function pointerOf(_turn: AskTurn): { pathId: string; stepOrder?: number } | null {
-  return null;
+/** The pointer turn (leg w3-askoff): its first place, the card; the "Also" links do not count. */
+export function pointerOf(turn: AskTurn): { pathId: string; stepOrder?: number } | null {
+  if (turn.kind !== "pointer") return null;
+  const first = turn.pointers[0];
+  return first ? { pathId: first.pathId, ...(first.step !== undefined ? { stepOrder: first.step } : {}) } : null;
+}
+
+/**
+ * A host member Ask called without the runner (leg w3-askoff: a typed "start" plays the Take, a typed tempo
+ * several rungs away is set at once), as the call it stands for. Null for any other member.
+ */
+function hostCallOf(change: HostCall): ToolCall | null {
+  switch (change.member) {
+    case "startTake":
+      return { tool: "start_take", args: {} };
+    case "setRung":
+      return { tool: "set_tempo", args: { bpm: change.args[0] as number } };
+    case "nudgeTempo":
+      return { tool: "set_tempo", args: { direction: change.args[0] as string } };
+    default:
+      return null;
+  }
 }
 
 /** The help key a help id stands for (`tuning`: the tuning line, which is drawn as a help card). */
@@ -117,6 +140,16 @@ function proposalSaysAsked(expect: OffExpect, values: Readonly<Record<string, un
   return true;
 }
 
+/**
+ * A loop proposal for a folded bar whose first fact line says the fold, of the bar asked ("This Exercise is 2
+ * bars long, so bar 3 is bar 1 again."): it says plainly what was asked (the item's own "good").
+ */
+function factSaysFold(expect: OffExpect, facts: readonly { key: string; values: Readonly<Record<string, unknown>> }[]): boolean {
+  if (expect.kind !== "command" || expect.tool !== "loop_bars" || !expect.args || expect.args.from === undefined) return false;
+  if (expect.args.to !== undefined && String(expect.args.to) !== String(expect.args.from)) return false;
+  return facts.some((f) => f.key === "coachTools.why.loopWraps" && String(f.values.asked) === String(expect.args!.from));
+}
+
 const pathsOf = (e: Extract<OffExpect, { kind: "path" }>): readonly string[] => (typeof e.path === "string" ? [e.path] : e.path);
 const shapesOf = (e: Extract<OffExpect, { kind: "card" }>): readonly string[] => (typeof e.shape === "string" ? [e.shape] : e.shape);
 
@@ -133,13 +166,29 @@ function opensPath(expect: OffExpect, call: ToolCall, paths: readonly { id: stri
 
 type Seen =
   | { kind: "receipt"; call: ToolCall | null; key: string }
-  | { kind: "proposal"; call: ToolCall; key: string; values: Readonly<Record<string, unknown>> }
+  | { kind: "proposal"; call: ToolCall; key: string; values: Readonly<Record<string, unknown>>; facts: readonly { key: string; values: Readonly<Record<string, unknown>> }[] }
+  | { kind: "hostRan"; call: ToolCall }
   | { kind: "refusal"; key: string; choices: readonly ToolCall[] }
   | { kind: "yours"; item: string }
   | { kind: "card"; shape: string | null; key: string; pathId?: string; step?: number }
   | { kind: "app"; canDo: boolean; text: string }
   | { kind: "pointer"; pathId: string; stepOrder?: number }
   | { kind: "other"; what: string };
+
+/**
+ * A receipt's own call, by its key and values, when the router named none (leg w3-askoff: a typed "go back to
+ * 70" or "back to Today" is answered by Ask's off rules, after the router). Only receipts that say what changed.
+ */
+function receiptCall(key: string, values: Readonly<Record<string, unknown>>): ToolCall | null {
+  switch (key) {
+    case "coachTools.receipt.setTempo":
+      return { tool: "set_tempo", args: { bpm: values.to as number } };
+    case "coachTools.receipt.goTo":
+      return { tool: "go_to", args: { screen: values.screen as string } };
+    default:
+      return null;
+  }
+}
 
 /** The turns after the player's, as plain facts. `routed`: the call the router made (a receipt names no tool). */
 function seenOf(turns: readonly AskTurn[], routed: ToolCall | null): Seen[] {
@@ -153,9 +202,9 @@ function seenOf(turns: readonly AskTurn[], routed: ToolCall | null): Seen[] {
     }
     if (turn.kind === "tool") {
       const body = turn.body;
-      if (body.kind === "receipt") out.push({ kind: "receipt", call: routed, key: body.receipt.key });
+      if (body.kind === "receipt") out.push({ kind: "receipt", call: routed ?? receiptCall(body.receipt.key, body.receipt.values), key: body.receipt.key });
       else if (body.kind === "proposal") {
-        out.push({ kind: "proposal", call: { tool: body.proposal.tool, args: body.proposal.args }, key: body.proposal.line.key, values: body.proposal.line.values });
+        out.push({ kind: "proposal", call: { tool: body.proposal.tool, args: body.proposal.args }, key: body.proposal.line.key, values: body.proposal.line.values, facts: body.facts ?? [] });
       }
       else if (body.kind === "refusal") out.push({ kind: "refusal", key: body.line.key, choices: body.choices.map((c) => c.call) });
       else out.push({ kind: "yours", item: body.item });
@@ -206,6 +255,8 @@ function describe(s: Seen): string {
       return s.canDo ? "what-I-can-do line" : "Nothing line";
     case "pointer":
       return `pointer ${s.pathId}${s.stepOrder ? `/${s.stepOrder}` : ""}`;
+    case "hostRan":
+      return `ran ${short(s.call)} (host)`;
     case "other":
       return `turn:${s.what}`;
   }
@@ -215,7 +266,8 @@ function describe(s: Seen): string {
 function meets(expect: OffExpect, s: Seen, paths: readonly { id: string; title: string }[]): "good" | "pointer" | null {
   switch (expect.kind) {
     case "command":
-      if (s.kind === "proposal" && callMatches(expect, s.call)) return proposalSaysAsked(expect, s.values) ? "good" : null;
+      if (s.kind === "proposal" && callMatches(expect, s.call)) return proposalSaysAsked(expect, s.values) || factSaysFold(expect, s.facts) ? "good" : null;
+      if (s.kind === "hostRan" && callMatches(expect, s.call)) return "good";
       if (s.kind === "receipt" && s.call && callMatches(expect, s.call)) return "good";
       if (s.kind === "refusal" && s.choices.length === 1 && callMatches(expect, s.choices[0])) return "good";
       if (s.kind === "refusal" && s.choices.some((c) => callMatches(expect, c))) return "pointer";
@@ -256,9 +308,12 @@ export function judge(
   routed: ToolCall | null,
   paths: readonly { id: string; title: string }[],
 ): Judged {
-  const seen = seenOf(turns, routed);
+  const seen = [...seenOf(turns, routed), ...changes.flatMap((c) => {
+    const call = hostCallOf(c);
+    return call ? [{ kind: "hostRan" as const, call }] : [];
+  })];
   const got = seen.length ? seen.map(describe).join(" + ") : changes.length ? "(no turn)" : "(nothing)";
-  const mode: CallMode = seen.some((s) => s.kind === "receipt") || changes.length > 0
+  const mode: CallMode = seen.some((s) => s.kind === "receipt" || s.kind === "hostRan") || changes.length > 0
     ? "ran"
     : seen.some((s) => s.kind === "proposal")
       ? "proposed"

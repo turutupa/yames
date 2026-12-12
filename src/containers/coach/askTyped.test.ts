@@ -67,11 +67,20 @@ describe("answerTyped", () => {
   });
 
   it("a command that cannot run here: the runner says why, and nothing changes", () => {
-    const host = fakeHost({ view: "today" });
-    __setAskToolsForTests(host, toolCtx({ screen: "today" }));
+    const host = fakeHost({ view: "beat" });
+    __setAskToolsForTests(host, toolCtx({ screen: "settings" as never }));
     expect(answerTyped("slower", "en")).toBe("notHere");
     expect(host.changes()).toEqual([]);
     expect(kinds()).toEqual(["user", "tool:refusal"]);
+    expect(asked).toEqual([]);
+  });
+
+  it("model off (leg w3-askoff): \"slower\" on Today is the tempo's help entry, and nothing changes", () => {
+    const host = fakeHost({ view: "today" });
+    __setAskToolsForTests(host, toolCtx({ screen: "today" }));
+    expect(answerTyped("slower", "en")).toBe("off");
+    expect(host.changes()).toEqual([]);
+    expect(kinds()).toEqual(["user", "card"]);
     expect(asked).toEqual([]);
   });
 

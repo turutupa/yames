@@ -201,7 +201,8 @@
         "alreadySubdivision": "It's {{subdivision}} clicks per beat already.",
         "alreadySetting": "{{key}} is {{value}} already.",
         "alreadyGoal": "That's your goal already.",
-        "loopHere": "A loop starts from an Exercise in a Session, between Takes."
+        "loopHere": "A loop starts from an Exercise in a Session, between Takes.",
+        "tempoRange": "This Exercise goes from {{min}} to {{max}} BPM."
       },
       "notWiredYet": "The app can't do that from here yet.",
       "refused": {
@@ -255,7 +256,9 @@
           "unreadable": "Today's finisher couldn't be read, so nothing was put back.",
           "failed": "Today's finisher couldn't be saved just now, so it stays as it is."
         }
-      }
+      },
+      "loopWraps_one": "This Exercise is {{count}} bar long, so bar {{asked}} is bar {{bar}} again.",
+      "loopWraps_other": "This Exercise is {{count}} bars long, so bar {{asked}} is bar {{bar}} again."
     },
     "yours": {
       "input": "That one is yours. The coach never switches the input on or off. Listen on the tools and the session bar do it, and Settings has the input.",

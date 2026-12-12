@@ -204,7 +204,8 @@
         "alreadySubdivision": "Ya son {{subdivision}} clics por pulso.",
         "alreadySetting": "{{key}} ya es {{value}}.",
         "alreadyGoal": "Ese ya es tu objetivo.",
-        "loopHere": "Un bucle empieza desde un Ejercicio en una Sesión, entre tomas."
+        "loopHere": "Un bucle empieza desde un Ejercicio en una Sesión, entre tomas.",
+        "tempoRange": "Este ejercicio va de {{min}} a {{max}} BPM."
       },
       "notWiredYet": "La app aún no puede hacer eso desde aquí.",
       "refused": {
@@ -260,7 +261,10 @@
           "unreadable": "No se pudo leer el cierre de hoy, así que no se devolvió nada.",
           "failed": "No se pudo guardar el cierre de hoy ahora mismo, así que se queda como está."
         }
-      }
+      },
+      "loopWraps_one": "Este ejercicio dura {{count}} compás, así que el compás {{asked}} vuelve a ser el compás {{bar}}.",
+      "loopWraps_many": "Este ejercicio dura {{count}} compases, así que el compás {{asked}} vuelve a ser el compás {{bar}}.",
+      "loopWraps_other": "Este ejercicio dura {{count}} compases, así que el compás {{asked}} vuelve a ser el compás {{bar}}."
     },
     "yours": {
       "input": "Eso es cosa tuya. El coach nunca activa ni desactiva la entrada. Escuchar en las herramientas y la barra de sesión lo hacen, y la entrada está en Ajustes.",

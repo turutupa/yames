@@ -195,7 +195,8 @@
         "alreadySubdivision": "이미 한 박당 클릭 {{subdivision}}번이에요.",
         "alreadySetting": "{{key}}은(는) 이미 {{value}}이에요.",
         "alreadyGoal": "그건 이미 당신의 목표예요.",
-        "loopHere": "반복은 세션 안의 과제에서, 테이크 사이에 시작할 수 있어요."
+        "loopHere": "반복은 세션 안의 과제에서, 테이크 사이에 시작할 수 있어요.",
+        "tempoRange": "이 연습은 {{min}}부터 {{max}} BPM까지예요."
       },
       "notWiredYet": "앱이 여기서는 아직 그걸 할 수 없어요.",
       "refused": {
@@ -249,7 +250,8 @@
           "unreadable": "오늘의 마무리를 읽지 못해서 아무것도 되돌리지 않았어요.",
           "failed": "오늘의 마무리를 지금 저장하지 못해서 그대로 남아 있어요."
         }
-      }
+      },
+      "loopWraps_other": "이 연습은 {{count}}마디라서 {{asked}}번째 마디는 다시 {{bar}}번째 마디예요."
     },
     "yours": {
       "input": "이건 당신이 직접 하는 일이에요. 코치는 입력을 켜거나 끄지 않아요. 도구의 듣기와 세션 바가 하고, 입력은 설정에 있어요.",

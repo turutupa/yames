@@ -62,7 +62,11 @@
       "reply": {
         "local": "Niets in je takes, je leerpaden of de help van de app beantwoordt dat. Met een model aan, onderaan dit paneel gekozen, kan het in eigen woorden antwoorden.",
         "phone": "Niets in je takes, je leerpaden of de help van de app beantwoordt dat.",
-        "search": "Niets in je leerpaden beantwoordt dat."
+        "search": "Niets in je leerpaden beantwoordt dat.",
+        "off": "Daar is niets voor. Probeer een onderwerp uit je leerpaden, zoals “{{topic}}”, of een van de knoppen hieronder.",
+        "offSession": "Daar is niets voor. Probeer een onderwerp uit je leerpaden, zoals “{{topic}}”, een tempo, zoals “{{bpm}} bpm”, of een van de knoppen hieronder.",
+        "offPlain": "Daar is niets voor. Probeer een van de knoppen hieronder.",
+        "offModelHint": "Voor al het andere: zet onderaan dit paneel het coachmodel aan."
       },
       "footer": {
         "local": "Antwoorden uit je takes en leerpaden. Niets wat je typt verlaat deze computer.",

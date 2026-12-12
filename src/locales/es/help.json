@@ -62,7 +62,11 @@
       "reply": {
         "local": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso. Con un modelo activado, elegido al pie de este panel, podría responder con sus propias palabras.",
         "phone": "Nada en tus tomas, tus rutas ni la ayuda de la app responde eso.",
-        "search": "Nada en tus rutas responde eso."
+        "search": "Nada en tus rutas responde eso.",
+        "off": "No hay nada para eso. Prueba un tema de tus rutas, como “{{topic}}”, o uno de los botones de abajo.",
+        "offSession": "No hay nada para eso. Prueba un tema de tus rutas, como “{{topic}}”, un tempo, como “{{bpm}} bpm”, o uno de los botones de abajo.",
+        "offPlain": "No hay nada para eso. Prueba uno de los botones de abajo.",
+        "offModelHint": "Para todo lo demás, activa el modelo del coach al pie de este panel."
       },
       "footer": {
         "local": "Respuestas a partir de tus tomas y tus rutas. Nada de lo que escribes sale de este ordenador.",

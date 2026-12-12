@@ -37,6 +37,16 @@ listed here, not fixed in a leg.
 | `session:session.practice.legendFingersOpen` (new) | pending | w3-neck mocks | "1–4 on a dot = finger · 0 = open" (desktop key; the phone keeps `legendFingers`) |
 | `session:session.practice.nextChord` (new) | pending | w3-neck mocks | "next: {{chord}}" (the tag at a chord change) |
 | `session:session.practice.legendPlayed` (English changed) | pending | w3-neck mocks | "played" (was "just played"; other locales unchanged) |
+| `ask:ask.card.pointer.lead` (new) | pending | w3-askoff | "Closest match in your Paths:" (model off: the line above the pointer card) |
+| `ask:ask.card.pointer.also` (new) | pending | w3-askoff | "Also:" (above the pointer's other matches) |
+| `ask:ask.card.pointer.openStep` (new) | pending | w3-askoff | "Open this Step" (the pointer card's button) |
+| `ask:ask.card.pointer.openPath` (new) | pending | w3-askoff | "Open this Path" |
+| `help:help.ui.reply.off` (new) | pending | w3-askoff | "No match for that. Try a topic from your Paths, like “{{topic}}”, or one of the buttons below." |
+| `help:help.ui.reply.offSession` (new) | pending | w3-askoff | "No match for that. Try a topic from your Paths, like “{{topic}}”, a tempo, like “{{bpm}} bpm”, or one of the buttons below." |
+| `help:help.ui.reply.offPlain` (new) | pending | w3-askoff | "No match for that. Try one of the buttons below." |
+| `help:help.ui.reply.offModelHint` (new) | pending | w3-askoff | "For anything else, turn on the coach model at the bottom of this panel." |
+| `coachTools:coachTools.why.notNow.tempoRange` (new) | pending | w3-askoff | "This Exercise goes from {{min}} to {{max}} BPM." |
+| `coachTools:coachTools.why.loopWraps` (new, all plural forms; count is 2 or more) | pending | w3-askoff | "This Exercise is {{count}} bars long, so bar {{asked}} is bar {{bar}} again." |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

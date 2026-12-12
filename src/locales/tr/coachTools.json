@@ -201,7 +201,8 @@
         "alreadySubdivision": "Zaten vuruş başına {{subdivision}} tık.",
         "alreadySetting": "{{key}} zaten {{value}}.",
         "alreadyGoal": "Hedefin zaten bu.",
-        "loopHere": "Döngü, bir Oturumdaki Alıştırmadan, Denemeler arasında başlar."
+        "loopHere": "Döngü, bir Oturumdaki Alıştırmadan, Denemeler arasında başlar.",
+        "tempoRange": "Bu alıştırma {{min}} ile {{max}} BPM arasında."
       },
       "notWiredYet": "Uygulama bunu buradan henüz yapamıyor.",
       "refused": {
@@ -255,7 +256,9 @@
           "unreadable": "Bugünün kapanışı okunamadı, bu yüzden hiçbir şey geri konmadı.",
           "failed": "Bugünün kapanışı az önce kaydedilemedi, bu yüzden olduğu gibi duruyor."
         }
-      }
+      },
+      "loopWraps_one": "Bu alıştırma {{count}} ölçü uzunluğunda, yani {{asked}}. ölçü yine {{bar}}. ölçü.",
+      "loopWraps_other": "Bu alıştırma {{count}} ölçü uzunluğunda, yani {{asked}}. ölçü yine {{bar}}. ölçü."
     },
     "yours": {
       "input": "Bu sende. Koç girişi asla açıp kapatmaz. Araçlardaki Dinle ve oturum çubuğu bunu yapar, giriş de Ayarlar'da.",

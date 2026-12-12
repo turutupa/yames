@@ -195,7 +195,8 @@
         "alreadySubdivision": "已经是每拍 {{subdivision}} 下了。",
         "alreadySetting": "{{key}}已经是{{value}}了。",
         "alreadyGoal": "那已经是你的目标了。",
-        "loopHere": "循环要在一次练习中、两遍之间，从某个练习开始。"
+        "loopHere": "循环要在一次练习中、两遍之间，从某个练习开始。",
+        "tempoRange": "这个练习的速度从 {{min}} 到 {{max}} BPM。"
       },
       "notWiredYet": "应用暂时还不能在这里做到。",
       "refused": {
@@ -249,7 +250,8 @@
           "unreadable": "读不了今天的收尾，所以什么也没恢复。",
           "failed": "刚才保存不了今天的收尾，所以它保持原样。"
         }
-      }
+      },
+      "loopWraps_other": "这个练习有 {{count}} 小节，所以第{{asked}}小节又是第{{bar}}小节。"
     },
     "yours": {
       "input": "这个由你来定。教练从不开关输入。工具里的“聆听”和练习栏可以开关，输入在设置里。",

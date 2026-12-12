@@ -62,7 +62,11 @@
       "reply": {
         "local": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das. Mit einem Modell, das du unten in diesem Fenster wählst, könnte es in eigenen Worten antworten.",
         "phone": "Nichts in deinen Takes, deinen Pfaden oder der Hilfe der App beantwortet das.",
-        "search": "Nichts in deinen Pfaden beantwortet das."
+        "search": "Nichts in deinen Pfaden beantwortet das.",
+        "off": "Dazu passt nichts. Versuch ein Thema aus deinen Pfaden, etwa „{{topic}}“, oder einen der Knöpfe unten.",
+        "offSession": "Dazu passt nichts. Versuch ein Thema aus deinen Pfaden, etwa „{{topic}}“, ein Tempo, etwa „{{bpm}} bpm“, oder einen der Knöpfe unten.",
+        "offPlain": "Dazu passt nichts. Versuch einen der Knöpfe unten.",
+        "offModelHint": "Für alles andere schalte unten in diesem Fenster das Coach-Modell ein."
       },
       "footer": {
         "local": "Antworten aus deinen Takes und Pfaden. Nichts, was du tippst, verlässt diesen Computer.",

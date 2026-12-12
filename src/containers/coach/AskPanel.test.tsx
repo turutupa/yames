@@ -142,8 +142,10 @@ describe("prose as shipped (c3ce): Studio may, Standard may not", () => {
 
   it("with no model ready, nothing answered: no offer that a model could answer", async () => {
     await answerAsk("how do I keep my wrist loose?", t, () => "ctx");
-    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.phone") });
-    expect(t("help.ui.reply.phone")).not.toMatch(PROMISE);
+    // Leg w3-askoff: model off, the fallback that says what works (no Paths here: its plain form), and no
+    // model is offered as one that could answer (prose ships off).
+    expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.offPlain"), canDo: true });
+    expect(t("help.ui.reply.offPlain")).not.toMatch(PROMISE);
   });
 });
 
@@ -461,10 +463,11 @@ describe("answering", () => {
   it("with no model: the question, then one honest line, and no call to the model", async () => {
     mockInvoke.mockClear();
     await answerAsk("why?", t, () => "ctx");
-    expect(getAskState().turns.map((x) => [x.kind, x.text])).toEqual([
+    expect(getAskState().turns.map((x) => [x.kind, "text" in x ? x.text : ""])).toEqual([
       ["user", "why?"],
-      // c3cc: prose ships off, so no model is offered as one that could answer.
-      ["app", t("help.ui.reply.phone")],
+      // c3cc: prose ships off, so no model is offered as one that could answer. Leg w3-askoff: the
+      // model-off fallback (no Paths here, so its form without a topic), with no hint at a model.
+      ["app", t("help.ui.reply.offPlain")],
     ]);
     expect(mockInvoke.mock.calls.some(([cmd]) => cmd === "coach_generate")).toBe(false);
   });
@@ -476,9 +479,10 @@ describe("answering", () => {
       render(<AskPanel lookingAt={null} onClose={() => {}} />);
       expect(screen.getByTestId("ask-empty")).toHaveTextContent(t("help.ui.empty.search"));
       await answerAsk("warum?", t, () => "ctx", "de");
-      // Leg c3c: no model writes its own words outside English, so none is offered there.
-      expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.search") });
-      expect(t("help.ui.reply.search")).not.toBe(t("help.ui.reply.local"));
+      // Leg c3c: no model writes its own words outside English, so none is offered there. Leg w3-askoff: the
+      // model-off fallback, in German, with no hint at a model.
+      expect(getAskState().turns.at(-1)).toMatchObject({ kind: "app", text: t("help.ui.reply.offPlain") });
+      expect(t("help.ui.reply.offPlain")).not.toContain(t("help.ui.reply.offModelHint"));
     } finally {
       await i18n.changeLanguage("en");
     }

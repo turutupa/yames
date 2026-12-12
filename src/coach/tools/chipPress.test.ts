@@ -487,6 +487,8 @@ describe("only a flagged tool, and only this door", () => {
     const callers = (pattern: RegExp) =>
       files.filter((f) => pattern.test(readFileSync(f, "utf8"))).map((f) => relative(src, f).split("\\").join("/")).sort();
     expect(callers(/\bpressCoachChip\(/)).toEqual(["coach/tools/run.ts", "containers/coach/askTools.ts"]);
-    expect(callers(/\bpressChip\(/)).toEqual(["containers/coach/AskPanel.tsx", "containers/coach/askTools.ts"]);
+    // Leg w3-askoff (DECISIONS round 2): model off, a typed "slower" (or one rung typed with its unit) on a
+    // Take's ready screen is the Slower chip's press, through this same door (`askOff.ts`).
+    expect(callers(/\bpressChip\(/)).toEqual(["containers/coach/AskPanel.tsx", "containers/coach/askOff.ts", "containers/coach/askTools.ts"]);
   });
 });
