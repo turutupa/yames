@@ -160,6 +160,7 @@ import { useSongsSession } from "./hooks/useSongsSession";
 import { isLearnTab, isPlayTab, sessionIsTheView, type PlayTab } from "./hooks/useTabRouting";
 import { useSessionRun } from "../session/hooks/useSessionRun";
 import { startSessionInput } from "../../session/inputStart";
+import { startAfterWizard } from "./startAfterWizard";
 import { useSessionPedal } from "../session/hooks/useSessionPedal";
 import { TodayView } from "../session/TodayView";
 import { ChosenTodayParts } from "../session/ChosenTodayParts";
@@ -1644,7 +1645,7 @@ export function MainWindow() {
   const wizardFromSettingsRef = useRef(false);
   // W7's "Start my Session" (desktop; w3-setup D): the first Session starts
   // once the wizard has closed onto Today (the effect below).
-  const [startAfterWizard, setStartAfterWizard] = useState(false);
+  const [startAfterWizardOn, setStartAfterWizard] = useState(false);
   const handleWizardFinish = useCallback(
     (outcome: "completed" | "skipped" | "closed", then?: "session") => {
       const fromSettings = wizardFromSettingsRef.current;
@@ -1688,11 +1689,11 @@ export function MainWindow() {
   // there is no plan, or the run holds it (`startToday` says "held"), the
   // player is simply on Today with its Start button.
   useEffect(() => {
-    if (!startAfterWizard || view !== "today" || sessionRun.run.phase !== "idle") return;
-    setStartAfterWizard(false);
-    if (sessionRun.plan.steps.length === 0) return;
+    const next = startAfterWizard(startAfterWizardOn, view, sessionRun.run.phase, sessionRun.plan.steps.length);
+    if (next.clear) setStartAfterWizard(false);
+    if (!next.start) return;
     sessionRun.actions.startToday();
-  }, [startAfterWizard, view, sessionRun.run.phase, sessionRun.plan, sessionRun.actions]);
+  }, [startAfterWizardOn, view, sessionRun.run.phase, sessionRun.plan, sessionRun.actions]);
 
   // Tab switching and settings are handled by the unified dispatcher via keyBindings
   const soundDropdownRef = useRef<HTMLDivElement>(null);
