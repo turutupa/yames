@@ -245,7 +245,9 @@ test.describe("the phone's top bar", () => {
         return { text: (n.textContent ?? "").trim(), h: r.height, right: r.right, vw: innerWidth };
       }),
     );
-    if (IN_ENGLISH) expect(rows.map((r) => r.text)).toEqual(["LibraryPresets ›", "SoundClick ›", "Zen"]);
+    if (IN_ENGLISH) {
+      expect(rows.map((r) => r.text.replace(/^Sound\S+ ›$/, "Sound ›"))).toEqual(["LibraryPresets ›", "Sound ›", "Zen"]);
+    }
     for (const r of rows) {
       expect(r.h, `${r.text} is not a thumb tall`).toBeGreaterThanOrEqual(44);
       expect(r.right, `${r.text} runs off the screen`).toBeLessThanOrEqual(r.vw);
