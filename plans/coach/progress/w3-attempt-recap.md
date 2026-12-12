@@ -6,7 +6,8 @@ Branch `w3-attempt-recap` (off `w3-attempt`). No Rust, no SQLite.
 
 A Session counts its stretches of playing (every Take with its count-in and
 scoring, every practice try, every timed step from Start to pause or end,
-loops, a Watch demo heard), plus the gaps between them of up to 15 min, the
+loops; never a demo, which is not practice (P2-11), though it may sit in a
+counted gap like any pause), plus the gaps between them of up to 15 min, the
 lead-in from Start of up to 15 min, and the tail from the last stretch to the
 Session's end (recap shown, or Exit) of up to 15 min. Each of those is all or
 nothing: a 40-minute idle before Exit adds nothing. Never less than the
@@ -23,7 +24,7 @@ would be an add/add conflict at the merge.
 `localStorage["session.countedTimes"]`: `{ "s<startedAt>": { start, end, countedMs } }`,
 the newest 500, read leniently, a missing or refusing storage loses the
 record and never the Session. `useSessionRun` keeps the stretches in a ref
-(edges of `run.phase` / `paused` / `ended` / `listen.playing`; nothing per
+(edges of `run.phase` / `paused` / `ended`; nothing per
 beat, nothing in the audio path) and writes the record: at the recap (end =
 the recap's clock), on Exit or walking away mid-Session (end = now), after
 every stretch that ends (so a crash loses only the tail) and on `pagehide`.

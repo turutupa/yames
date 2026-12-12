@@ -1036,7 +1036,9 @@ export function useSessionRun(input: SessionRunInput) {
   /**
    * The Session's stretches of playing (w3-attempt-recap): a Take with its
    * count-in and its scoring, a practice try, a timed step from Start to its
-   * pause or end, a loop, a demo heard. Edges only, in a ref: nothing per beat,
+   * pause or end, a loop. Not a demo (Hear it first, hear-back, a preview):
+   * a demo is not practice (P2-11), though it may sit in a counted gap like
+   * any pause. Edges only, in a ref: nothing per beat,
    * nothing in the audio path. `countedSessionMs` turns them into the time the
    * recap shows and `sessionLog` records for Progress.
    */
@@ -1049,8 +1051,7 @@ export function useSessionRun(input: SessionRunInput) {
     run.phase === "playing" ||
     run.phase === "listening" ||
     run.phase === "looping" ||
-    (run.phase === "timed" && !run.paused && !run.ended) ||
-    (run.phase !== "idle" && run.phase !== "recap" && listen.playing);
+    (run.phase === "timed" && !run.paused && !run.ended);
   /** The time this Session counts if it ends at `end`: a stretch still running ends there. */
   const countedAt = useCallback((end: number): number => {
     const a = activity.current;

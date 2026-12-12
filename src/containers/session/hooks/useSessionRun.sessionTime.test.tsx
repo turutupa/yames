@@ -148,3 +148,18 @@ it("Exit during a timed finisher records the Session up to Exit, with nothing sa
   expect(records[0].countedMs).toBeGreaterThanOrEqual(150);
   expect(h.result.current.countedMs).toBeNull();
 });
+
+it("a demo heard is not playing (P2-11): a Session of only a demo records nothing", async () => {
+  const h = await mount();
+  act(() => h.result.current.actions.startTodayAt(0));
+  await waitFor(() => expect(h.result.current.run.phase).toBe("timedReady"));
+  const before = playingCalls(true);
+  act(() => h.result.current.listen.start());
+  await waitFor(() => expect(playingCalls(true)).toBe(before + 1));
+  h.playing(true);
+  await waitFor(() => expect(h.result.current.listen.playing).toBe(true));
+  await tick(150);
+  act(() => h.result.current.actions.exit());
+  await waitFor(() => expect(h.result.current.run.phase).toBe("idle"));
+  expect(loadRecordedSessions()).toEqual([]);
+});

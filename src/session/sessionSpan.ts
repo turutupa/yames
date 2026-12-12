@@ -7,7 +7,8 @@
  *
  * Input: when the Session began and ended (the recap shown, or Exit), and
  * every stretch of playing in it (`ActivitySpan`): a saved Take, a practice
- * try, a timed step from Start to pause or end, a loop, a demo heard. The
+ * try, a timed step from Start to pause or end, a loop. Not a demo heard:
+ * a demo is not practice (P2-11), though it may sit in a counted gap. The
  * rule is w3-sizes' `sessionSecondsFrom` generalised:
  * - the stretches, with the gaps between them of up to `SESSION_GAP_MS`
  *   (a retry, the coach's card, the next block's set-up); a longer gap
