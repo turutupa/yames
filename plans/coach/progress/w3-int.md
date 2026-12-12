@@ -96,5 +96,10 @@ SessionView.tsx (Ask's word in a span), sessionBarParts.ts; src/stage3d/Fallback
 mockIpc.ts, scenarios.ts; tests/layout/fits.ts and the specs named above; three vitest files. No audio callback,
 engine, Rust, detection, locales or model switches touched.
 
-## Gates (DGX, direct, nice/ionice, 4 workers, one suite at a time)
-See the report to the relay for the final numbers.
+## Gates (DGX, direct, nice/ionice, 4 workers, one suite at a time; the queue was blocked by #10068)
+- tsc: clean.
+- vitest (full): 632 files passed, 1 skipped; 55,673 tests passed, 20 skipped.
+- layout, 4 shards one after another, `--output` outside the checkout: shard 1 656 passed / 131 skipped,
+  shard 2 655 / 239, shard 3 653 / 145, shard 4 458 / 386. 0 failed, 0 flaky. (Shards 1 and 2 re-run on the
+  final commit after the title-thumb fix.) Before: 46 + 25 + 2 + 9 failed on the DGX.
+- Not run: e2e, cargo (no Rust touched). The RTX gate is the relay's.
