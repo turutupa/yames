@@ -44,7 +44,7 @@ type Option = {
 
 export function CoachStep(_props: WizardStepProps) {
   const { t } = useTranslation();
-  const { coach, machineContext, setMachineContext, setStepCommit, setNextEnabled } =
+  const { coach, machineContext, setMachineContext, setStepCommit, setNextEnabled, setFooter } =
     useWizardEnv();
 
   // T03: what this *build* can do. Kept separate from `modelStatus`, which
@@ -194,9 +194,47 @@ export function CoachStep(_props: WizardStepProps) {
     setStepCommit(ok ? commit : null);
   }, [staged, stagedBusy, commit, setNextEnabled, setStepCommit]);
 
+  // A build with no model (w3-setup D, the panel 2026-12-11): two greyed
+  // choices that can never be chosen read as "locked" or broken, and the
+  // question asks about a choice that does not exist. One line says what is
+  // true instead, with the privacy promise under it; Next keeps Off, and there
+  // is nothing to skip. A low-RAM model build keeps its greyed cards: there
+  // the reason is about the player's machine, and useful.
+  const noModel = llmCompiled === false;
+  useEffect(() => {
+    setFooter(noModel ? { skip: null } : null);
+  }, [noModel, setFooter]);
+
   const pending = staged !== undefined && staged !== "off" && !downloading && !stagedBusy;
   const stagedHere = staged !== undefined && staged !== "off" ? tierOnDisk(modelStatus, staged) : null;
   const alreadyHere = !!stagedHere && !stagedHere.updateRecommended;
+
+  const privacy = (
+    <p className="onboarding-coach-privacy" data-testid="coach-privacy">
+      <svg className="onboarding-coach-privacy-lock" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="5" y="11" width="14" height="10" rx="2" />
+        <path d="M8 11V8a4 4 0 0 1 8 0v3" />
+      </svg>
+      <span>{t("onboarding.coach.privacy")}</span>
+    </p>
+  );
+
+  if (noModel) {
+    return (
+      <div className="onboarding-step">
+        <h2 className="onboarding-step-title" id="onboarding-title">
+          {t("onboarding.coach.title")}
+        </h2>
+        <p className="onboarding-step-subtitle" data-testid="coach-lead">{t("onboarding.coach.lead")}</p>
+        <div className="onboarding-focal onboarding-coach-nomodel-stage">
+          <div className="onboarding-coach-nomodel" data-testid="coach-nomodel">
+            <p className="onboarding-coach-nomodel-line">{t("onboarding.coach.reasonNoLlm")}</p>
+            {privacy}
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="onboarding-step">
@@ -275,13 +313,7 @@ export function CoachStep(_props: WizardStepProps) {
 
       {/* The privacy promise, under the choices it is about, left-aligned
           behind a lock (the mocks, 2026-12-10). */}
-      <p className="onboarding-coach-privacy" data-testid="coach-privacy">
-        <svg className="onboarding-coach-privacy-lock" viewBox="0 0 24 24" aria-hidden="true">
-          <rect x="5" y="11" width="14" height="10" rx="2" />
-          <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-        </svg>
-        <span>{t("onboarding.coach.privacy")}</span>
-      </p>
+      {privacy}
 
       {/* What a download buys today (review c6a M1): with a model ready, the
           tools' notes may be in its words; everything measured comes from the

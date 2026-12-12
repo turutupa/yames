@@ -149,7 +149,10 @@ async function mount(options: HarnessOptions = {}) {
   // The cards only appear once `get_coach_capabilities` has answered — the
   // step refuses to guess at the machine.
   if ((options.state ?? stateAt("coach")).stepId === "coach") {
-    await waitFor(() => expect(screen.getByTestId("coach-tier-off")).toBeInTheDocument());
+    // A build with no model shows its one line instead (w3-setup D).
+    await waitFor(() =>
+      expect(screen.queryByTestId("coach-tier-off") ?? screen.queryByTestId("coach-nomodel")).toBeInTheDocument(),
+    );
   }
   return h;
 }
@@ -328,15 +331,29 @@ describe("W4 — recommendation is preselected", () => {
 
   // w3-polish: with every model greyed, each card already gives the reason on
   // its own line, so it is not said a third time under the cards.
-  it("preselects timing-only on a build with no LLM, and says why once per card", async () => {
+  // w3-setup D (the panel, 2026-12-11): on a build with no model, the two
+  // choices that can never be chosen are not shown greyed ("Not available in
+  // this build" read as locked or broken), nor the question about them or
+  // the fold that explains them. One line says what is true, the privacy
+  // promise under it; Next keeps Off; there is nothing to skip.
+  it("on a build with no LLM, says so in one line instead of greyed choices (coach-nomodel)", async () => {
     await mount({ llmCompiled: false });
-    expect(card("off")).toHaveAttribute("aria-pressed", "true");
+    const block = screen.getByTestId("coach-nomodel");
+    expect(block).toHaveTextContent("The coach works as it is in this build. Nothing to download.");
+    expect(within(block).getByTestId("coach-privacy")).toBeInTheDocument();
+    expect(screen.queryByTestId("coach-tiers")).toBeNull();
+    expect(screen.queryByTestId("coach-question")).toBeNull();
+    expect(screen.queryByTestId("coach-more")).toBeNull();
+    expect(screen.queryByText("Not available in this build.")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(next()).toBeEnabled();
+  });
+
+  it("a low-RAM model build keeps its greyed cards with their reason", async () => {
+    await mount({ systemMemoryMb: 4 * GB, gates: TOO_SMALL });
+    expect(screen.queryByTestId("coach-nomodel")).toBeNull();
     expect(card("standard")).toBeDisabled();
-    expect(card("full")).toBeDisabled();
-    expect(within(card("standard")).getByText("Not available in this build.")).toBeVisible();
-    expect(within(card("full")).getByText("Not available in this build.")).toBeVisible();
-    expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
-    expect(screen.queryByText(/This build can't run a model/)).toBeNull();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
   });
 
   it("preselects timing-only on a machine below the Standard floor", async () => {

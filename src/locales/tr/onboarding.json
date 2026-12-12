@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio en az 16 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "standardNeedsRam": "Standart model en az 8 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "unavailableInBuild": "Bu sürümde kullanılamaz.",
-      "reasonNoLlm": "Bu sürüm model çalıştıramıyor; burada dürüst seçim Kapalı.",
+      "reasonNoLlm": "Bu sürümde koç olduğu gibi çalışır. İndirilecek bir şey yok.",
       "reasonLowMemory": "Bu bilgisayarda {{gb}} GB RAM var — bir modeli rahat çalıştırmaya yetmez.",
       "reasonInstalled": "Bu bilgisayarda zaten indirilmiş — alınacak bir şey yok.",
       "downloadNote": "İndirme devam ettiğinde başlar ve arka planda sürer.",

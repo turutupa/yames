@@ -12,7 +12,7 @@
  * heard nothing and never asks the coach to comment on it.
  */
 import { describe, expect, it, vi } from "vitest";
-import { act, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { mockInvoke, setInvokeResponse } from "../../../test/mocks";
 import { engineTick } from "../../../test/engineTicks";
 import type { BeatEvent, BeatFeedback, SessionReport } from "../../../types";
@@ -352,15 +352,53 @@ describe("W6 — cancelling", () => {
 });
 
 describe("W6 — starting the take is not navigation", () => {
-  it("pressing Start plays; only Next advances", async () => {
+  it("pressing Start plays; only the footer moves on", async () => {
     const { dispatch } = mount();
     await start();
     expect(screen.getByTestId("hiw-countin")).toBeInTheDocument();
     expect(dispatch).not.toHaveBeenCalled();
 
+    // Before a result the footer's right-hand button is Skip (w3-setup D).
     act(() => {
-      screen.getByRole("button", { name: "Next" }).click();
+      screen.getByTestId("onboarding-footer-right").click();
     });
+    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+  });
+});
+
+/**
+ * One button on the footer's right (w3-setup D, 2026-12-11): Start (in the
+ * body), Skip and Next stood side by side, and before a Take Skip and Next did
+ * the same thing. The slot reads Skip (tonal) until the Take has a result,
+ * then Next; Enter and → follow it.
+ */
+describe("W6 — the footer's one right-hand button", () => {
+  it("reads Skip before a Take, with no Next beside it, and Enter skips", () => {
+    const { dispatch } = mount();
+    const right = screen.getByTestId("onboarding-footer-right");
+    expect(right).toHaveTextContent("Skip");
+    expect(right).toHaveClass("onboarding-btn-ghost");
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    expect(screen.getAllByRole("button", { name: "Skip" })).toHaveLength(1);
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("turns into a solid Next once the Take has a result, and Enter goes Next", async () => {
+    setInvokeResponse("get_session_report", REPORT);
+    setInvokeResponse("coach_generate", "Mostly on top of the beat.");
+    const { dispatch, beat, countIn } = mount();
+    await start();
+    await countIn();
+    for (let i = 0; i < TAKE_BEATS; i++) await beat(feedback(i, "good"));
+    await waitFor(() => expect(screen.getByTestId("hiw-result")).toBeInTheDocument());
+
+    const right = screen.getByTestId("onboarding-footer-right");
+    expect(right).toHaveTextContent("Next");
+    expect(right).toHaveClass("onboarding-btn-primary");
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    fireEvent.keyDown(document.body, { key: "Enter" });
     expect(dispatch).toHaveBeenCalledWith({ type: "NEXT" });
   });
 });

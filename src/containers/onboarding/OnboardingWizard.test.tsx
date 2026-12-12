@@ -8,7 +8,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { useEffect, useState } from "react";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { mockInvoke } from "../../test/mocks";
+import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { NO_PROGRESS } from "../../session/progress";
 import { engineTick } from "../../test/engineTicks";
 import { useWizardEnv } from "./WizardContext";
@@ -199,16 +199,19 @@ describe("wizard shell", () => {
   });
 
   it("opens the coach step on a control of its own, and on the chosen card once the cards are in", async () => {
+    // A build that can run a model: a build with none shows one line and no
+    // cards (w3-setup D).
+    setInvokeResponse("get_coach_capabilities", { llmCompiled: true });
     const { container } = setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
     const body = container.querySelector(".onboarding-body") as HTMLElement;
     const back = screen.getByRole("button", { name: "Back" });
     expect(document.activeElement).not.toBe(back);
     expect(body.contains(document.activeElement)).toBe(true);
-    // The machine answers (this build: no model), Off is chosen, and focus follows it.
-    const off = await screen.findByTestId("coach-tier-off");
+    // The machine answers, Standard is chosen, and focus follows it.
+    const standard = await screen.findByTestId("coach-tier-standard");
     await act(async () => {});
-    expect(off).toHaveAttribute("aria-pressed", "true");
-    expect(document.activeElement).toBe(off);
+    expect(standard).toHaveAttribute("aria-pressed", "true");
+    expect(document.activeElement).toBe(standard);
   });
 
   // Final panel, fix 1: the follow ends once the player acts. Enter on a
@@ -243,12 +246,13 @@ describe("wizard shell", () => {
   });
 
   it("the coach cards arriving after the player pressed a key leave focus where the player is", async () => {
+    setInvokeResponse("get_coach_capabilities", { llmCompiled: true });
     setup({ state: stateAt("coach", ["welcome", "instrument", "coach"]) });
     const placed = document.activeElement as HTMLElement;
     fireEvent.keyDown(placed, { key: "Enter" });
-    const off = await screen.findByTestId("coach-tier-off");
+    const standard = await screen.findByTestId("coach-tier-standard");
     await act(async () => {});
-    expect(off).toHaveAttribute("aria-pressed", "true");
+    expect(standard).toHaveAttribute("aria-pressed", "true");
     expect(document.activeElement).toBe(placed);
   });
 
