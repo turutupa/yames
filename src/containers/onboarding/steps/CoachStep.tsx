@@ -266,8 +266,12 @@ export function CoachStep(_props: WizardStepProps) {
           no defence, but "we are not recommending the AI" always does — and
           only when the cards do not already say it: with every model greyed,
           each card carries the same reason on its own line. Nor when the
-          chosen card already says it ("Already downloaded"). */}
-      {recommendation?.reasonKey && !everyModelDisabled && !(alreadyHere && recommendation.reasonKey === "onboarding.coach.reasonInstalled") && (
+          chosen card already says it ("Already downloaded"), which is only
+          when the chosen card IS the recommended one: with both on disk and
+          Studio chosen, Standard's reason still stands (w3-polish2 #23). */}
+      {recommendation?.reasonKey &&
+        !everyModelDisabled &&
+        !(alreadyHere && staged === recommendation.tier && recommendation.reasonKey === "onboarding.coach.reasonInstalled") && (
         <p className="onboarding-coach-reason" data-testid="coach-recommendation-reason">
           {t(recommendation.reasonKey, { gb: gb ?? 0 })}
         </p>

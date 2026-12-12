@@ -358,6 +358,30 @@ describe("W4 — recommendation is preselected", () => {
     expect(screen.getAllByText(/Already downloaded/)).toHaveLength(1);
     expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
   });
+
+  // w3-polish2 #23: the reason line is the RECOMMENDED tier's. It is left out
+  // only when the chosen card is that tier (its card says it); with both on
+  // disk and Studio chosen, Standard's reason stays.
+  it("keeps the recommended tier's reason when another downloaded tier is chosen", async () => {
+    const tier = (t: "standard" | "full") => ({
+      tier: t,
+      onDisk: true,
+      sizeBytes: 2_497_280_256,
+      family: "qwen3",
+      updateRecommended: false,
+      partialBytes: 0,
+      downloadBytes: 2_497_280_256,
+      checksumPinned: true,
+      olderCopyBytes: 0,
+    });
+    await mount({ modelStatus: installed("standard", true, { tiers: [tier("standard"), tier("full")] } as Partial<ModelStatus>) });
+    expect(card("standard")).toHaveAttribute("aria-pressed", "true");
+    expect(screen.queryByTestId("coach-recommendation-reason")).toBeNull();
+    await click(card("full"));
+    expect(card("full")).toHaveAttribute("aria-pressed", "true");
+    expect(within(card("full")).getByTestId("coach-card-note")).toHaveTextContent("Already downloaded");
+    expect(screen.getByTestId("coach-recommendation-reason")).toHaveTextContent("Already downloaded on this machine");
+  });
 });
 
 describe("W4 — Studio is greyed with the reason when the machine is too small (decision 5)", () => {

@@ -60,7 +60,7 @@ export function RecordingSessionRow() {
     <div className="recording-session" data-testid="settings-recording-session">
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.recordingSession.title")}</label>
+          <label id="setting-recording-session-label">{t("settings.recordingSession.title")}</label>
           <span className="setting-hint">{t("settings.recordingSession.hint")}</span>
           {on && (
             <span className="setting-hint recording-session-status" data-testid="recording-session-status">
@@ -79,7 +79,9 @@ export function RecordingSessionRow() {
         </div>
         <button
           className={`toggle-btn setting-switch ${on ? "active" : ""}`}
-          aria-pressed={on}
+          role="switch"
+          aria-checked={on}
+          aria-labelledby="setting-recording-session-label"
           disabled={busy}
           onClick={toggle}
         >

@@ -58,6 +58,7 @@
       "body": "Guitar Pro나 MusicXML 파일을 열면 Yames가 타브 악보를 보여 주고, 박을 지키고, 지금 어디인지 따라갑니다. 이 화면 아무 곳에나 파일을 놓거나, 하나 고르세요.",
       "private": "파일은 이 기기에 남습니다. 아무것도 올라가지 않습니다.",
       "bodyShort": "Guitar Pro 또는 MusicXML. 이 화면 아무 곳에나 파일을 놓거나, 하나 고르세요.",
+      "bodyMobile": "Guitar Pro나 MusicXML 파일을 열면 Yames가 타브 악보를 보여 주고, 박을 지키고, 지금 어디인지 따라갑니다.",
       "stays": "파일은 이 기기에 남고, Yames가 따로 사본을 보관합니다."
     },
     "tab": {

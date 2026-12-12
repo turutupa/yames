@@ -237,7 +237,16 @@ export function AboutSection({
               {updateStatus === "downloading" && (
                 <span className="update-status">{t("settings.about.updating")}</span>
               )}
-              {updateStatus === "available" && (
+              {/* After a failed install the row says so, and the solid Install
+                  is the retry while the version is still known (w3-polish2 #15:
+                  "Check failed" was untrue; the Android row's words). */}
+              {updateStatus === "failed" && (
+                <span className="update-status update-status-failed">
+                  <CheckFailedGlyph />
+                  {t("settings.about.betaFailed")}
+                </span>
+              )}
+              {(updateStatus === "available" || (updateStatus === "failed" && !!latestVersion)) && (
                 <button
                   className="update-available-btn"
                   onClick={onInstallUpdate}
@@ -250,9 +259,6 @@ export function AboutSection({
                   {t("settings.about.upToDate")}
                 </span>
               )}
-              {updateStatus === "failed" && (
-                <span className="update-status">{t("settings.about.failed")}</span>
-              )}
               {/* A manual check that got no answer. It used to read "Up to
                   date" (owner, 2026-12-10). Tonal "Try again": Install stays
                   the row's only solid button. */}
@@ -264,7 +270,7 @@ export function AboutSection({
               )}
               {(updateStatus === "idle" ||
                 updateStatus === "up-to-date" ||
-                updateStatus === "failed" ||
+                (updateStatus === "failed" && !latestVersion) ||
                 updateStatus === "check-failed") && (
                 <button
                   className="update-check-btn"

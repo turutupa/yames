@@ -58,6 +58,7 @@
       "body": "Bir Guitar Pro ya da MusicXML dosyası aç; Yames sana tabı gösterir, zamanı tutar ve nerede olduğunu takip eder. Dosyayı bu ekranın herhangi bir yerine bırak ya da birini seç.",
       "private": "Dosya bu cihazda kalır. Hiçbir şey yüklenmez.",
       "bodyShort": "Guitar Pro veya MusicXML. Dosyayı bu ekranın herhangi bir yerine bırak ya da birini seç.",
+      "bodyMobile": "Bir Guitar Pro ya da MusicXML dosyası aç; Yames sana tabı gösterir, zamanı tutar ve nerede olduğunu takip eder.",
       "stays": "Bu cihazda kalır, Yames de kendi kopyasını saklar."
     },
     "tab": {
