@@ -1569,8 +1569,6 @@ function TimedScreen({
       : step.kind === "jam"
         ? t(step.exerciseId ? "session.timed.finisherKick" : "session.timed.jamKick")
         : t("session.timed.drillKick");
-  const adjustable = timedTempoAdjustable(step);
-  const bpm = adjustable ? run.bpm : step.kind === "jam" && step.bpm ? step.bpm : bpmNow;
   const view = session.practiceView;
   const countingIn = !!pattern && live && isPlaying && !!position?.songCountIn;
   const where = pattern ? patternBarOf(pattern, position) : null;
@@ -1653,7 +1651,7 @@ function TimedScreen({
         meta={
           <>
             <MetaClock ms={left} held={ready || paused || ended} />
-            {bpm > 0 && <MetaTempo bpm={bpm} />}
+            {/* The tempo is the cluster's stepper's (w3-attempt): not said twice. */}
           </>
         }
         status={status}

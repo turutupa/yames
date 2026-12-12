@@ -194,3 +194,34 @@ the sticky cluster (the mock overlaps there too).
 With the band holding the ready note, the Neck view's box is the Take's (525 vs 523 px at 1440x900, the same top),
 and w3-neck2's guards say the frets framed already match. Nothing found that needs `src/stage3d` (the camera) for
 the 1440x900 ready-vs-Take framing; to confirm on the after/ pictures (ready-neck vs playing-neck at 1440).
+
+## Wrap-up (2026-12-12, after the relay's merge of wave3)
+
+- Cause of the phone cluster at x 31 / under the fold: the view's entrance animation (`fade-scale`, fill-mode
+  `both`, shell.css `.view-transition-wrapper.view-entering > *`) leaves an identity `transform` on
+  `.session-page` after it ends; a transformed ancestor makes `position: fixed` page-relative. Found with a
+  probe walking the ancestors' computed transform and the matching rules. Fix: on a phone the Session page's
+  entrance fills backwards only (session.css). Runway Take's live BPM hidden on a phone beside the stepper
+  (phone-learning.css, #187's guard).
+- Single spec runs (direct, nice 19, load ~6): transport 139/139; phone-learning 121/121; short-window 84/84;
+  w3-neck2 20/20; scale 21/21 (ready-neck pins re-baselined 250 → 393 @1280x800, 309 → 525 @1440x900);
+  smooth 20/20; coach-loop 11 passed (19 skipped: shots-only); session 94/95 (left:
+  "session-neck-box: the start pill finds room, Watch fits, at 620px": the band's coach chip touches Watch by 4 px
+  in a 620 px window, below the mocks' sizes).
+- Fixed from the side by side: the Runway's band started 70 px in (its notes column centred) and its tempo sat
+  right in the top row (now first, as the mock's info row); the timed header repeated the tempo (the stepper
+  carries it); WHY's strip blocked Watch under it (now click-through); under 1280 a result leads with the cluster
+  (the band would stick over its column).
+
+### Built vs mocks (deliberate or left)
+
+- Data, not layout: Next reads "Finish the Session" (the harness's five-minute plan has one Exercise); the
+  ladder's first rung is 70, so ready at 80 shows "Passes at 100 BPM · clean so far 70" and three tries offer 70.
+- The play slot shows its focus ring after the harness pressed Start / Stop (focus survives, as specified).
+- The Runway's ready top row keeps the Exercise's purpose line under the title, and the pass mark and Listening
+  stack in two lines beside the tempo (the mock: one line).
+- The timed Next link is in the link colour (`--l-btn-ink`), the mock's in ink.
+- Phone ask: "Start take · graded" shrinks to one line (the mock: "Start take" over a small "GRADED").
+- Phone 360x640 playing (Tab): the coach's order under the tab wraps to two lines and its second line sits under
+  the block's fade (the mock's tab is shorter). Not fixed.
+- Not built: a played-out warm-up scene (timed-ended).

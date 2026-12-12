@@ -7718,7 +7718,8 @@ button.session-input-chip:hover {
     padding-bottom: 240px;
   }
   .main-window .session-page.session-run:has(.session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"])) {
-    padding-bottom: 148px;
+    /* The slim block (134) and its 14 px fade, and air. */
+    padding-bottom: 164px;
   }
   /* The slim block: no note line, no caption while a Take, scoring or a loop runs. */
   .session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"]) > :is(.session-transport-note, .session-transport-caption) {
@@ -7968,4 +7969,15 @@ button.session-input-chip:hover {
   .session-dock {
     min-height: 0;
   }
+}
+/* The Runway's band and top row as the mocks draw them (w3-attempt): its notes
+   column starts at the band's left edge, and the tempo leads the top row
+   (80 BPM, then the pass mark and Listening, or the live numbers). */
+.session-dock > .session-runway-notes.session-dock-left {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+.session-compact > .session-compact-bpm {
+  order: -1;
+  margin-left: 0;
 }
