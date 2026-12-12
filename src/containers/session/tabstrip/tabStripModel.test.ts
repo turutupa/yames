@@ -10,10 +10,12 @@ import {
   FRET_PX_MIN,
   barRel,
   beamsFor,
+  countPxFor,
   currentOnset,
   describePattern,
   followLayout,
   fretPxFor,
+  labelPxFor,
   minGapPxFor,
   noteXIn,
   occurrences,
@@ -140,6 +142,28 @@ describe("the layout (the approved mock)", () => {
     expect(g.bottom - g.top).toBe(5 * g.gap);
     expect(g.labelY).toBeLessThan(g.top - 17);
     expect(g.beatY).toBeGreaterThan(g.bottom + 17);
+  });
+
+  // w3-sizes H2-H4: the phone's counts and labels are read from a music stand, so 14 and 13 px at least.
+  it("sizes the counts 14 px and the bar labels 13 px at the least, on a phone's smallest staff", () => {
+    expect(countPxFor(14)).toBe(14);
+    expect(countPxFor(FRET_PX_MIN)).toBe(14);
+    expect(countPxFor(32)).toBeCloseTo(19.2, 5);
+    expect(labelPxFor(14)).toBe(13);
+    expect(labelPxFor(34)).toBe(17);
+    // The label sits under the fret numbers' size on a phone, so it never competes with the notes.
+    expect(labelPxFor(14)).toBeLessThan(14);
+  });
+
+  // w3-sizes H3 (tech H-M1): the cursor column and the paused mark reach down to `bottom + f`; the count's
+  // cap top (about 0.72 em) keeps 2 px clear of them at every size a staff is drawn at.
+  it("keeps the beat counts 2 px clear of the cursor column at every fret size", () => {
+    for (let f = FRET_PX_MIN; f <= 56; f++) {
+      const g = staffGeometry(f);
+      expect(g.beatY - 0.72 * countPxFor(f), `f ${f}`).toBeGreaterThanOrEqual(g.bottom + f + 2);
+      // and the label's baseline leaves room for its own size over the top line's numbers
+      expect(g.labelY, `f ${f}`).toBeGreaterThanOrEqual(labelPxFor(f));
+    }
   });
 
   it("names a segment by its bar, and its beats when it is part of one", () => {
