@@ -336,17 +336,21 @@
 
 /* ── Actions: the learning side's secondary button ───────────────────── */
 
+/* `:root ` on the buttons global.css's light-theme ink rule does not spare:
+   that rule is 0,3,1 (its `:not()` list counts as `.toggle-btn.active`), so at
+   0,3,0 these wore --text-primary in Ivory, and the coach's solid wore dark
+   ink on its dark fill (w3-polish2 #22). 0,4,0 here; global.css untouched. */
 .main-content[data-view="settings"] .setting-row > .toggle-btn:not(.setting-switch),
 .main-content[data-view="settings"] .setting-control .toggle-btn,
-.main-content[data-view="settings"] .coach-download-btn,
-.main-content[data-view="settings"] .input-test-btn,
-.main-content[data-view="settings"] .hotkey-defaults-btn,
+:root .main-content[data-view="settings"] .coach-download-btn,
+:root .main-content[data-view="settings"] .input-test-btn,
+:root .main-content[data-view="settings"] .hotkey-defaults-btn,
 .main-content[data-view="settings"] .about-link-btn,
 .main-content[data-view="settings"] .update-check-btn,
 .main-content[data-view="settings"] .update-available-btn,
 .main-content[data-view="settings"] .about-newer-get,
 .main-content[data-view="settings"] .calibration-recalibrate-btn,
-.main-content[data-view="settings"] .midi-refresh-btn {
+:root .main-content[data-view="settings"] .midi-refresh-btn {
   min-height: 34px;
   padding: 0 14px;
   border-radius: 10px;
@@ -375,7 +379,7 @@
   }
 }
 
-.main-content[data-view="settings"] .midi-refresh-btn {
+:root .main-content[data-view="settings"] .midi-refresh-btn {
   min-height: 38px;
   padding: 0 11px;
 }
@@ -384,9 +388,20 @@
    solid accent. */
 .main-content[data-view="settings"] .update-available-btn,
 .main-content[data-view="settings"] .about-newer-get,
-.main-content[data-view="settings"] .coach-download-btn {
+:root .main-content[data-view="settings"] .coach-download-btn {
   background: var(--btn-fill);
   color: var(--btn-fill-ink);
+}
+/* A Remove is not an offer: tonal, so Download stays the card's one solid
+   (w3-polish2 #22). The class stays for the pair's margin (settings.css). */
+:root .main-content[data-view="settings"] .coach-download-btn:is(.coach-tier-remove, .coach-remove-all):not(:disabled) {
+  background: var(--btn-tint);
+  color: var(--btn-tint-ink);
+}
+@media (hover: hover) {
+  :root .main-content[data-view="settings"] .coach-download-btn:is(.coach-tier-remove, .coach-remove-all):hover:not(:disabled) {
+    background: var(--btn-tint-hover);
+  }
 }
 @media (hover: hover) {
   .main-content[data-view="settings"] :is(.update-available-btn, .about-newer-get, .coach-download-btn):hover:not(:disabled) {
