@@ -177,6 +177,8 @@ describe("off (the switch put back: ADVICE_OFFERED false, ADVICE_CHECK 'when-mod
 
   it("model Off: every question answers as without the engine; where an entry would answer, the honest line", async () => {
     await loadAdvice("en"); // even with the words in memory
+    // No model is asked anything, with the switch on or off (leg w3-askoff made this explicit).
+    respond({} as never, {} as never);
     const on: Array<{ engine: string; turns: unknown }> = [];
     __setAdviceOfferedForTests(true);
     for (const q of QUESTIONS) {
@@ -192,16 +194,22 @@ describe("off (the switch put back: ADVICE_OFFERED false, ADVICE_CHECK 'when-mod
       const engine = engineFor(q);
       if (on[i].engine === "advice") {
         expect(engine, q).toBe("plain");
-        expect(kinds(), q).toEqual(["user", "app"]);
+        // Leg w3-askoff: with the model Off the plain statement is the model-off answer (a help entry, a pointer
+        // to a Path or Step, or the fallback line), never the advice card and never a model's turn.
+        expect(kinds()[0], q).toBe("user");
+        expect(kinds().length, q).toBe(2);
         const last = getAskState().turns[1];
-        // `askNothingKey`'s line, as on `coach`.
-        expect(last.kind === "app" ? last.text : null, q).toMatch(/^help\.ui\.reply\./);
+        if (last.kind === "app") expect(last.text, q).toMatch(/^help\.ui\.reply\./);
+        else if (last.kind === "card") expect(last.card.shape === null ? null : last.card.source, q).toEqual({ kind: "app" });
+        else expect(last.kind, q).toBe("pointer");
       } else {
         expect(engine, q).toBe(on[i].engine);
         // A command's receipt depends on where the first run left the fake host ("open paths" twice); the rest is equal.
         if (engine !== "router") expect(thread(), q).toEqual(on[i].turns);
       }
     });
+    await flush();
+    expect(requests, "no model call").toEqual([]);
   });
 
   it("a model choosing advice: the prose step as before (one prose call where prose is on), no card", async () => {

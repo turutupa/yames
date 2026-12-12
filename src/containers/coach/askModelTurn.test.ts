@@ -72,7 +72,9 @@ describe("the chain: which engine answered, and whether the model was called", (
     ["a synchronous answerer (a card, later help) ends the turn", "where did it slip?", "en", () => void setAskNextAnswerer(() => true), "next", false],
     ["nothing else answered, the language on: the model", "what should I practise for speed", "en", () => {}, "model", true],
     ["the language off for the tier: what Ask did before", "was soll ich üben", "ja", () => {}, "asked", false],
-    ["the tier Off: what Ask did before", "what should I practise", "en", () => void (snapshot.choice = "off"), "asked", false],
+    // Leg w3-askoff: with the tier Off, "what should I practise" on Today is the model-off rule (Start today's
+    // Session, one press); still no model call.
+    ["the tier Off: what Ask did before", "what should I practise", "en", () => void (snapshot.choice = "off"), "off", false],
   ];
   for (const [name, text, lang, setup, outcome, modelCalled] of rows) {
     it(name, async () => {
