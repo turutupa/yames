@@ -7937,3 +7937,13 @@ button.session-input-chip:hover {
     grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
   }
 }
+/* The view's entrance (`fade-scale`, fill-mode both in shell.css) leaves an
+   identity transform on the Session's page once it has finished, and a
+   transformed ancestor turns the phone's `position: fixed` cluster into one
+   fixed to the page (x 31 in the shell's gutter, under the fold at 360x640).
+   On a phone the entrance keeps nothing after it ends. */
+@media (max-width: 480px) {
+  .view-transition-wrapper > .session-page.session-run {
+    animation-fill-mode: backwards;
+  }
+}
