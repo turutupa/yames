@@ -1916,7 +1916,7 @@ export function installShotMock(shot: Shot, theme: string): void {
                 channels: 2,
               },
             ]
-          : shot.session?.input === "missing"
+          : shot.session?.input === "missing" || shot.session?.input === "listed"
         ? [
             { name: "Microphone (Realtek(R) Audio)", isDefault: true, isInterface: false, channels: 1 },
             { name: "2- Scarlett 2i2 USB", isDefault: false, isInterface: true, channels: 2 },
@@ -2458,7 +2458,8 @@ export function installShotMock(shot: Shot, theme: string): void {
       if (input === "hang") return new Promise(() => {});
       if (input === "fail") throw "No default input device found";
       if (input === "missing" && a?.deviceName === "Scarlett 2i2 USB") throw "Audio device 'Scarlett 2i2 USB' not found";
-      return null;
+      // A device that opens with a guitar playing into it: on to the signal below.
+      if (!shot.session.signal) return null;
     }
 
     /*

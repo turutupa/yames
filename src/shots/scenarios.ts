@@ -185,7 +185,8 @@ export interface Shot {
      * dialog left open), `fail` is refused with no device at all, `missing` is
      * a selected interface that is not there by that name (the default opens).
      */
-    input?: "hang" | "fail" | "missing";
+    /** `listed`: the "missing" scene's two devices, and the default one opens (w3-int). */
+    input?: "hang" | "fail" | "missing" | "listed";
     /**
      * Settings → Practice → "Grade my playing": on, off, or ask at the ready
      * screen. Absent is "on", a graded player, as every scene was before it.
@@ -2113,7 +2114,10 @@ export const SHOTS: Shot[] = [
     id: "today-input-heard",
     suffix: "today-input-heard",
     window: "main",
-    session: { seed: "first", stop: "today", input: "missing", signal: true },
+    // The input off on Today, and a guitar playing into the default device of
+    // two: not "missing", whose stored device the sheet then failed to open,
+    // so the meter never heard the signal (w3-int).
+    session: { seed: "first", stop: "today", input: "listed", signal: true },
     width: 1400,
     height: 900,
     settleMs: 300,

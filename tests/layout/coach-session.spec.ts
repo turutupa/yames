@@ -142,14 +142,27 @@ for (const { scene, kind } of NOTE_SCENES) {
   });
 }
 
-test("the ready note before a later Take: one thing to do, its source, the last Take in one line", async ({ page }) => {
+// Since w3-attempt (card #188) the ready note is the band's compact one: the
+// headline and its chips, no source line, and the last Take in one line in
+// WHY's strip (closed once the Exercise has been met), which Escape closes.
+test("the ready note before a later Take: one thing to do, and the last Take in one line under WHY", async ({ page }) => {
   await openShot(page, "coach-ready-again", WIDE);
   const note = page.locator('[data-testid="coach-note"]');
-  await expect(note.locator(".coach-block-source")).toBeVisible();
-  await expect(note.locator('[data-testid="coach-last"]')).toBeVisible();
-  // The quiet line steps aside on a short window; the headline stays.
+  await expect(note.locator(".coach-note-head")).toBeVisible();
+  await expect(note.locator(".coach-block-source")).toBeHidden();
+  const last = note.locator('[data-testid="coach-last"]');
+  if (!(await last.isVisible())) await page.getByTestId("session-why-toggle").click();
+  await expect(last).toBeVisible();
+  const lines = await last.evaluate((el) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    return new Set([...range.getClientRects()].filter((r) => r.width > 0).map((r) => Math.round(r.top))).size;
+  });
+  expect(lines, "the last Take in one line").toBe(1);
+  await page.keyboard.press("Escape");
+  await expect(last).toBeHidden();
+  // On a short window the headline stays.
   await page.setViewportSize(SHORT);
-  await expect(note.locator('[data-testid="coach-last"]')).toBeHidden();
   await expect(note.locator(".coach-note-head")).toBeVisible();
 });
 

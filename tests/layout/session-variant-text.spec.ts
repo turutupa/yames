@@ -16,7 +16,10 @@ async function howLines(page: Page) {
   await expect(more.first()).toBeVisible();
   await settleAnimations(page);
   return page.evaluate(() => {
-    const panel = document.querySelector<HTMLElement>('[data-testid="session-how"]')!.getBoundingClientRect();
+    // The panel the lines are drawn in: HOW's strip over the band since
+    // w3-attempt (card #188: `.session-how-body`, the band's width), else HOW.
+    const how = document.querySelector<HTMLElement>('[data-testid="session-how"]')!;
+    const panel = (how.querySelector<HTMLElement>(".session-how-body") ?? how).getBoundingClientRect();
     const lines = [...document.querySelectorAll<HTMLElement>('[data-testid="session-how"] [data-testid="session-how-more"]')];
     const outside = lines
       .map((el) => ({ el, r: el.getBoundingClientRect() }))

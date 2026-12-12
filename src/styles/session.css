@@ -7605,6 +7605,9 @@ button.session-input-chip:hover {
   right: 18px;
   top: 50%;
   translate: 0 -50%;
+  /* Full ink on the solid fill: at 0.75 "Space" read 3.9:1 on Ivory's
+     gold, under AA for its 11 px (session-contrast, w3-int). */
+  opacity: 1;
 }
 .session-play-busy {
   width: 18px;
