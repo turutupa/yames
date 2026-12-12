@@ -4041,6 +4041,13 @@ body[data-sheet-maximized] .rail {
   .main-window.is-mobile .preset-save-area .preset-active-name--tool {
     font-size: 16px;
   }
+  /* And the name has the 8 px Save's own 5 px margin already keeps clear:
+     Ivory's Fraunces "Metronome" is 86 px, and with Ask set in Georgia (wider
+     than Linux's stand-in) the left half was 82 at 360 on Windows (int2, the
+     RTX gate 2026-12-11). Save's 44 px tap box stays whole. */
+  .main-window.is-mobile .preset-save-area {
+    gap: 2px;
+  }
 }
 
 /* ── What is left of the bar's left half on a phone (M12) ──────────────────

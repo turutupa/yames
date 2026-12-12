@@ -222,18 +222,21 @@ test.describe("Show me around, under the phone's top bar", () => {
       const el = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().height > 0)!;
       const want = scroller.scrollTop + el.getBoundingClientRect().top - (bar.bottom - 24);
       // Room to scroll that far whatever the fonts make of Today's height: on
-      // Windows the page ended 1.8 px short of it (RTX gate 781e2385). Below
-      // everything, so nothing the tour points at moves.
-      if (scroller.scrollHeight - scroller.clientHeight < want) {
-        const room = document.createElement("div");
-        room.style.height = `${Math.ceil(want - (scroller.scrollHeight - scroller.clientHeight)) + 40}px`;
-        room.setAttribute("aria-hidden", "true");
-        scroller.appendChild(room);
-      }
+      // Windows the page ended 1.8 px short of it (RTX gate 781e2385), and
+      // again with the room added only when the rounded scrollHeight said it
+      // was short (2ccf7c35: it said 312, the page stopped at 310). Always
+      // added, with 40 px to spare. Below everything, so nothing the tour
+      // points at moves.
+      const room = document.createElement("div");
+      room.style.height = `${Math.max(0, Math.ceil(want - (scroller.scrollHeight - scroller.clientHeight))) + 40}px`;
+      room.style.flex = "none";
+      room.setAttribute("aria-hidden", "true");
+      scroller.appendChild(room);
       scroller.scrollTop = want;
       return { want, got: scroller.scrollTop, top: el.getBoundingClientRect().top, barBottom: bar.bottom };
     }, plan);
-    expect(Math.round(placed.got), `Today cannot scroll that far: ${JSON.stringify(placed)}`).toBe(Math.round(placed.want));
+    // Within 2 px: scrollTop lands on a device pixel, `want` need not.
+    expect(Math.abs(placed.got - placed.want), `Today cannot scroll that far: ${JSON.stringify(placed)}`).toBeLessThanOrEqual(2);
     expect(placed.top, "the target is not under the bar").toBeLessThan(placed.barBottom);
     expect(placed.top, "the target is above the window, which the tour already handled").toBeGreaterThanOrEqual(0);
     await page.locator(".tour-card-nav .tour-btn-ghost").click();

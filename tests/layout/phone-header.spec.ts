@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, openTool, switchLanguage, MOBILE_URL, IN_ENGLISH } from "./fits";
+import { openShot, openTool, switchLanguage, widenIvory, MOBILE_URL, IN_ENGLISH } from "./fits";
 
 /**
  * The bar above the stage, on a phone (M09).
@@ -177,6 +177,8 @@ test.describe("the phone's top bar", () => {
     if (IN_ENGLISH) {
       for (const theme of ["ember", "ivory"]) {
         await openShot(page, "metronome", { width: 360, height: 800 }, theme);
+        // Ivory's Ask and body set as Windows sets them (int2: cut there only).
+        await widenIvory(page);
         expect(await page.$(".main-header .header-sound-wrap"), "the sound chip is on the phone's bar").toBeNull();
         expect(await isClipped(page, ".preset-save-area .preset-active-name"), `"Metronome" is cut at 360 in ${theme}`).toBe(false);
         await expectBarIntact(page, `metronome at 360 in ${theme}`);
