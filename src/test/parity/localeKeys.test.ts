@@ -237,6 +237,10 @@ const DELIBERATELY_REMOVED: readonly string[] = [
   // Jam's band header said "drums alone until you ask", wrong whenever Bass or
   // Keys was on; the lanes' switches say who plays (w3-polish jam-band).
   "jam.band.lead",
+  // About after a failed install said "Check failed", which was untrue: the
+  // install failed. It says "The update did not work" (settings.about.betaFailed,
+  // the Android row's words) with the Install again (w3-polish2 #15).
+  "settings.about.failed",
 ];
 
 function englishKeys(): string[] {
