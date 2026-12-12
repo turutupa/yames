@@ -130,7 +130,22 @@ export interface Shot {
       /** Find my edge from the Step page, after its first Take. */
       | "edge"
       /** Find my edge, Taken until it has found the edge. */
-      | "edgeDone";
+      | "edgeDone"
+      /** w3-attempt: a Take started and stopped in bar 3, back on the ready screen as a practice try. */
+      | "practiceTry"
+      /** w3-attempt: three Takes stopped in bar 2 at one tempo: "Three tries at 80 · try 75?". */
+      | "threeTries"
+      /** w3-attempt: a Take played to its end, the scorer not answering: the frozen Take, "Scoring…". */
+      | "scoring"
+      /** A timed step paused after its Start. */
+      | "timedPaused";
+    /**
+     * Presses of the stepper on the ready screen before anything else (w3-attempt):
+     * negative is −, positive +. -20 is "down to the floor" on any ladder.
+     */
+    tempo?: number;
+    /** With `path` and `exercise`: the tempo the player set on it last time (`chosenTempo.ts`). */
+    remembered?: number;
     /**
      * Neck or runway on the Take screen: what the `practiceView` setting holds
      * (plans/tasks/mvp/RUNWAY.md). Absent is the app's default: since wave 3
@@ -2852,6 +2867,41 @@ for (const id of ["progress-week", "progress-plateau", "progress-milestone", "pa
 {
   const notebook = SHOTS.find((s) => s.id === "notebook");
   if (notebook) SHOTS.push({ ...notebook, id: "phone-notebook", suffix: "phone-notebook", width: 360, height: 800 });
+}
+
+// w3-attempt: every state of the transport cluster (fw-shots/w3-attempt/mocks/SPEC.md
+// "Per state"). Today's five-minute plan (its Next names the following step); `?view=`
+// opens any of them in the Neck, Runway or Tab view; phone sizes are the same scenes.
+{
+  const base = { seed: "returning" as const, minutes: 5 as const };
+  const at = (id: string, session: NonNullable<Shot["session"]>, settleMs = 900): Shot => ({
+    id: `w3a-${id}`,
+    suffix: `w3a-${id}`,
+    window: "main",
+    session,
+    width: 1440,
+    height: 900,
+    settleMs,
+  });
+  SHOTS.push(
+    at("ready", { ...base, stop: "ready" }),
+    at("ready-floor", { ...base, stop: "ready", tempo: -20 }),
+    at("ready-remembered", { seed: "returning", stop: "ready", path: "alternate-picking", exercise: "even-eighths.four-fingers", remembered: 60 }),
+    at("ask", { ...base, stop: "ready", grading: "ask" }),
+    at("playing", { ...base, stop: "playing" }),
+    at("practice-try", { ...base, stop: "practiceTry" }),
+    at("three-tries", { ...base, stop: "threeTries" }),
+    at("scoring", { ...base, stop: "scoring" }),
+    at("result-below", { ...base, take: "below", stop: "between" }, 300),
+    at("result-up", { ...base, take: "pass", stop: "result" }, 300),
+    at("result-passed", { ...base, take: "pass", stop: "result", tempo: 2 }, 300),
+    at("nocatch", { ...base, take: "noCatch", stop: "noCatch" }, 300),
+    at("ungraded", { ...base, stop: "result", grading: "off" }, 300),
+    at("loop", { ...base, take: "below", stop: "loop" }),
+    at("timed-ready", { seed: "returning", minutes: 10, stop: "timedReady" }),
+    at("timed-running", { seed: "returning", minutes: 10, stop: "timed" }),
+    at("timed-paused", { seed: "returning", minutes: 10, stop: "timedPaused" }),
+  );
 }
 
 export function shotById(id: string): Shot | undefined {
