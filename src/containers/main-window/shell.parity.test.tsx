@@ -150,7 +150,13 @@ describe("where the wizard lands (ONB-08)", () => {
     });
   };
 
-  it("finishing setup lands on Today, with the click at 80 BPM", async () => {
+  // w3-setup D: on a computer the Ready button starts the first Session when
+  // Today has a plan, and stays on Today when it has none (the test below
+  // pins the Session). Whether this run has a plan depends on whether the
+  // Paths had loaded when "Where do you start?" ran, which earlier tests in
+  // this file decide, so either landing is right here: what is pinned is the
+  // wizard closing on the learning side with the click at 80 BPM.
+  it("finishing setup lands on Today (or straight in its Session), with the click at 80 BPM", async () => {
     const store = await installSettings({});
     render(<MainWindow />);
     await waitFor(() => expect(wizard()).not.toBeNull());
@@ -178,7 +184,9 @@ describe("where the wizard lands (ONB-08)", () => {
       fireEvent.click(screen.getByTestId("onboarding-ready-start"));
     });
     await waitFor(() => expect(wizard()).toBeNull());
-    await waitFor(() => expect(screen.queryByTestId("today")).not.toBeNull());
+    await waitFor(() =>
+      expect(!!screen.queryByTestId("today") || !!screen.queryByTestId("session-exit")).toBe(true),
+    );
     expect(store.values.get("onboarding.completedAt")).toBeDefined();
     await waitFor(() => expect(wasInvoked("set_bpm", { bpm: 80 })).toBe(true));
   });
