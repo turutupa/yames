@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Başlamak üzere",
-    "stepBar": "Adım {{step}} · Ölçü {{bar}}/{{bars}}",
+    "stepBar": "Tempo {{step}}/{{total}} · Ölçü {{bar}}/{{bars}}",
+    "tempoBar": "Tempo {{step}} · Ölçü {{bar}}/{{bars}}",
     "beatsSummary": "ölçü başına {{count}} vuruş",
     "beatsSummary_other": "ölçü başına {{count}} vuruş",
     "everyBars": "her ölçüde",
@@ -23,7 +24,7 @@
     "beats": "Vuruş",
     "repeats": "Tekrar",
     "countdown": "Giriş sayımı",
-    "cyclic": "İnişli çıkışlı",
+    "cyclic": "Gidiş dönüş",
     "finished": "Bitti!",
     "climbTitle": "Tırmanış",
     "climbLegend": "Her tempo için bir sütun · her ölçü için bir kare",
@@ -34,7 +35,7 @@
     "lastRunToday": "Bugün",
     "lastRunYesterday": "Dün",
     "lastRunDaysAgo": "{{days}} gün önce",
-    "runStats": "{{steps}} adım · {{bars}} ölçü · {{time}}",
+    "runStats": "{{steps}} tempo · {{bars}} ölçü · {{time}}",
     "aboutTime": "yaklaşık {{time}}",
     "timeRemaining": "Kalan {{time}}",
     "desc": {

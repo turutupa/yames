@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Début dans",
-    "stepBar": "Étape {{step}} · Mesure {{bar}}/{{bars}}",
+    "stepBar": "Tempo {{step}} sur {{total}} · Mesure {{bar}}/{{bars}}",
+    "tempoBar": "Tempo {{step}} · Mesure {{bar}}/{{bars}}",
     "beatsSummary": "{{count}} temps par mesure",
     "beatsSummary_many": "{{count}} temps par mesure",
     "beatsSummary_other": "{{count}} temps par mesure",
@@ -36,7 +37,7 @@
     "lastRunToday": "Aujourd'hui",
     "lastRunYesterday": "Hier",
     "lastRunDaysAgo": "Il y a {{days}} jours",
-    "runStats": "{{steps}} étapes · {{bars}} mesures · {{time}}",
+    "runStats": "{{steps}} tempos · {{bars}} mesures · {{time}}",
     "aboutTime": "environ {{time}}",
     "timeRemaining": "Reste {{time}}",
     "desc": {

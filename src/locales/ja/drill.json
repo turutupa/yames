@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "開始まで",
-    "stepBar": "ステップ {{step}} · 小節 {{bar}}/{{bars}}",
+    "stepBar": "テンポ {{step}}/{{total}} · 小節 {{bar}}/{{bars}}",
+    "tempoBar": "テンポ {{step}} · 小節 {{bar}}/{{bars}}",
     "beatsSummary": "1 小節 {{count}} 拍",
     "beatsSummary_other": "1 小節 {{count}} 拍",
     "everyBars": "{{count}} 小節ごと",
@@ -23,7 +24,7 @@
     "beats": "拍数",
     "repeats": "繰り返し",
     "countdown": "カウントイン",
-    "cyclic": "上昇と下降",
+    "cyclic": "往復",
     "finished": "完了！",
     "climbTitle": "上り坂",
     "climbLegend": "テンポごとに1列 · 小節ごとに1マス",
@@ -34,7 +35,7 @@
     "lastRunToday": "今日",
     "lastRunYesterday": "昨日",
     "lastRunDaysAgo": "{{days}} 日前",
-    "runStats": "{{steps}} ステップ · {{bars}} 小節 · {{time}}",
+    "runStats": "{{steps}} テンポ · {{bars}} 小節 · {{time}}",
     "aboutTime": "約 {{time}}",
     "timeRemaining": "残り {{time}}",
     "desc": {

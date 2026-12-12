@@ -78,7 +78,8 @@
     "listenHintSongs": "Schalte ein, damit der Coach hier dein Spiel hört. Er nutzt deinen Audioeingang, bis du ihn ausschaltest oder Songs verlässt.",
     "countIn": "Einzähler",
     "backToStart": "Zurück zum Anfang",
-    "setUpInput": "Eingang einrichten"
+    "setUpInput": "Eingang einrichten",
+    "inputNamed": "Eingang: {{name}}"
   },
   "rail": {
     "label": "Modi und Bibliothek",

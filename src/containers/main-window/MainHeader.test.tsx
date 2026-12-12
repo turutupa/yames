@@ -119,6 +119,38 @@ describe("MainHeader — the output chips", () => {
   });
 });
 
+describe("MainHeader — the input chip outside a Session (w3-polish2 item 2)", () => {
+  it("names the input that will be heard, never \"Input off\"", () => {
+    const onSetUpInput = vi.fn();
+    setup({ view: "today", onSetUpInput, inputName: "Scarlett 2i2", inputListed: true });
+    const chip = screen.getByTestId("header-input-off");
+    expect(chip.textContent).toBe("Scarlett 2i2");
+    expect(chip.getAttribute("aria-label")).toBe("Input: Scarlett 2i2. Set up input");
+    expect(chip.getAttribute("title")).toBe("Input: Scarlett 2i2");
+    // Still the setup door: `data-off` is what shell.css shows it by.
+    expect(chip.hasAttribute("data-off")).toBe(true);
+    expect(chip.querySelector("svg line[x1='4']"), "no crossed mic").toBeNull();
+    expect(screen.queryByText("Input off")).toBeNull();
+    fireEvent.click(chip);
+    expect(onSetUpInput).toHaveBeenCalled();
+  });
+
+  it("says Set up input only when no device is listed", () => {
+    setup({ view: "today", onSetUpInput: vi.fn(), inputName: null, inputListed: true });
+    const chip = screen.getByTestId("header-input-off");
+    expect(chip.textContent).toBe("Set up input");
+    expect(chip.getAttribute("aria-label")).toBe("Set up input");
+  });
+
+  it("shows a plain mic with no word before the first device list arrives", () => {
+    setup({ view: "today", onSetUpInput: vi.fn(), inputName: null, inputListed: false });
+    const chip = screen.getByTestId("header-input-off");
+    expect(chip.textContent).toBe("");
+    expect(chip.querySelector("svg")).not.toBeNull();
+    expect(chip.getAttribute("aria-label")).toBe("Set up input");
+  });
+});
+
 describe("MainHeader — the overflow", () => {
   it("keeps share and help behind the … until it is opened", () => {
     setup();

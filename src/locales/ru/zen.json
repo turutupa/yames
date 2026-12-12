@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "Начинаем через",
-    "rampStep": "Шаг {{step}}",
+    "rampStep": "Темп {{step}}",
+    "rampStepOf": "Темп {{step}} из {{total}}",
     "fullscreen": "Полный экран",
     "exit": "Выйти из Дзена",
     "exitHint": "Двойной клик или Esc — выход",

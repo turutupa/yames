@@ -38,6 +38,10 @@ export const FEEDBACK_COLORS = {
 export function useEvaluation(options?: { coachMode?: "default" | "pro" }) {
   const [enabled, setEnabled] = useState(false);
   const [devices, setDevices] = useState<AudioInputDevice[]>([]);
+  /** The first device list has arrived (w3-polish2 item 2): until then an empty
+   *  `devices` means "not asked yet", not "no input", and the header must not
+   *  flash "Set up input" at startup. */
+  const [devicesListed, setDevicesListed] = useState(false);
   const [selectedDevice, setSelectedDevice] = useState<string | undefined>(undefined);
   /** 0-indexed channel index (0 = default, matches Rust-side). */
   const [selectedChannel, setSelectedChannel] = useState<number>(0);
@@ -219,8 +223,14 @@ export function useEvaluation(options?: { coachMode?: "default" | "pro" }) {
       enabledRef.current = on;
       setEnabled(on);
     });
-    listAudioInputDevices().then(setDevices);
-    const unlisten = onAudioInputDevicesChanged(setDevices);
+    listAudioInputDevices().then((devs) => {
+      setDevices(devs);
+      setDevicesListed(true);
+    });
+    const unlisten = onAudioInputDevicesChanged((devs) => {
+      setDevices(devs);
+      setDevicesListed(true);
+    });
     return () => { unlisten.then(fn => fn()); };
   }, []);
 
@@ -362,6 +372,7 @@ export function useEvaluation(options?: { coachMode?: "default" | "pro" }) {
     toggle,
     setListening,
     devices,
+    devicesListed,
     refreshDevices,
     selectedDevice,
     selectDevice,

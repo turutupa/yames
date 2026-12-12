@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "開始まで",
-    "rampStep": "ステップ {{step}}",
+    "rampStep": "テンポ {{step}}",
+    "rampStepOf": "テンポ {{step}}/{{total}}",
     "fullscreen": "全画面",
     "exit": "禅を終了",
     "exitHint": "ダブルクリックまたは Esc で終了",
