@@ -32,8 +32,11 @@ export function usePreviousWordFits(ref: React.RefObject<HTMLDivElement>, key: s
     const check = () => {
       bar.removeAttribute("data-prev-short");
       bar.removeAttribute("data-tight");
+      bar.removeAttribute("data-bare");
       const exit = bar.querySelector<HTMLElement>(".session-exit");
-      const others = [...bar.querySelectorAll<HTMLElement>(".session-skip-this")];
+      // The bar's last control: Skip where it has one, Ask since Skip left
+      // the bar for the cluster's Next (w3-attempt; w3-int).
+      const others = [...bar.querySelectorAll<HTMLElement>(".session-skip-this, .session-coach-ask")];
       if (!exit || others.length === 0) return;
       const dropped = () => {
         const top = exit.getBoundingClientRect().top;
@@ -44,7 +47,11 @@ export function usePreviousWordFits(ref: React.RefObject<HTMLDivElement>, key: s
       // Still on a row of its own (Russian or German at 360 px, with the
       // input's chip on the first row): the stylesheet's tight form, the
       // clock no wider than its longest word and less air around the words.
-      if (dropped()) bar.setAttribute("data-tight", "");
+      if (!dropped()) return;
+      bar.setAttribute("data-tight", "");
+      // Ask still on a row of its own (Russian at 360, w3-int): its glyph
+      // alone, its word kept as its name.
+      if (dropped()) bar.setAttribute("data-bare", "");
     };
     check();
     // A face that lands after the first paint changes every word's width

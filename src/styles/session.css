@@ -7795,6 +7795,23 @@ button.session-input-chip:hover {
   .session-transport[data-ask] .session-play-slot {
     padding-right: calc(50% + 4px);
   }
+  /* The ask's line is said once (w3-int): the page's header already says it
+     over the picture (card #188's meta line), so the block keeps only
+     "Remember my choice" and the answers, and leaves the picture its room. */
+  .session-page:has(.session-input-note[data-testid="session-ask-note"]) .session-transport-askwords > p {
+    display: none;
+  }
+  /* A half too narrow for its label at the 16 px floor ("Start take ·
+     graded" at 360, w3-int): two lines rather than cut words. */
+  .session-page .session-transport[data-ask] .session-big {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .session-page .session-transport[data-ask] .session-play-label {
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
 }
 @media (max-width: 380px) {
   .session-transport-row {
@@ -7989,9 +8006,12 @@ button.session-input-chip:hover {
    identity transform on the Session's page once it has finished, and a
    transformed ancestor turns the phone's `position: fixed` cluster into one
    fixed to the page (x 31 in the shell's gutter, under the fold at 360x640).
-   On a phone the entrance keeps nothing after it ends. */
+   On a phone the entrance keeps nothing after it ends; and while it runs it
+   is a fade only (w3-int): a scale (or a theme's blur) for its 200 ms put
+   the cluster at the page's foot, under the fold, then snapped it back. */
 @media (max-width: 480px) {
   .view-transition-wrapper > .session-page.session-run {
+    animation-name: fade-in;
     animation-fill-mode: backwards;
   }
 }
@@ -8032,6 +8052,14 @@ button.session-input-chip:hover {
    small one line (ellipsis), and a running warm-up's block drops the caption
    (the kicker says "not graded" already), so the picture's notes clear the
    block; the page reserves the block's height exactly. */
+/* A short phone asking before the first Take (w3-int, card #67's rule: the
+   block never covers Watch at 360x640): the caption steps aside while the
+   question is open, as it does for a running warm-up; it is back with Start. */
+@media (max-width: 480px) and (max-height: 760px) {
+  .session-transport[data-ask] > .session-transport-caption {
+    display: none;
+  }
+}
 @media (max-width: 480px) and (max-height: 760px) {
   .session-body > .session-dock > .session-dock-left {
     align-self: stretch;
@@ -8104,6 +8132,10 @@ button.session-input-chip:hover {
     width: 44px;
     height: 44px;
     border-radius: 12px;
+  }
+  /* The phone's caps floor (w3-sizes H: 13 px), read from the stand. */
+  .session-tempo-num small {
+    font-size: 13px;
   }
 }
 /* A phone's link-style buttons in the cluster (stay at 80, try 75?, Next →)

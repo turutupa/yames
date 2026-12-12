@@ -71,6 +71,33 @@ test.describe("a Take's ready screen on a phone", () => {
     });
   }
 
+  // The cluster is fixed to the screen; a transform or a filter on the page
+  // (the view's entrance: a scale, or a theme's blur) holds it to the page
+  // instead, under the fold for the entrance's 200 ms (w3-int). A phone's
+  // Session enters by fading alone, in every theme.
+  for (const theme of ["ember", "ivory", "neon", "aurora"]) {
+    test(`the Session's entrance on a phone moves nothing, in ${theme}`, async ({ page }) => {
+      await openShot(page, "session-ready", PHONE, theme);
+      const frames = await page.evaluate(() => {
+        const el = document.querySelector<HTMLElement>(".view-transition-wrapper > .session-page.session-run")!;
+        const name = getComputedStyle(el).animationName;
+        const found: string[] = [];
+        for (const sheet of document.styleSheets) {
+          let rules: CSSRuleList;
+          try {
+            rules = sheet.cssRules;
+          } catch {
+            continue;
+          }
+          for (const r of rules) if (r instanceof CSSKeyframesRule && r.name === name) found.push(r.cssText);
+        }
+        return { name, found };
+      });
+      expect(frames.found.length, `no keyframes named ${frames.name}`).toBeGreaterThan(0);
+      for (const text of frames.found) expect(text, frames.name).not.toMatch(/transform|filter|translate|scale/);
+    });
+  }
+
   test("the input chip shares the bar's first row when there are no blocks", async ({ page }) => {
     await openShot(page, "session-ready", PHONE);
     await settleAnimations(page);
@@ -141,13 +168,18 @@ test.describe("a Take's ready screen on a phone", () => {
 });
 
 test.describe("a Take's ready screen at 390 in the desktop build", () => {
-  test("the status line is in the footer, not under it", async ({ page }) => {
+  // Since w3-attempt (card #188) the status line is in the header's meta line,
+  // over the cluster, not in a footer: on the first screen and above Start.
+  test("the status line is on the first screen, over Start", async ({ page }) => {
     test.slow();
     await openShot(page, "session-input-failed", PHONE);
     await settleAnimations(page);
     const f = await footer(page);
-    expect(f.inFooter).toBe(true);
+    expect(f.input, "no input line").not.toBeNull();
+    expect(f.input!.top).toBeGreaterThanOrEqual(0);
     expect(f.input!.bottom).toBeLessThanOrEqual(f.vh);
+    expect(f.input!.bottom).toBeLessThanOrEqual(f.big!.top + 1);
+    expect(f.big!.bottom).toBeLessThanOrEqual(f.vh);
     expect(Math.abs(f.big!.width - f.column!.width)).toBeLessThanOrEqual(1);
   });
 });

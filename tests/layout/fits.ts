@@ -398,7 +398,12 @@ export async function openTool(page: Page, id: "beat" | "drill" | "setlist" | "j
 export async function settleAnimations(page: Page) {
   await page.evaluate(async () => {
     for (const a of document.getAnimations()) {
-      if (a instanceof CSSAnimation && /^session-/.test(a.animationName)) {
+      // The Session's own entrances, and the view's (a 200 ms fade, and a
+      // scale in most themes): a scaled page measures every box 1-3% small,
+      // and holds a phone's fixed cluster to the page (w3-int).
+      const target = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+      const entering = !!target?.parentElement?.classList.contains("view-entering");
+      if (a instanceof CSSAnimation && (/^session-/.test(a.animationName) || entering)) {
         try {
           a.finish();
         } catch {

@@ -271,9 +271,17 @@ test.describe("the result's big button on a phone", () => {
         await page.waitForTimeout(150);
         const m = await page.evaluate(() => {
           const el = document.querySelector('[data-testid="session-big"]')!;
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+          // Its words' lines: the text alone. The cluster's play button (w3-attempt)
+          // holds an icon and a key hint beside the label, at tops of their own.
+          const tops = new Set<number>();
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!(n.textContent ?? "").trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) tops.add(Math.round(r.top + r.height / 2));
+          }
+          const lines = [...tops].sort((a, b) => a - b).filter((t, i, all) => i === 0 || t - all[i - 1] > 4).length;
           // "78 → 87%": its words inside its own column, not off the screen.
           const moved = document.querySelector(".session-moved")!.getBoundingClientRect();
           const pair = document.createRange();
@@ -287,7 +295,7 @@ test.describe("the result's big button on a phone", () => {
         });
         if (m.lines !== 1) wrapped.push(`${theme}: the big button takes ${m.lines} lines`);
         if (m.numberOut > 1) wrapped.push(`${theme}: the number runs ${Math.round(m.numberOut)}px past its column`);
-        if (m.count <= 3 && m.rows !== 1) wrapped.push(`${theme}: the ${m.count} nudges take ${m.rows} rows`);
+        if (m.count > 0 && m.count <= 3 && m.rows !== 1) wrapped.push(`${theme}: the ${m.count} nudges take ${m.rows} rows`);
         if (m.cut.length) wrapped.push(`${theme}: cut nudges ${m.cut.join(", ")}`);
       }
       expect(wrapped).toEqual([]);

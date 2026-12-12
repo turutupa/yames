@@ -13,13 +13,13 @@ describe("the Session bar's tooltip (acceptance 5, P2-5)", () => {
   });
 });
 
-function Bar({ rows }: { rows: [number, number] }) {
+function Bar({ rows, last = "session-skip-this" }: { rows: [number, number]; last?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   usePreviousWordFits(ref, "k");
   return (
     <div ref={ref} data-testid="bar">
       <button className="session-exit" data-top={rows[0]} />
-      <button className="session-skip-this" data-top={rows[1]} />
+      <button className={last} data-top={rows[1]} />
     </div>
   );
 }
@@ -40,6 +40,16 @@ describe("Previous keeps its word where the row has room (acceptance 5, P2-8)", 
     const restore = withTops();
     const { getByTestId } = render(<Bar rows={[9, 9]} />);
     expect(getByTestId("bar").hasAttribute("data-prev-short")).toBe(false);
+    restore();
+  });
+
+  it("Ask, the bar's last control since Skip left it (w3-attempt), pushed to a row of its own: tight", () => {
+    const restore = withTops();
+    const { getByTestId } = render(<Bar rows={[9, 53]} last="session-coach-ask" />);
+    expect(getByTestId("bar").hasAttribute("data-prev-short")).toBe(true);
+    expect(getByTestId("bar").hasAttribute("data-tight")).toBe(true);
+    // Still dropped (the stub never moves it): Ask's glyph alone.
+    expect(getByTestId("bar").hasAttribute("data-bare")).toBe(true);
     restore();
   });
 

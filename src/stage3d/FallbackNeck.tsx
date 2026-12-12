@@ -88,6 +88,18 @@ export function fretWordPx(sp: number, room: number, widthAt13: number): number 
   return (widthAt13 * fs) / 13 <= room + 0.01 ? fs : null;
 }
 
+/**
+ * The zoom's gutter left of the board: the string names', and wide enough for "FRET" at its size under
+ * them (w3-int). With the drawing at the panel's own left edge (`lead` 0) the names' 22 px left it no
+ * room, and English lost the word the ruler leads with. A long word in another language still gives
+ * way (`fretWordPx`): the gutter grows by 24 px at most.
+ */
+export function neckGutterPx(sp: number, fretWidthAt13: number, lead: number): number {
+  const names = Math.max(0.66 * sp, 22);
+  const fret = (fretWidthAt13 * Math.max(13, sp * 0.2)) / 13 + sp * 0.16 + 2 - lead;
+  return Math.max(names, Math.min(fret, names + 24));
+}
+
 /** A word's width at 13 px in the numbers' condensed face, from its letters: before it is measured, and in tests. */
 export function fretWordWidthGuess(word: string): number {
   let w = 0;
@@ -211,7 +223,7 @@ export function FallbackNeck({
   // Take's zoom only: the whole neck on Today is a picture.
   const names = !whole;
   const nameFs = Math.max(13, sp * 0.4);
-  const gutter = names ? Math.max(0.66 * sp, 22) : 0;
+  const gutter = names ? neckGutterPx(sp, fretWordMeasure.width, size.lead) : 0;
   const nutW = Math.max(3, sp * 0.16);
   // An open string's token sits 0.48 spacings left of the nut, or further when the 13 px floor makes it
   // bigger (a phone): the stub of board before the nut holds it clear of the string names.

@@ -354,7 +354,7 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
 .main-window.is-mobile .session-page .session-bar[data-tight] .session-bar-left {
   width: min-content;
 }
-.main-window.is-mobile .session-page .session-bar[data-tight] :is(.session-exit, .session-skip-this) {
+.main-window.is-mobile .session-page .session-bar[data-tight] :is(.session-exit, .session-skip-this, .session-coach-ask) {
   padding-left: 8px;
   padding-right: 8px;
   letter-spacing: 0;

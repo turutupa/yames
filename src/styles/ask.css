@@ -920,6 +920,15 @@
   padding-left: 8px;
   padding-right: 8px;
 }
+/* Still on a row of its own (Russian at 360): the glyph alone, a thumb wide. */
+.main-window.is-mobile .session-page .session-bar[data-bare] .session-coach-ask {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+.main-window.is-mobile .session-page .session-bar[data-bare] .session-coach-ask-word {
+  display: none;
+}
 .session-page .session-coach-ask-later {
   flex: none;
   font-size: 13px;

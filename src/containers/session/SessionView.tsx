@@ -271,9 +271,9 @@ function AskPill({ onAsk }: { onAsk: () => void }) {
   const { t } = useTranslation();
   return (
     // Not `session-ask`: that is the grading question's block (parts.tsx).
-    <button type="button" className="session-coach-ask" onClick={onAsk} data-testid="session-coach-ask">
+    <button type="button" className="session-coach-ask" onClick={onAsk} aria-label={t("ask.button")} data-testid="session-coach-ask">
       <CoachGlyph size={15} />
-      {t("ask.button")}
+      <span className="session-coach-ask-word">{t("ask.button")}</span>
     </button>
   );
 }

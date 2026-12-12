@@ -75,6 +75,19 @@ describe("the flat neck's FRET word (w3-sizes H9, tech H-M4)", () => {
     // ja "フレット" (about 56 px at 13) does not fit 41 px even at 11: left out.
     expect(fretWordPx(34, 41, fretWordWidthGuess("フレット"))).toBeNull();
   });
+
+  it("the zoom's gutter holds English FRET at its size, with the drawing at the panel's edge (w3-int)", async () => {
+    const { fretWordPx, fretWordWidthGuess, neckGutterPx } = await import("./FallbackNeck");
+    const fret = fretWordWidthGuess("FRET");
+    // A 360 px phone (sp 21.6) and a laptop (sp 40), no room left of the drawing.
+    for (const sp of [21.57, 40]) {
+      const gutter = neckGutterPx(sp, fret, 0);
+      expect(gutter).toBeGreaterThanOrEqual(Math.max(0.66 * sp, 22));
+      expect(fretWordPx(sp, gutter - sp * 0.16 - 2, fret)).toBe(13);
+    }
+    // A long word still gives way rather than take the board.
+    expect(neckGutterPx(21.57, 200, 0)).toBe(22 + 24);
+  });
 });
 
 describe("the 3D neck's gutter (w3-neck2 mocks, B)", () => {
