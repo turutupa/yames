@@ -29,8 +29,8 @@
       "movedNew": "初めてのクリーンテンポ：{{to}}",
       "movedRisen": "現在 {{to}}、新しいクリーンテンポ",
       "milestone": "{{exercise}}：{{date}} 以降、クリーンテンポが {{from}} から {{to}} BPM に。",
-      "foot": "その週：セッション {{sessions}} · テイク {{takes}} · 分 {{minutes}}",
-      "footLeftOut": "その週（自分で作った課題と、妥当でないと印を付けたテイクを除く）：セッション {{sessions}} · テイク {{takes}} · 分 {{minutes}}"
+      "foot": "その週：セッション {{sessions}} ({{sessionTime}}) · テイク {{takes}} ({{takeTime}})",
+      "footLeftOut": "その週（自分で作った課題と、妥当でないと印を付けたテイクを除く）：セッション {{sessions}} ({{sessionTime}}) · テイク {{takes}} ({{takeTime}})"
     },
     "plateau": {
       "label": "コーチからの質問",

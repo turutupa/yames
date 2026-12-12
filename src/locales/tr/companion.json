@@ -29,8 +29,8 @@
       "movedNew": "ilk temiz tempo: {{to}}",
       "movedRisen": "şimdi {{to}}, yeni bir temiz tempo",
       "milestone": "{{exercise}}: {{date}} tarihinden beri {{from}} ile {{to}} BPM arası temiz.",
-      "foot": "O hafta: oturum {{sessions}} · deneme {{takes}} · dakika {{minutes}}",
-      "footLeftOut": "O hafta, kendi alıştırmaların ve adil değil diye işaretlediğin denemeler hariç: oturum {{sessions}} · deneme {{takes}} · dakika {{minutes}}"
+      "foot": "O hafta: oturum {{sessions}} ({{sessionTime}}) · deneme {{takes}} ({{takeTime}})",
+      "footLeftOut": "O hafta, kendi alıştırmaların ve adil değil diye işaretlediğin denemeler hariç: oturum {{sessions}} ({{sessionTime}}) · deneme {{takes}} ({{takeTime}})"
     },
     "plateau": {
       "label": "Koçtan bir soru",

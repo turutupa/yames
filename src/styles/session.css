@@ -3109,6 +3109,44 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+/* w3-sizes I.3: the first tile is the time in Sessions, and the minutes in
+   Takes sit under its label as the part of it they are ("7 min of it in
+   Takes"). From two hours the number carries small, quiet units ("20 h 40
+   min"), so the digits stay the thing read. */
+.session-stat-sub {
+  color: var(--l-quiet);
+  font: 500 14px/1.3 var(--l-body);
+}
+.session-num-unit {
+  font: 600 0.42em/1 var(--l-display);
+  color: var(--l-quiet);
+  margin: 0 0.12em;
+}
+/* Phone: the first tile takes the whole row, its number at the left and the
+   label and the line under it beside it, so "7 min of it in Takes" stays one
+   line; Sessions and Takes share the row under it. Hung off the phone build,
+   not a width, so a 620 px desktop window keeps its one row of three. */
+.main-window.is-mobile .session-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.main-window.is-mobile .session-stat-lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: center;
+}
+.main-window.is-mobile .session-stat-lead .session-num {
+  grid-row: 1 / span 2;
+}
+.main-window.is-mobile .session-stat-lead .session-stat-label {
+  align-self: end;
+}
+.main-window.is-mobile .session-stat-lead .session-stat-sub {
+  align-self: start;
+}
 .session-prog-paths {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
@@ -6864,6 +6902,13 @@ button.session-input-chip:hover {
   }
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-label {
     white-space: nowrap;
+  }
+  /* The first tile's label and the line under it may wrap past 220 px
+     instead of pushing the row into the title (w3-sizes I.3 P5: tr in Ivory
+     measured 1 px from the edge, and a wide face such as Neon's is wider). */
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-lead :is(.session-stat-label, .session-stat-sub) {
+    white-space: normal;
+    max-width: 220px;
   }
   .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-tile {
     padding: 12px 14px 10px;

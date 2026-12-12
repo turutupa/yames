@@ -29,8 +29,8 @@
       "movedNew": "第一个干净速度：{{to}}",
       "movedRisen": "现在 {{to}}，新的干净速度",
       "milestone": "{{exercise}}：自 {{date}} 起，干净速度从 {{from}} 到 {{to}} BPM。",
-      "foot": "那一周：练习 {{sessions}} 次 · 遍数 {{takes}} · 分钟 {{minutes}}",
-      "footLeftOut": "那一周（不含你自己的练习和标为不公平的遍）：练习 {{sessions}} 次 · 遍数 {{takes}} · 分钟 {{minutes}}"
+      "foot": "那一周：练习 {{sessions}} 次（{{sessionTime}}） · 遍数 {{takes}}（{{takeTime}}）",
+      "footLeftOut": "那一周（不含你自己的练习和标为不公平的遍）：练习 {{sessions}} 次（{{sessionTime}}） · 遍数 {{takes}}（{{takeTime}}）"
     },
     "plateau": {
       "label": "教练的一个问题",
