@@ -1240,6 +1240,7 @@ function speechLog(): SpeechEntry[] {
 }
 
 /** `?hearBack=1`: the Session's last Take's audio is held, so the result note offers "Hear bar N" (c5b2). */
+const INPUTS = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("inputs") : null;
 const HEAR_BACK = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("hearBack") === "1";
 /** The hear-back's calls and the engine sends around them, in order, for the layout suite. */
 function hearBackLog(entry: string): void {
@@ -1281,6 +1282,9 @@ export function installShotMock(shot: Shot, theme: string): void {
 
   const STATE = baseState(theme) as Record<string, unknown>;
   if (shot.ramp) Object.assign(STATE.speedRamp as object, shot.ramp);
+  // `?ramp={"cyclic":true,...}` on top of the scene's own (w3-polish2 pictures).
+  const rampParam = new URLSearchParams(window.location.search).get("ramp");
+  if (rampParam) Object.assign(STATE.speedRamp as object, JSON.parse(rampParam));
   const store = baseStore(theme, shot.tab ?? "beat", shot.zenStyle, shot.starterShelf);
   // Every other scene opens on its own tool, the way a player who chose "open on
   // my last tool" does. Only a scene about the learning side uses the front door.
@@ -1897,8 +1901,22 @@ export function installShotMock(shot: Shot, theme: string): void {
     get_evaluation_state: () => Boolean(shot.songs?.review || shot.jam?.heard),
     // The first run's input step needs something to pick: a laptop mic and
     // an interface, or nothing at all for the "no input found" scene.
+    // `?inputs=device|long|listing` (w3-polish2 item 2's pictures): the
+    // header's input chip with a default device, a long Windows name, or
+    // before the first list comes back (it never does).
     list_audio_input_devices: () =>
-      shot.session?.input === "missing"
+      INPUTS === "listing"
+        ? new Promise(() => {})
+        : INPUTS === "device" || INPUTS === "long"
+          ? [
+              {
+                name: INPUTS === "long" ? "Analogue 1 + 2 (Focusrite USB Audio)" : "Line In (Scarlett 2i2 USB)",
+                isDefault: true,
+                isInterface: true,
+                channels: 2,
+              },
+            ]
+          : shot.session?.input === "missing"
         ? [
             { name: "Microphone (Realtek(R) Audio)", isDefault: true, isInterface: false, channels: 1 },
             { name: "2- Scarlett 2i2 USB", isDefault: false, isInterface: true, channels: 2 },

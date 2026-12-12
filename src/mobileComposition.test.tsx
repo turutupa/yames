@@ -83,17 +83,21 @@ describe("MainWindow on a phone", () => {
     ).toEqual(["Today", "Paths", "Progress", "Tools", "Settings"]);
     expect(tabs.querySelector('[data-tab="today"]')?.getAttribute("aria-current")).toBe("page");
 
-    // The library and Zen are about what the tools play: not on Today.
-    expect(container.querySelector(".mobile-tab-zen")).toBeNull();
-    expect(container.querySelector(".mobile-tab-library")).toBeNull();
+    // Five tabs, and only five, on Today.
+    expect(tabs.querySelectorAll(".mobile-tab")).toHaveLength(5);
 
-    // A tool is under Tools: the tab stays lit, and Zen and the library come.
+    // A tool is under Tools: the tab stays lit, and the bar does NOT change
+    // shape (w3-polish2 item 7): the library and Zen are in the header's "⋯".
     fireEvent.click(tabs.querySelector('[data-tab="tools"]') as HTMLElement);
     fireEvent.click(await screen.findByTestId("tool-card-beat"));
     await screen.findByText("120", { selector: ".bpm-input" });
     expect(tabs.querySelector('[data-tab="tools"]')?.getAttribute("aria-current")).toBe("page");
-    expect(container.querySelector(".mobile-tab-zen")).not.toBeNull();
-    expect(container.querySelector(".mobile-tab-library")).not.toBeNull();
+    expect(tabs.querySelectorAll(".mobile-tab")).toHaveLength(5);
+    expect(tabs.querySelectorAll("button")).toHaveLength(5);
+
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    const items = screen.getAllByRole("menuitem").map((el) => el.textContent);
+    expect(items.slice(0, 3)).toEqual(["LibraryPresets ›", "SoundClick ›", "Zen"]);
   });
 
   // M05, found on the first release build: a fresh install raised Android's
@@ -155,7 +159,9 @@ describe("MainWindow on a phone", () => {
     expect(document.querySelector(".sheet--library")).toBeNull();
     expect(document.querySelector(".preset-sidebar")).toBeNull();
 
-    fireEvent.click(document.querySelector(".mobile-tab-library") as HTMLElement);
+    // From the header's "⋯", Library (w3-polish2 item 7).
+    fireEvent.click(screen.getByRole("button", { name: "More" }));
+    fireEvent.click(document.querySelector(".header-more-library") as HTMLElement);
 
     const sheet = document.querySelector(".sheet--library");
     expect(sheet).not.toBeNull();

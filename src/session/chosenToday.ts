@@ -8,7 +8,8 @@
  * SQLite table (DESIGN 9.5).
  *
  * Who changes it: only the player's press on a My exercises row ("Add to
- * today", "Take off today") and its Undo, through `updateChosenToday`, which
+ * today", "Take off today") or on Today's YOUR EXERCISE row ("Remove from
+ * today", `containers/session/mineRemove.ts`) and their Undo, through `updateChosenToday`, which
  * runs in the same queue as the list's writer (`queueMyExercisesWrite`). The
  * coach never writes it and the planner never chooses one by itself: it plans
  * what is here, nothing else.

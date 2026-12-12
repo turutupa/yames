@@ -78,7 +78,8 @@
     "listenHintSongs": "打开后，教练会聆听你在这里的演奏。在你关闭或离开“曲目”之前，它会使用你的音频输入。",
     "countIn": "预备拍",
     "backToStart": "回到开头",
-    "setUpInput": "设置输入"
+    "setUpInput": "设置输入",
+    "inputNamed": "输入：{{name}}"
   },
   "rail": {
     "label": "模式与资料库",

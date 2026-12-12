@@ -164,6 +164,17 @@ async function pressUntil(
   }
 }
 
+/** The tool's library on a phone: the header's "⋯", then Library (w3-polish2 item 7). */
+async function openPhoneLibrary(): Promise<void> {
+  const row = () => document.querySelector<HTMLElement>(".header-more-library");
+  if (!row()) {
+    document.querySelector<HTMLElement>(".main-header .header-more-wrap > button")?.click();
+    await until("the library row in the menu", () => !!row());
+  }
+  row()!.click();
+  await until("the library sheet", () => !!document.querySelector(".sheet--library"));
+}
+
 /** Wait for `check` to hold, or give up and say what never happened. */
 function until(what: string, check: () => boolean, timeoutMs = 15000): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -564,27 +575,25 @@ async function drive() {
      * rather than in every jam scene's step list, because the jam driver
      * below is the thing that needs it.
      */
-    // The phone's library button is only drawn while a tool is open, and the
-    // restore that opens this scene's tool lands a moment after the mount
-    // (M7): wait for one of the two doors rather than for the first frame.
+    // The phone's library is in the header's "⋯" while a tool is open
+    // (w3-polish2 item 7), and the restore that opens this scene's tool lands
+    // a moment after the mount (M7): wait for the tool's header, or the rows.
+    const phone = !!document.querySelector(".mobile-tabs");
     await until(
-      "the library or the library button",
-      () =>
-        !document.querySelector(".mobile-tabs") ||
-        !!document.querySelector(".mobile-tab-library") ||
-        !!document.querySelector(rows),
+      "the library or the tool's menu",
+      () => !phone || !!document.querySelector(".main-header .header-more-wrap > button") || !!document.querySelector(rows),
     );
-    const libraryTab = document.querySelector<HTMLElement>(".mobile-tab-library");
-    if (libraryTab && !document.querySelector(rows)) {
-      libraryTab.click();
-      await until("the library sheet", () => !!document.querySelector(".sheet--library"));
+    let openedSheet = false;
+    if (phone && !document.querySelector(rows)) {
+      await openPhoneLibrary();
+      openedSheet = true;
     }
     await until("the jam library", () => document.querySelectorAll(rows).length > shot!.jam!.row);
     (document.querySelectorAll(rows)[shot!.jam!.row] as HTMLElement).click();
     await until("the jam stage", () => !!document.querySelector(".jam-view"));
-    // Loading from the sheet does not close it; the sheet's own toggle does.
-    if (libraryTab && document.querySelector(".sheet--library")) {
-      libraryTab.click();
+    // Loading from the sheet does not close it; its scrim does.
+    if (openedSheet && document.querySelector(".sheet--library")) {
+      document.querySelector<HTMLElement>(".sheet-scrim")?.click();
       await until("the library sheet to close", () => !document.querySelector(".sheet--library"));
     }
 
@@ -1240,10 +1249,16 @@ async function drive() {
     // anchor: "Open widget" carries it too and is drawn first, before the
     // tool view the Zen button waits for has mounted — so the old wait
     // pressed the widget and the Zen canvas never came (QA 2026-11-17 #26).
-    const zenButton = '.rail-action[data-action="zen"], .mobile-tab-zen';
+    // The phone's is in the header's "⋯" (w3-polish2 item 7): open the menu
+    // first when the row is not drawn yet.
+    const zenButton = '.rail-action[data-action="zen"], .header-more-zen';
     await pressUntil(
       "the Zen button",
-      () => document.querySelector<HTMLButtonElement>(zenButton)?.click(),
+      () => {
+        const zen = document.querySelector<HTMLButtonElement>(zenButton);
+        if (zen) zen.click();
+        else document.querySelector<HTMLButtonElement>(".main-header .header-more-wrap > button")?.click();
+      },
       () => !!document.querySelector("[data-zen-style]"),
     );
   }

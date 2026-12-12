@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Начинаем через",
-    "stepBar": "Шаг {{step}} · Такт {{bar}}/{{bars}}",
+    "stepBar": "Темп {{step}} из {{total}} · Такт {{bar}}/{{bars}}",
+    "tempoBar": "Темп {{step}} · Такт {{bar}}/{{bars}}",
     "beatsSummary": "{{count}} доля в такте",
     "beatsSummary_few": "{{count}} доли в такте",
     "beatsSummary_many": "{{count}} долей в такте",
@@ -27,7 +28,7 @@
     "beats": "Доли",
     "repeats": "Повторы",
     "countdown": "Отсчёт",
-    "cyclic": "Вверх и вниз",
+    "cyclic": "Туда и обратно",
     "finished": "Готово!",
     "climbTitle": "Подъём",
     "climbLegend": "Один столбец на темп · одна ячейка на такт",
@@ -38,7 +39,7 @@
     "lastRunToday": "Сегодня",
     "lastRunYesterday": "Вчера",
     "lastRunDaysAgo": "{{days}} дн. назад",
-    "runStats": "{{steps}} шагов · {{bars}} тактов · {{time}}",
+    "runStats": "{{steps}} темпов · {{bars}} тактов · {{time}}",
     "aboutTime": "около {{time}}",
     "timeRemaining": "Осталось {{time}}",
     "desc": {

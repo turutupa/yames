@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "Começando em",
-    "rampStep": "Passo {{step}}",
+    "rampStep": "Andamento {{step}}",
+    "rampStepOf": "Andamento {{step}} de {{total}}",
     "fullscreen": "Tela cheia",
     "exit": "Sair do Modo Zen",
     "exitHint": "Duplo clique ou Esc para sair",

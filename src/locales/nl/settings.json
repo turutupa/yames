@@ -62,7 +62,7 @@
       "betaHint": "Experimenteel — gedrag kan per build veranderen",
       "beta": "Bèta",
       "brain": "Coachmodel",
-      "brainHint": "Een model op deze computer kan de Luister-notities van de tools in eigen woorden zetten. De notities van een sessie en de antwoorden van Vraag blijven die van de app zelf; Uit laat elke notitie van de app.",
+      "brainHint": "Standaard en Studio zetten de Luister-notities van de tools in eigen woorden, op deze computer. De notities van een sessie en de antwoorden van Vraag blijven hetzelfde.",
       "brainOffHint": "Geen model: elke notitie is van de app zelf",
       "brainStandard": "Standaard",
       "brainStandardHint": "Qwen3 4B. ~2.5 GB download, ~4 GB RAM tijdens gebruik. Draait op de CPU als je geen GPU hebt.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Antwoorden",
         "voice": "Stem",
-        "suggestions": "Suggesties",
+        "suggestions": "Duwtjes",
         "notebook": "Notitieboek",
         "tools": "In de tools"
       },
@@ -440,7 +440,6 @@
       "upToDate": "Bijgewerkt ✓",
       "checkUpdates": "Controleren op updates",
       "checkAgain": "Opnieuw controleren",
-      "failed": "Controle mislukt",
       "sounds": "Geluiden",
       "soundsCredit": "De Club-kit is Virtuosity Drums van Versilian Studios en Karoryfer Samples, gespeeld door Austin McMahon (publiek domein). De Studio-kit is DRSKit van het DrumGizmo-project (CC BY 4.0).",
       "madeWith": "Gemaakt met {{heart}} voor muzikanten overal",

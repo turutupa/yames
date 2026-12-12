@@ -35,6 +35,7 @@ export const INERT_EVALUATION: ReturnType<typeof useEvaluation> = {
   toggle: asyncNoop,
   setListening: asyncNoop,
   devices: [],
+  devicesListed: false,
   refreshDevices: async () => [],
   selectedDevice: undefined,
   selectDevice: asyncNoop,

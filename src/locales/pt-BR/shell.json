@@ -78,7 +78,8 @@
     "listenHintSongs": "Ative para o coach ouvir você tocar aqui. Ele usa sua entrada de áudio até você desativar ou sair de Músicas.",
     "countIn": "Contagem inicial",
     "backToStart": "Voltar ao início",
-    "setUpInput": "Configurar entrada"
+    "setUpInput": "Configurar entrada",
+    "inputNamed": "Entrada: {{name}}"
   },
   "rail": {
     "label": "Modos e biblioteca",

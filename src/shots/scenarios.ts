@@ -1254,7 +1254,9 @@ export const SHOTS: Shot[] = [
     id: "session-variant-runway",
     suffix: "session-variant-runway",
     window: "main",
-    session: { seed: "returning", stop: "ready", practiceView: "runway", path: "triads", exercise: "three-chords.stay-put-keys", variant: 2 },
+    // A mechanics Path: a theory Take has no runway and shows the neck since
+    // w3-neck, so the triads key-move here no longer reached the runway.
+    session: { seed: "returning", stop: "ready", practiceView: "runway", path: "funk-lines", exercise: "second-pair.bm-vamp", variant: 2 },
     width: 1400,
     height: 900,
     settleMs: 1800,

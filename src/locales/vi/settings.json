@@ -62,7 +62,7 @@
       "betaHint": "Tính năng thử nghiệm — hành vi có thể thay đổi giữa các phiên bản",
       "beta": "Bản thử nghiệm",
       "brain": "Mô hình huấn luyện viên",
-      "brainHint": "Một mô hình trên máy tính này có thể diễn đạt các ghi chú Nghe của công cụ bằng lời của riêng nó. Ghi chú của một buổi tập và câu trả lời của Hỏi vẫn là của chính ứng dụng; khi Tắt, mọi ghi chú đều là của ứng dụng.",
+      "brainHint": "Tiêu chuẩn và Studio diễn đạt các ghi chú Nghe của công cụ bằng lời của riêng chúng, trên máy tính này. Ghi chú của một buổi tập và câu trả lời của Hỏi vẫn giữ nguyên.",
       "brainOffHint": "Không có mô hình: mọi ghi chú đều là của ứng dụng",
       "brainStandard": "Tiêu chuẩn",
       "brainStandardHint": "Qwen3 4B. Tải ~2.5 GB, chạy ~4 GB RAM. Chạy trên CPU nếu bạn không có GPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Câu trả lời",
         "voice": "Giọng nói",
-        "suggestions": "Gợi ý",
+        "suggestions": "Lời nhắc",
         "notebook": "Sổ tay",
         "tools": "Trong các công cụ"
       },
@@ -440,7 +440,6 @@
       "upToDate": "Đã là bản mới nhất ✓",
       "checkUpdates": "Kiểm tra bản cập nhật",
       "checkAgain": "Kiểm tra lại",
-      "failed": "Không kiểm tra được",
       "sounds": "Âm thanh",
       "soundsCredit": "Bộ Club là Virtuosity Drums của Versilian Studios và Karoryfer Samples, do Austin McMahon chơi (thuộc phạm vi công cộng). Bộ Studio là DRSKit của dự án DrumGizmo (CC BY 4.0).",
       "madeWith": "Được làm bằng {{heart}} cho các nhạc sĩ",

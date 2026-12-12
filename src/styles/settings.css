@@ -39,20 +39,20 @@
   margin-bottom: 0;
 }
 
-/* Amber "labs" pill. Sits tonally between the accent (pink) and the
-   muted secondary text so it reads as a callout without competing
-   with active controls. Letter-spacing is overridden because the
-   parent h2's 1.5px tracking would propagate via inheritance. */
+/* The "labs" pill, on the theme's tonal tokens (w3-polish2 #16): the old
+   hard-coded amber was about 2:1 in Ivory; --btn-tint-ink on --btn-tint is
+   the tonal button's own pair in every theme. Letter-spacing is overridden
+   because the parent h2's 1.5px tracking would propagate via inheritance. */
 .experimental-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin: 0 8px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, #f59e0b 18%, transparent);
-  border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent);
-  color: #f59e0b;
+  background: var(--btn-tint);
+  border: 0;
+  color: var(--btn-tint-ink);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 1.2px;

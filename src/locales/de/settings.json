@@ -62,7 +62,7 @@
       "betaHint": "Experimentell — Verhalten kann sich zwischen Versionen ändern",
       "beta": "Beta",
       "brain": "Coach-Modell",
-      "brainHint": "Ein Modell auf diesem Computer kann die Zuhören-Notizen der Werkzeuge in eigenen Worten formulieren. Die Notizen einer Session und die Antworten von Fragen bleiben die der App; Aus lässt jede Notiz bei der App.",
+      "brainHint": "Standard und Studio formulieren die Zuhören-Notizen der Werkzeuge in eigenen Worten, auf diesem Computer. Die Notizen einer Session und die Antworten von Fragen bleiben gleich.",
       "brainOffHint": "Kein Modell: jede Notiz ist die der App",
       "brainStandard": "Standard",
       "brainStandardHint": "Qwen3 4B. ~2,5 GB Download, ~4 GB RAM im Betrieb. Läuft auch ohne GPU auf der CPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Antworten",
         "voice": "Stimme",
-        "suggestions": "Vorschläge",
+        "suggestions": "Anstöße",
         "notebook": "Notizbuch",
         "tools": "In den Werkzeugen"
       },
@@ -440,7 +440,6 @@
       "upToDate": "Aktuell ✓",
       "checkUpdates": "Nach Updates suchen",
       "checkAgain": "Erneut suchen",
-      "failed": "Suche fehlgeschlagen",
       "sounds": "Klänge",
       "soundsCredit": "Das Club-Kit ist Virtuosity Drums von Versilian Studios und Karoryfer Samples, eingespielt von Austin McMahon (gemeinfrei). Das Studio-Kit ist DRSKit vom DrumGizmo-Projekt (CC BY 4.0).",
       "madeWith": "Mit {{heart}} für Musiker überall",

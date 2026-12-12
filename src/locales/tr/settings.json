@@ -62,7 +62,7 @@
       "betaHint": "Deneysel — davranışlar sürümler arasında değişebilir",
       "beta": "Beta",
       "brain": "Koç modeli",
-      "brainHint": "Bu bilgisayardaki bir model, araçların Dinle notlarını kendi sözleriyle yazabilir. Bir Seansın notları ve Sor'un yanıtları uygulamanın kendi notları olarak kalır; Kapalı olunca her not uygulamanındır.",
+      "brainHint": "Standart ve Studio, araçların Dinle notlarını bu bilgisayarda kendi sözleriyle yazar. Bir Seansın notları ve Sor'un yanıtları aynı kalır.",
       "brainOffHint": "Model yok: her not uygulamanın kendi notu",
       "brainStandard": "Standart",
       "brainStandardHint": "Qwen3 4B. ~2.5 GB indirme, çalışırken ~4 GB RAM. GPU yoksa CPU'da çalışır.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Yanıtlar",
         "voice": "Ses",
-        "suggestions": "Öneriler",
+        "suggestions": "İpuçları",
         "notebook": "Defter",
         "tools": "Araçlarda"
       },
@@ -440,7 +440,6 @@
       "upToDate": "Güncel ✓",
       "checkUpdates": "Güncellemeleri kontrol et",
       "checkAgain": "Yeniden kontrol et",
-      "failed": "Kontrol başarısız",
       "sounds": "Sesler",
       "soundsCredit": "Kulüp takımı, Versilian Studios ve Karoryfer Samples'ın Virtuosity Drums'ı; çalan Austin McMahon (kamu malı). Stüdyo takımı, DrumGizmo projesinin DRSKit'i (CC BY 4.0).",
       "madeWith": "Dünyanın her yerindeki müzisyenler için {{heart}} ile yapıldı",

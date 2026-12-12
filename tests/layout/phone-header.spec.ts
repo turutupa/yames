@@ -171,6 +171,18 @@ test.describe("the phone's top bar", () => {
     await openShot(page, "metronome", { width: 360, height: 800 });
     await expect(name).toHaveAttribute("title", word);
     await expectBarIntact(page, "metronome at 360");
+    // w3-polish2 item 17: with the click's sound in "⋯" and the name at 16px
+    // under 375, "Metronome" is whole at 360 in Ember and in Ivory's serif.
+    // A long locale (Russian, below) may still ellipsize and keeps its title.
+    if (IN_ENGLISH) {
+      for (const theme of ["ember", "ivory"]) {
+        await openShot(page, "metronome", { width: 360, height: 800 }, theme);
+        expect(await page.$(".main-header .header-sound-wrap"), "the sound chip is on the phone's bar").toBeNull();
+        expect(await isClipped(page, ".preset-save-area .preset-active-name"), `"Metronome" is cut at 360 in ${theme}`).toBe(false);
+        await expectBarIntact(page, `metronome at 360 in ${theme}`);
+      }
+      await openShot(page, "metronome", { width: 360, height: 800 });
+    }
 
     if (IN_ENGLISH) {
       await openTool(page, "drill");
@@ -208,6 +220,38 @@ test.describe("the phone's top bar", () => {
       await page.$(".setlist-save-area .preset-text-btn--save:visible"),
       'the bar still says "No changes" when there is nothing to save',
     ).toBeNull();
+  });
+
+  test("keeps five tabs in the same places on a tool (w3-polish2 item 7)", async ({ page }) => {
+    // The library and Zen used to join the bar inside a tool, which squeezed
+    // it and moved Settings about 90px under the thumb. They are in "⋯" now.
+    await openShot(page, "phone-today-returning", { width: 360, height: 800 });
+    const tabs = () =>
+      page.$$eval(".mobile-tabs > *", (nodes) =>
+        nodes.map((n) => ({ tab: n.getAttribute("data-tab"), x: Math.round(n.getBoundingClientRect().left) })),
+      );
+    const onToday = await tabs();
+    await openShot(page, "metronome", { width: 360, height: 800 });
+    const onTool = await tabs();
+    expect(onTool.map((t) => t.tab)).toEqual(["today", "paths", "progress", "tools", "settings"]);
+    expect(onTool, "the bar changed shape on a tool").toEqual(onToday);
+
+    // And "⋯" carries them: Library (named by what it holds), Sound and Zen,
+    // each a thumb tall, inside the screen.
+    await page.click(".main-header .header-more-wrap > button");
+    const rows = await page.$$eval(".header-more-menu .header-more-row", (nodes) =>
+      nodes.map((n) => {
+        const r = n.getBoundingClientRect();
+        return { text: (n.textContent ?? "").trim(), h: r.height, right: r.right, vw: innerWidth };
+      }),
+    );
+    if (IN_ENGLISH) {
+      expect(rows.map((r) => r.text.replace(/^Sound\S+ ›$/, "Sound ›"))).toEqual(["LibraryPresets ›", "Sound ›", "Zen"]);
+    }
+    for (const r of rows) {
+      expect(r.h, `${r.text} is not a thumb tall`).toBeGreaterThanOrEqual(44);
+      expect(r.right, `${r.text} runs off the screen`).toBeLessThanOrEqual(r.vw);
+    }
   });
 
   /*
@@ -267,7 +311,7 @@ test.describe("the phone's top bar", () => {
 async function openSetlist(page: Page, size: { width: number; height: number }) {
   await openShot(page, "metronome", size);
   await openTool(page, "setlist");
-  await page.click(".mobile-tab-library");
+  await openPhoneLibrary(page);
   await page.waitForSelector(".sheet--library");
   await page.click(".preset-sidebar-item.setlist-item");
   await page.waitForSelector(".setlist-paragraph");
@@ -337,4 +381,10 @@ async function expectBarIntact(page: Page, where: string) {
       `${where}: the name reaches ${Math.round(measured.name)}, over the first chip at ${Math.round(leftmost)}`,
     ).toBeLessThanOrEqual(Math.round(leftmost) + 1);
   }
+}
+
+/** The tool's library on a phone: "⋯", then Library (w3-polish2 item 7). */
+async function openPhoneLibrary(page: Page) {
+  await page.click(".main-header .header-more-wrap > button");
+  await page.click(".header-more-menu .header-more-library");
 }

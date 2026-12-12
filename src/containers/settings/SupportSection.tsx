@@ -93,13 +93,13 @@ function KeepTakesRow() {
   return (
     <div className="setting-row" data-testid="settings-keep-takes">
       <div className="setting-label">
-        <label>{t("settings.keepTakes.title")}</label>
+        <label id="setting-keep-takes-label">{t("settings.keepTakes.title")}</label>
         <span className="setting-hint">
           {t("settings.keepTakes.hint")}
           {on && folder ? ` ${t("settings.keepTakes.folder", { folder })}` : ""}
         </span>
       </div>
-      <button className={`toggle-btn setting-switch ${on ? "active" : ""}`} aria-pressed={on} onClick={toggle}>
+      <button className={`toggle-btn setting-switch ${on ? "active" : ""}`} onClick={toggle} role="switch" aria-checked={on} aria-labelledby="setting-keep-takes-label">
         <SwitchFace label={on ? t("common.on") : t("common.off")} />
       </button>
     </div>

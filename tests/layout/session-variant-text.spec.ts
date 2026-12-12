@@ -44,9 +44,15 @@ test("two keys of one Exercise say their own second line", async ({ page }) => {
   expect(texts[0]).toMatch(/^In B flat\b/);
 });
 
+// A theory Take has no runway (w3-neck shows it the neck), so this is a
+// mechanics Exercise's key-move: Funk Lines' B minor vamp played in D minor,
+// whose second line names its own frets (9 and 10; the G minor key says 2 and 3).
 test("the runway's ready notes carry the variant's lines", async ({ page }) => {
   await openShot(page, "session-variant-runway", { width: 1400, height: 900 });
-  await expect(page.locator('.session-runway-notes [data-testid="session-how-more"]').first()).toHaveText(/^In B flat\b/);
+  await expect(page.locator(".session-runway-notes")).toBeVisible();
+  await expect(page.locator('.session-runway-notes [data-testid="session-how-more"]').first()).toHaveText(
+    /reaches back to fret 9 on the D string.*fret 10 for bar 1/,
+  );
 });
 
 test("the key chooser beside the title plays another key, from the keyboard too (card #93)", async ({ page }) => {

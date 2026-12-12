@@ -65,7 +65,8 @@ describe("Builds on: on the Path's page", () => {
 
 describe("Start with X first, or start anyway", () => {
   it("shows the first unmet prerequisite above Continue, which still starts", () => {
-    render(<PathsView session={fake().session} />);
+    const { session } = fake();
+    render(<PathsView session={session} />);
     open("shred");
     const where = screen.getByTestId("path-where");
     const line = within(where).getByTestId("path-start-first");
@@ -78,8 +79,10 @@ describe("Start with X first, or start anyway", () => {
     expect(where).not.toHaveTextContent("exercises passed");
     expect(start).toHaveTextContent("Start · Step 1");
     expect(document.querySelector(".session-step-here")).toHaveTextContent(/^Start here$/);
+    // Start starts: it plays the Step's first Exercise (w3-polish2 #179 item 3).
     fireEvent.click(start);
-    expect(screen.getByTestId("step-detail")).toBeInTheDocument();
+    expect(session.actions.playExercise).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("step-detail")).toBeNull();
   });
 
   it("the name opens that Path", () => {

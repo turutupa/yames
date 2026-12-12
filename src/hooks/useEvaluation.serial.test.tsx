@@ -58,3 +58,18 @@ describe("useEvaluation, in turn", () => {
     await waitFor(() => expect(hook.result.current.enabled).toBe(true));
   });
 });
+
+// w3-polish2 item 2: the header shows no "Set up input" until the first list says there is nothing.
+describe("useEvaluation, the first device list", () => {
+  it("is not listed before the list resolves, and is after", async () => {
+    let resolve: (v: unknown[]) => void = () => {};
+    setInvokeResponse("list_audio_input_devices", () => new Promise((r) => (resolve = r)));
+    const hook = renderHook(() => useEvaluation());
+    expect(hook.result.current.devicesListed).toBe(false);
+    expect(hook.result.current.devices).toEqual([]);
+    await act(async () => {
+      resolve([]);
+    });
+    await waitFor(() => expect(hook.result.current.devicesListed).toBe(true));
+  });
+});

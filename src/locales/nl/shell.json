@@ -78,7 +78,8 @@
     "listenHintSongs": "Zet aan zodat de coach hier naar je spel luistert. Hij gebruikt je audio-ingang tot je het uitzet of Nummers verlaat.",
     "countIn": "Aftellen",
     "backToStart": "Terug naar het begin",
-    "setUpInput": "Ingang instellen"
+    "setUpInput": "Ingang instellen",
+    "inputNamed": "Ingang: {{name}}"
   },
   "rail": {
     "label": "Modi en bibliotheek",

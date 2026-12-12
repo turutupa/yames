@@ -78,7 +78,8 @@
     "listenHintSongs": "Attivalo per far ascoltare al coach come suoni qui. Usa il tuo ingresso audio finché non lo spegni o esci da Brani.",
     "countIn": "Conteggio iniziale",
     "backToStart": "Torna all'inizio",
-    "setUpInput": "Imposta l'ingresso"
+    "setUpInput": "Imposta l'ingresso",
+    "inputNamed": "Ingresso: {{name}}"
   },
   "rail": {
     "label": "Modalità e libreria",
