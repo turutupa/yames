@@ -20,6 +20,14 @@ import { TabStrip } from "../tabstrip/TabStrip";
 import { IS_MOBILE } from "../../../platform";
 import { resultsFromLights, tabStripInputOfTake } from "../tabstrip/tabStripModel";
 import type { WatchControl } from "./useWatch";
+import { useMediaQuery } from "../../../hooks/useMediaQuery";
+import { DESK_QUERY } from "../../../hooks/useDeskTier";
+import type { FollowSize } from "../tabstrip/tabStripModel";
+
+/** A large window's Tab (w3-neck2 mocks, A2): the neck's resting digits' size, the strings spread. */
+const DESK_TAB: FollowSize = { maxFretPx: 42, lineK: 1.6 };
+const WIDE_DESK_TAB: FollowSize = { maxFretPx: 56, lineK: 1.6 };
+const WIDE_QUERY = "(min-width: 2400px)";
 
 /**
  * Ticks from the Take's start, as the strip counts them: negative through the
@@ -70,6 +78,9 @@ export function PracticeTab({
   watch?: Pick<WatchControl, "beat" | "playing" | "loopTicks">;
 }) {
   const input = useMemo(() => tabStripInputOfTake(take), [take]);
+  const atDesk = useMediaQuery(DESK_QUERY) && !IS_MOBILE && !compact;
+  const wide = useMediaQuery(WIDE_QUERY);
+  const desk = atDesk ? (wide ? WIDE_DESK_TAB : DESK_TAB) : undefined;
   const results = useMemo(
     () => (lights && lights.size > 0 ? resultsFromLights(lights, take.schedule) : undefined),
     [lights, take.schedule],
@@ -110,11 +121,12 @@ export function PracticeTab({
           mode={follow ? "follow" : "preview"}
           maxFretPx={compact ? 18 : undefined}
           growToFit={IS_MOBILE && !running && !compact}
+          desk={desk}
         />
       </div>
       {fretStrip && (
         <div className="practice-fretstrip" aria-hidden="true">
-          <OverviewStrip from={Math.max(0, lo - 1)} to={Math.max(hi, lo + 3)} notes={neckNotes} height={46} />
+          <OverviewStrip from={Math.max(0, lo - 1)} to={Math.max(hi, lo + 3)} notes={neckNotes} height={desk ? 56 : 46} numPx={desk === WIDE_DESK_TAB ? 20 : desk ? 16 : undefined} />
         </div>
       )}
     </>

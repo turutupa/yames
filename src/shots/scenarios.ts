@@ -133,9 +133,22 @@ export interface Shot {
       | "edgeDone";
     /**
      * Neck or runway on the Take screen: what the `practiceView` setting holds
-     * (plans/tasks/mvp/RUNWAY.md). Absent is the app's default, the neck.
+     * (plans/tasks/mvp/RUNWAY.md). Absent is the app's default: since wave 3
+     * (w3-neck) the runway on a desktop, the tab on a phone.
      */
     practiceView?: "neck" | "runway" | "tab";
+    /**
+     * The view a desktop player of this scene has chosen, when the scene is
+     * also a phone's (which keeps its own default, the tab). The Take scenes
+     * written while the neck was the desktop's default pin it here, so their
+     * specs go on measuring the screen they were written for (w3-neck).
+     */
+    deskView?: "neck" | "runway" | "tab";
+    /**
+     * Seed `stage.neck3d` (the player's opt-in to the 3D neck, `stage3d/prefs.ts`).
+     * The neck is flat unless asked for; `?neck3d=on` on any scene does the same.
+     */
+    neck3d?: "on" | "off" | "auto";
     /**
      * Play this Path's first Exercise from its Step page instead of starting
      * Today's plan. The harness makes it runnable for the scene, so a Theory
@@ -1033,7 +1046,8 @@ export const SHOTS: Shot[] = [
     id: "today-returning",
     suffix: "today-returning",
     window: "main",
-    session: { seed: "returning", minutes: 15, stop: "today" },
+    // The Session its Start opens is on the Neck, as when this scene was written (w3-neck).
+    session: { seed: "returning", minutes: 15, stop: "today", deskView: "neck" },
     width: 1400,
     height: 900,
     settleMs: 300,
@@ -1102,7 +1116,7 @@ export const SHOTS: Shot[] = [
     id: "session-ready",
     suffix: "session-ready",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready" },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1325,11 +1339,177 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 1800,
   },
+  // The readability study of the three pictures (wave 3, w3-neck): one scale,
+  // one chord change and one fast passage, mid-Take, on each of the Neck, the
+  // Runway and the Tab. tests/layout/w3-neck-shots.spec.ts photographs and
+  // measures them (the Neck twice: flat, the default, and 3D with ?neck3d=on).
+  {
+    id: "w3-neck-scale-playing",
+    suffix: "w3-neck-scale-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "scales-and-modes", exercise: "movable-major.two-octaves" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-neck-chords-playing",
+    suffix: "w3-neck-chords-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "first-chords", exercise: "c-major.three-chords" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-neck-fast-playing",
+    suffix: "w3-neck-fast-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "sweep-picking", exercise: "four-strings.c-four" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-runway-scale-playing",
+    suffix: "w3-runway-scale-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "runway", path: "scales-and-modes", exercise: "movable-major.two-octaves" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-runway-chords-playing",
+    suffix: "w3-runway-chords-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "runway", path: "first-chords", exercise: "c-major.three-chords" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-runway-fast-playing",
+    suffix: "w3-runway-fast-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "runway", path: "sweep-picking", exercise: "four-strings.c-four" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-tab-scale-playing",
+    suffix: "w3-tab-scale-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "tab", path: "scales-and-modes", exercise: "movable-major.two-octaves" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-tab-chords-playing",
+    suffix: "w3-tab-chords-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "tab", path: "first-chords", exercise: "c-major.three-chords" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-tab-fast-playing",
+    suffix: "w3-tab-fast-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "tab", path: "sweep-picking", exercise: "four-strings.c-four" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  // A player who never chose a view (no `practiceView` stored): the Runway on a
+  // desktop since w3-neck. tests/layout/neck-default.spec.ts.
+  {
+    id: "w3-default-ready",
+    suffix: "w3-default-ready",
+    window: "main",
+    session: { seed: "returning", stop: "ready", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  // The view switch on a theory Exercise before its Take: Runway struck through, the reason said under it (w3-neck mocks).
+  {
+    id: "w3-theory-ready",
+    suffix: "w3-theory-ready",
+    window: "main",
+    session: { seed: "returning", stop: "ready", practiceView: "runway", path: "scales-and-modes", exercise: "movable-major.two-octaves" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  // The ready screen's neck against the Take's (w3-neck2 D, a user review): the four-finger run and the
+  // E minor string check, the Neck view chosen.
+  {
+    id: "w3-ready-fourfingers",
+    suffix: "w3-ready-fourfingers",
+    window: "main",
+    session: { seed: "returning", stop: "ready", practiceView: "neck", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-ready-emstrings",
+    suffix: "w3-ready-emstrings",
+    window: "main",
+    session: { seed: "returning", stop: "ready", practiceView: "neck", path: "first-chords", exercise: "e-minor.em-strings" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-playing-fourfingers",
+    suffix: "w3-playing-fourfingers",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  {
+    id: "w3-playing-emstrings",
+    suffix: "w3-playing-emstrings",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "neck", path: "first-chords", exercise: "e-minor.em-strings" },
+    width: 1440,
+    height: 900,
+    settleMs: 1800,
+  },
+  // The four-finger run with no view chosen: the Runway on a desktop, the Tab on a phone (the mocks' tab-default).
+  {
+    id: "w3-default-run-playing",
+    suffix: "w3-default-run-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
+  // The Runway is never drawn on a theory Path (a scale from Scales and Modes
+  // shows the Neck view instead, the switch saying so), so the study's Runway
+  // also takes the nearest technique run, the four-finger one.
+  {
+    id: "w3-runway-scalerun-playing",
+    suffix: "w3-runway-scalerun-playing",
+    window: "main",
+    session: { seed: "returning", stop: "playing", practiceView: "runway", path: "alternate-picking", exercise: "even-eighths.four-fingers" },
+    width: 1400,
+    height: 900,
+    settleMs: 1800,
+  },
   {
     id: "session-playing",
     suffix: "session-playing",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "playing" },
+    session: { seed: "returning", minutes: 5, stop: "playing", deskView: "neck" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1588,7 +1768,7 @@ export const SHOTS: Shot[] = [
     id: "session-warmup-ready",
     suffix: "session-warmup-ready",
     window: "main",
-    session: { seed: "returning", minutes: 10, stop: "timedReady" },
+    session: { seed: "returning", minutes: 10, stop: "timedReady", deskView: "neck" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1597,7 +1777,7 @@ export const SHOTS: Shot[] = [
     id: "session-warmup",
     suffix: "session-warmup",
     window: "main",
-    session: { seed: "returning", minutes: 10, stop: "timed" },
+    session: { seed: "returning", minutes: 10, stop: "timed", deskView: "neck" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1675,7 +1855,7 @@ export const SHOTS: Shot[] = [
     id: "session-input-off",
     suffix: "session-input-off",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready", input: "hang" },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck", input: "hang" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1684,7 +1864,7 @@ export const SHOTS: Shot[] = [
     id: "session-input-failed",
     suffix: "session-input-failed",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready", input: "fail" },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck", input: "fail" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1693,7 +1873,7 @@ export const SHOTS: Shot[] = [
     id: "session-input-fallback",
     suffix: "session-input-fallback",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready", input: "missing" },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck", input: "missing" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1702,7 +1882,7 @@ export const SHOTS: Shot[] = [
     id: "session-ungraded-ready",
     suffix: "session-ungraded-ready",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready", grading: "off" },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck", grading: "off" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1722,7 +1902,7 @@ export const SHOTS: Shot[] = [
     id: "coach-ready-again",
     suffix: "coach-ready-again",
     window: "main",
-    session: { seed: "returning", minutes: 5, take: "below", stop: "readyAgain" },
+    session: { seed: "returning", minutes: 5, take: "below", stop: "readyAgain", deskView: "neck" },
     width: 1440,
     height: 900,
     // The neck glides from the result's frame back to the ready one.
@@ -1774,7 +1954,7 @@ export const SHOTS: Shot[] = [
     id: "coach-loop",
     suffix: "coach-loop",
     window: "main",
-    session: { seed: "returning", minutes: 5, take: "below", stop: "loop" },
+    session: { seed: "returning", minutes: 5, take: "below", stop: "loop", deskView: "neck" },
     width: 1440,
     height: 900,
     settleMs: 1500,
@@ -1783,7 +1963,7 @@ export const SHOTS: Shot[] = [
     id: "coach-after-loop",
     suffix: "coach-after-loop",
     window: "main",
-    session: { seed: "returning", minutes: 5, take: "below", stop: "afterLoop" },
+    session: { seed: "returning", minutes: 5, take: "below", stop: "afterLoop", deskView: "neck" },
     width: 1440,
     height: 900,
     settleMs: 2500,
@@ -1810,7 +1990,7 @@ export const SHOTS: Shot[] = [
     id: "coach-ungraded-ready",
     suffix: "coach-ungraded-ready",
     window: "main",
-    session: { seed: "returning", stop: "ready", grading: "off", path: "alternate-picking", exercise: "speed-bursts.one-beat" },
+    session: { seed: "returning", stop: "ready", deskView: "neck", grading: "off", path: "alternate-picking", exercise: "speed-bursts.one-beat" },
     width: 1440,
     height: 900,
     settleMs: 900,
@@ -1855,7 +2035,7 @@ export const SHOTS: Shot[] = [
     id: "coach-next-order",
     suffix: "coach-next-order",
     window: "main",
-    session: { seed: "returning", take: "below", stop: "playingAgain", path: "alternate-picking", exercise: "other-strings.b-string-tune" },
+    session: { seed: "returning", take: "below", stop: "playingAgain", deskView: "neck", path: "alternate-picking", exercise: "other-strings.b-string-tune" },
     width: 1440,
     height: 900,
     settleMs: 900,
@@ -1881,7 +2061,7 @@ export const SHOTS: Shot[] = [
     id: "session-ask-ready",
     suffix: "session-ask-ready",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready", grading: "ask" },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck", grading: "ask" },
     width: 1400,
     height: 900,
     settleMs: 900,
@@ -1902,7 +2082,7 @@ export const SHOTS: Shot[] = [
     id: "session-ready-signal",
     suffix: "session-ready-signal",
     window: "main",
-    session: { seed: "returning", minutes: 5, stop: "ready", signal: true },
+    session: { seed: "returning", minutes: 5, stop: "ready", deskView: "neck", signal: true },
     width: 1400,
     height: 900,
     settleMs: 900,

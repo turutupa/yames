@@ -8,12 +8,9 @@
  * setting. Every row keeps its own behaviour; this file only says where it sits.
  */
 import { useTranslation } from "react-i18next";
-import { brainTierLabelKey } from "../../coach/brainTiers";
-import { gbText } from "../../coach/brainDisk";
 import { modelLangs, proseLang, proseOffered } from "../../coach/ask/model";
 import { useCoachModel } from "../../hooks/useCoachModel";
 import type { CoachModelRow, CoachModelRowState } from "../../hooks/coachLoader";
-import { rowStateText } from "../main-window/CoachModelSelector";
 import type { BrainTier, ModelTier } from "../../types";
 import { CoachSuggestionsRow } from "./CoachSuggestionsRow";
 import { CoachReminderRow } from "./CoachReminderRow";
@@ -139,25 +136,15 @@ export function CoachSuggestionsGroup() {
 }
 
 /**
- * On a phone the models are not part of the app: the selector's rows, each
- * saying "not on this device" as ms1 left them. Nothing to press, no download.
+ * On a phone the models are not part of the app, and the group says so in one
+ * sentence: the coach answers from your Takes and Paths. The two tier rows
+ * that used to sit above it ("Standard model · Not on this device", twice)
+ * named things a phone cannot have, with nothing to press (w3-polish
+ * ph-coach-tiers).
  */
 function PhoneAnswers() {
-  const { t, i18n } = useTranslation();
-  const lng = i18n.language;
-  const snap = useCoachModel();
   return (
     <CoachGroup id="answers">
-      <ul className="coach-tier-list" data-testid="coach-phone-tiers">
-        {snap.rows.map((row) => (
-          <li key={row.tier} className="coach-tier-item" data-tier={row.tier} data-state={row.state}>
-            <span className="setting-hint coach-tier-name">
-              {t("coachModel.entry", { tier: t(brainTierLabelKey(row.tier)), model: row.name, size: gbText(row.sizeBytes, lng) })}
-            </span>
-            <span className="setting-hint coach-tier-state">{rowStateText(row, t, null, lng)}</span>
-          </li>
-        ))}
-      </ul>
       <CoachAnswersLine tier="off" />
     </CoachGroup>
   );

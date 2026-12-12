@@ -15,6 +15,7 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { Shot, TakeRecipe } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
+import { IS_MOBILE } from "../platform";
 import { storedFocus } from "../session/focus";
 import { dayKey } from "../session/swap";
 import { CHOSEN_TODAY_KEY } from "../session/chosenToday";
@@ -1322,6 +1323,10 @@ export function installShotMock(shot: Shot, theme: string): void {
   }
   if (shot.session?.minutes) store.set("session.minutes", shot.session.minutes);
   if (shot.session?.practiceView) store.set("practiceView", shot.session.practiceView);
+  else if (shot.session?.deskView && !IS_MOBILE) store.set("practiceView", shot.session.deskView);
+  // The 3D neck is an opt-in (w3-neck): a scene, or `?neck3d=on` on its URL, says so; absent is the true default, flat.
+  const neck3d = new URLSearchParams(window.location.search).get("neck3d") ?? window.__YAMES_NECK3D__ ?? shot.session?.neck3d;
+  if (neck3d) store.set("stage.neck3d", neck3d);
   // Settings → Practice → "Grade my playing" (owner, 2026-11-18). A scene
   // that does not say is a graded player, as every scene was before the choice;
   // a first run has not been asked yet.
@@ -1604,7 +1609,12 @@ export function installShotMock(shot: Shot, theme: string): void {
     }
     while (onsetsSaid < schedule.onsets.length) {
       const onset = schedule.onsets[onsetsSaid];
-      if (onset.beat > beatInRange) return;
+      // Said once the cursor is past it, as the engine says a note after its
+      // window (and holds the first ones until the lag is known). Said on its
+      // own beat, the Take's first note went out on the first beat after the
+      // count-in and was never lit: an unlit outline no player sees (w3-neck
+      // final panel G2).
+      if (onset.beat >= beatInRange) return;
       const deviationMs = ONSET_DEVIATIONS[onsetsSaid % ONSET_DEVIATIONS.length];
       emit("score-onset", {
         id: onset.id,
@@ -2357,21 +2367,13 @@ export function installShotMock(shot: Shot, theme: string): void {
       }
       return null;
     }
-    // The updater. `check()` turns whatever comes back here into an
-    // `Update`, or into null when it is null — so a shot that asked for a
-    // pending version gets the real banner, in its real place, rendered by
-    // the real component.
-    if (cmd === "plugin:updater|check") {
+    // The updater as the app calls it since "Get beta updates" (card #156):
+    // Rust's own check, with the feed named.
+    if (cmd === "update_check") {
       if (shot.settings?.update !== "available") return null;
-      return {
-        rid: 1,
-        currentVersion: APP_VERSION,
-        version: "1.2.2",
-        date: null,
-        body: "- A much smaller download, and the same band",
-        rawJson: {},
-      };
+      return { version: "1.2.2", notes: "- A much smaller download, and the same band", beta: !!a?.beta };
     }
+    if (cmd === "update_install") return null;
     // The running version. It used to fall through to the catch-all below,
     // so About's "Version" row photographed empty in every shot and nothing
     // that compares against the running version could be photographed at all.
@@ -2390,6 +2392,19 @@ export function installShotMock(shot: Shot, theme: string): void {
       return { width: window.innerWidth, height: window.innerHeight };
     }
     if (cmd === "plugin:window|scale_factor") return window.devicePixelRatio || 1;
+    // The player's zoom (`settings/uiZoom.ts`). A browser has no webview zoom
+    // to set, so the harness records the call and shows something like it
+    // with CSS `zoom` — close, not the same (vw, vh and the media queries do
+    // not follow it the way they follow the real thing).
+    // `?zoomUnsupported=1`: a Mac older than macOS 11 (card #178).
+    if (cmd === "ui_zoom_supported") return !new URLSearchParams(location.search).has("zoomUnsupported");
+    if (cmd === "plugin:webview|set_webview_zoom") {
+      const value = Number(a?.value) || 1;
+      const w = window as unknown as { __yamesZoomCalls?: number[] };
+      (w.__yamesZoomCalls ??= []).push(value);
+      document.documentElement.style.zoom = value === 1 ? "" : String(value);
+      return null;
+    }
     if (cmd.startsWith("plugin:")) return null;
 
     // `?inputFail=1`: no input device, so Listen is on and says "Input off".

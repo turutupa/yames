@@ -128,6 +128,122 @@ test.describe("the section index", () => {
   }
 });
 
+test.describe("About's update button in a light theme (final panel, fix 4)", () => {
+  // "Check for updates" (and its "Try again" / "Check again") wore the light
+  // themes' text-primary: global.css's light-theme button rule out-specified
+  // the Settings tonal rule. It wears the tonal ink, as its neighbours do.
+  test("wears the same ink as the Settings tonal buttons in ivory", async ({ page }) => {
+    await openShot(page, "coach-model-olderCopy", { width: 1440, height: 900 }, "ivory");
+    const inks = await page.evaluate(() => {
+      const probe = document.createElement("span");
+      probe.style.color = "var(--btn-tint-ink)";
+      document.querySelector(".main-content")!.appendChild(probe);
+      const tint = getComputedStyle(probe).color;
+      probe.remove();
+      const check = document.querySelector<HTMLElement>("#settings-about .update-check-btn");
+      if (!check) return null;
+      const bg = getComputedStyle(check).backgroundColor;
+      // The tonal row buttons beside it ("Open", "Start", "Reset"…): the
+      // same rule, the same fill.
+      const neighbours = [
+        ...document.querySelectorAll<HTMLElement>(
+          ".main-content[data-view='settings'] .setting-row > .toggle-btn:not(.setting-switch)",
+        ),
+      ]
+        .filter((el) => getComputedStyle(el).backgroundColor === bg)
+        .map((el) => getComputedStyle(el).color);
+      return { tint, check: getComputedStyle(check).color, neighbours };
+    });
+    expect(inks, "no Check for updates button in the scene").not.toBeNull();
+    expect(inks!.neighbours.length, "no neighbouring tonal button to compare with").toBeGreaterThan(0);
+    expect(inks!.neighbours[0], "the neighbour wears the tonal ink").toBe(inks!.tint);
+    expect(inks!.check).toBe(inks!.neighbours[0]);
+  });
+});
+
+test.describe("the section index's highlight (w3-polish settings-rail)", () => {
+  // The owner clicked PRACTICE and the rail lit DEVICES: the smooth scroll's
+  // own updates relit whichever section was passing, by largest overlap, and
+  // a short section under a tall one never won. A click now holds its tick
+  // until the scroll ends.
+  test("the clicked section is the lit one after the scroll, for every section", async ({ page }) => {
+    test.slow();
+    await openShot(page, "settings-update", { width: 1440, height: 900 });
+    const ticks = page.locator(".settings-timeline .stl-tick");
+    const n = await ticks.count();
+    expect(n, "no rail").toBeGreaterThan(3);
+    const wrong: string[] = [];
+    // Down the sheet, then back up, so both directions are walked.
+    const order = [...Array(n).keys(), ...[...Array(n).keys()].reverse().slice(1)];
+    for (const i of order) {
+      await ticks.nth(i).click({ force: true });
+      // Wait for the scroll to stop, then past the 600 ms fallback.
+      await page.evaluate(async () => {
+        const c = document.querySelector<HTMLElement>(".view-transition-wrapper")!;
+        let last = -1;
+        let still = 0;
+        while (still < 4) {
+          await new Promise((r) => setTimeout(r, 100));
+          still = c.scrollTop === last ? still + 1 : 0;
+          last = c.scrollTop;
+        }
+        await new Promise((r) => setTimeout(r, 700));
+      });
+      const lit = await ticks.evaluateAll((els) => els.findIndex((e) => e.classList.contains("stl-active")));
+      if (lit !== i) wrong.push(`clicked ${i} (${await ticks.nth(i).textContent()}), lit ${lit}`);
+    }
+    expect(wrong, "the rail lit another section than the one clicked").toEqual([]);
+  });
+
+  // Final panel, fix 2: a click, then scrolling on to another section during
+  // the smooth scroll. The release at the scroll's end looked at nothing and
+  // the clicked tick stayed lit over a section no longer in view.
+  test("a click followed by scrolling on lights the section the scroll reached", async ({ page }) => {
+    test.slow();
+    await openShot(page, "settings-update", { width: 1440, height: 900 });
+    const ticks = page.locator(".settings-timeline .stl-tick");
+    expect(await ticks.count(), "no rail").toBeGreaterThan(3);
+    const clicked = 1;
+    const top = () => page.evaluate(() => document.querySelector<HTMLElement>(".view-transition-wrapper")!.scrollTop);
+    const before = await top();
+    await ticks.nth(clicked).click({ force: true });
+    // Straight on, once the smooth scroll is moving: the player scrolls on,
+    // well past the clicked section. (Headless Chromium lets the click's
+    // smooth scroll swallow page.mouse.wheel's deltas, so the onward scroll
+    // is a smooth scrollBy: the same events, scroll steps and one scrollend,
+    // all while the click still holds.)
+    await expect.poll(top, { timeout: 2000, intervals: [16] }).not.toBe(before);
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>(".view-transition-wrapper")!.scrollBy({ top: 2400, behavior: "smooth" });
+    });
+    const expected = await page.evaluate(async () => {
+      const c = document.querySelector<HTMLElement>(".view-transition-wrapper")!;
+      let last = -1;
+      let still = 0;
+      while (still < 4) {
+        await new Promise((r) => setTimeout(r, 100));
+        still = c.scrollTop === last ? still + 1 : 0;
+        last = c.scrollTop;
+      }
+      await new Promise((r) => setTimeout(r, 700));
+      // The rail's own rule: the last section whose top has passed 30 % of
+      // the view, or the last one at the sheet's end.
+      const r = c.getBoundingClientRect();
+      const line = r.top + r.height * 0.3;
+      const els = [...c.querySelectorAll("section.settings-section, section.hotkeys-section")];
+      let best = 0;
+      els.forEach((el, i) => {
+        if (el.getBoundingClientRect().top <= line) best = i;
+      });
+      if (c.scrollTop + c.clientHeight >= c.scrollHeight - 2) best = els.length - 1;
+      return best;
+    });
+    expect(expected, "the onward scroll did not carry the sheet past the clicked section").not.toBe(clicked);
+    const lit = await ticks.evaluateAll((els) => els.findIndex((e) => e.classList.contains("stl-active")));
+    expect(lit).toBe(expected);
+  });
+});
+
 /*
  * Acceptance 4, P2-3: at 1400 the column was 718px, held by a gutter kept on
  * both sides for an index that is only on the right, and the Support page's

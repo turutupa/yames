@@ -102,6 +102,8 @@
   font-size: 22px;
   font-weight: 600;
   color: var(--text-primary);
+  /* No "have" alone on a phone's second line (final panel). */
+  text-wrap: balance;
 }
 
 .songs-empty-body {

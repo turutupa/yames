@@ -33,6 +33,7 @@ import {
   currentOnset,
   describePattern,
   followLayout,
+  type FollowSize,
   noteXIn,
   occurrences,
   overviewLayout,
@@ -89,6 +90,8 @@ export type TabStripProps = {
    * panel of 200 px showed "bar 2" over no staff (acceptance pass 3 P2-6).
    */
   growToFit?: boolean;
+  /** Follow only: a large window's sizes (w3-neck2 A2, `followLayout`). */
+  desk?: FollowSize;
   className?: string;
 };
 
@@ -422,6 +425,7 @@ export function TabStrip({
   marker = null,
   maxFretPx,
   growToFit = false,
+  desk,
   className,
 }: TabStripProps) {
   const { t } = useTranslation();
@@ -456,10 +460,10 @@ export function TabStrip({
   const follow = mode === "follow";
   const scroll = follow && size.width > 0 && size.width < SCROLL_BELOW;
   const fl = useMemo(() => {
-    if (!scroll) return { ...followLayout(model, size.width, size.height), scroll: false as const, cursorX: 0, windowWidth: 0 };
+    if (!scroll) return { ...followLayout(model, size.width, size.height, desk), scroll: false as const, cursorX: 0, windowWidth: 0 };
     const sl = scrollLayout(model, size.width, size.height);
     return { ...sl, split: 1, fits: true, scroll: true as const };
-  }, [model, size.width, size.height, scroll]);
+  }, [model, size.width, size.height, scroll, desk]);
   const ov = useMemo(
     () => overviewLayout(model, size.width, size.height, maxFretPx),
     [model, size.width, size.height, maxFretPx],

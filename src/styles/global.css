@@ -205,7 +205,7 @@ kbd {
    (the accent's ink on a solid accent, the accent on its tint), and this rule
    outranked them, so a light theme's primary button wore dark ink on its dark
    accent (2026-11-18) and a tonal one lost its accent label. */
-[data-theme-group="light"] button:not(.session-page *, .onboarding-overlay *, .btn-primary, .btn-tonal, .context-chip, .tour-btn, .tour-offer-accept, .tour-offer-dismiss, .transport-play, .transport-rewind, .transport-skip, .unsaved-actions *, .eval-confirm-actions *, .coach-confirm-actions *, .download-confirm-go, .download-confirm-cancel, .fs-play-btn, .fs-ctrl-btn, .songs-btn, .songs-chip, .songs-offer-btn, .help-btn, .hint-card-btn, .toggle-btn.active, .time-sig-btn.active) { color: var(--text-primary); }
+[data-theme-group="light"] button:not(.session-page *, .onboarding-overlay *, .btn-primary, .btn-tonal, .context-chip, .tour-btn, .tour-offer-accept, .tour-offer-dismiss, .transport-play, .transport-rewind, .transport-skip, .unsaved-actions *, .eval-confirm-actions *, .coach-confirm-actions *, .download-confirm-go, .download-confirm-cancel, .fs-play-btn, .fs-ctrl-btn, .songs-btn, .songs-chip, .songs-offer-btn, .help-btn, .hint-card-btn, .toggle-btn.active, .time-sig-btn.active, .update-available-btn, .update-check-btn, .about-newer-get) { color: var(--text-primary); }
 [data-theme-group="light"] .main-header h1 { color: var(--text-primary); }
 [data-theme-group="light"] .play-btn { background: var(--btn-fill); color: var(--btn-fill-ink); box-shadow: none; }
 @media (hover: hover) {

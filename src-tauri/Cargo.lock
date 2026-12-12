@@ -7248,6 +7248,7 @@ dependencies = [
  "rodio",
  "rusqlite",
  "rustysynth",
+ "semver",
  "serde",
  "serde_json",
  "sha2",

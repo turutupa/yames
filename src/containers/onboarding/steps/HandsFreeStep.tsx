@@ -15,7 +15,8 @@
  *               is tap / double / hold; everywhere else the dispatcher treats a
  *               press as Play/Stop, so the tools keep their pedal.
  *   Getting around — the learning screens' and the tools' keys, on one
- *               quiet line under the rest.
+ *               quiet line inside "All keys" with the Session's other keys
+ *               (w3-polish, 2026-12-09: four keys show, the rest fold).
  *
  * The step deliberately owns no MIDI state of its own: it drives the app's
  * single `useMidi` instance (through the wizard env) so a binding made here is
@@ -40,7 +41,7 @@ export const PEDAL = "session-pedal";
  * The Session's keys, in the order a player meets them. Each row lists the
  * actions whose keys it shows; a row with two shows "A or B".
  */
-const SESSION_ROWS: Array<{ key: string; actions: HotkeyAction[]; label: string }> = [
+export const SESSION_ROWS: Array<{ key: string; actions: HotkeyAction[]; label: string }> = [
   { key: "go", actions: ["play", "session-go"], label: "onboarding.handsFree.session.go" },
   { key: "pause", actions: ["session-pause"], label: "settings.hotkeys.actions.session-pause" },
   { key: "restart", actions: ["session-restart"], label: "settings.hotkeys.actions.session-restart" },
@@ -52,6 +53,14 @@ const SESSION_ROWS: Array<{ key: string; actions: HotkeyAction[]; label: string 
   { key: "watch", actions: ["session-watch"], label: "onboarding.handsFree.session.watch" },
   { key: "exit", actions: ["session-exit"], label: "settings.hotkeys.actions.session-exit" },
 ];
+
+/**
+ * The rows shown before "All keys" is opened (w3-polish, 2026-12-09: the step
+ * read as "a shortcut table"): what a first Session needs — start or end the
+ * Take, restart it, faster or slower, leave. The rest, and the getting-around
+ * line, are one press away and still read from the live bindings.
+ */
+export const FIRST_ROWS = new Set(["go", "restart", "tempo", "exit"]);
 
 /**
  * Getting around, on one quiet line (2026-11-18): the learning screens on
@@ -246,11 +255,38 @@ export function HandsFreeStep({ isActive }: WizardStepProps) {
       <p className="onboarding-step-subtitle">{t("onboarding.handsFree.subtitle")}</p>
 
       <div className="onboarding-cards">
-        {/* ---- In a Session ---- */}
+        {/* ---- In a Session: the first Session's four keys; the rest folded ---- */}
         <section className="onboarding-hf-card" data-testid="hands-free-keyboard">
           <h3 className="onboarding-hf-title">{t("onboarding.handsFree.session.title")}</h3>
-          {renderRows(sessionRows)}
-          <p className="onboarding-hf-hint">{t("onboarding.handsFree.keyboard.hint")}</p>
+          {renderRows(sessionRows.filter((row) => FIRST_ROWS.has(row.key)))}
+          <details className="onboarding-more" data-testid="hands-free-all-keys">
+            <summary>{t("onboarding.handsFree.allKeys")}</summary>
+            {/* The extra keys behind a hairline, then how to get around and
+                that every key can be changed: all of it only once asked for
+                (the mocks, 2026-12-10). */}
+            <div className="onboarding-more-extra" data-testid="hands-free-more-keys">
+              {renderRows(sessionRows.filter((row) => !FIRST_ROWS.has(row.key)))}
+              {/* ---- Getting around: one quiet line, the rail's keys ---- */}
+              <p className="onboarding-hf-nav" data-testid="hands-free-nav">
+                {navGroups.map((group, g) => (
+                  <span key={group.key} className="onboarding-hf-nav-group" data-group={group.key}>
+                    {g > 0 && <span className="onboarding-hf-nav-sep" aria-hidden="true">·</span>}
+                    <span className="onboarding-hf-nav-label">{group.label}</span>
+                    {group.keys.map((keys, c) => (
+                      <span key={c} className="onboarding-hf-key-alt">
+                        {keys.map((k, i) => (
+                          <kbd key={i} className="onboarding-hf-kbd">
+                            {k}
+                          </kbd>
+                        ))}
+                      </span>
+                    ))}
+                  </span>
+                ))}
+              </p>
+              <p className="onboarding-hf-hint" data-testid="hands-free-remap">{t("onboarding.handsFree.keyboard.hint")}</p>
+            </div>
+          </details>
         </section>
 
         {/* ---- One footswitch ---- */}
@@ -264,8 +300,17 @@ export function HandsFreeStep({ isActive }: WizardStepProps) {
               </div>
             ))}
           </dl>
-          <p className="onboarding-hf-hint">{t("onboarding.handsFree.pedal.tools")}</p>
+          {/* "A tap plays and stops the tools" is the subtitle's second half,
+              so it is not said twice. With nothing plugged in, MIDI and the
+              gamepad are one line; a device that turns up gets its own block
+              with its map button, as before. */}
+          {midi.devices.length === 0 && pads.length === 0 && (
+            <p className="onboarding-hf-hint" data-testid="hands-free-devices-none">
+              {t("onboarding.handsFree.devicesNone")}
+            </p>
+          )}
 
+          {(midi.devices.length > 0 || pads.length > 0) && (<>
           <div className="onboarding-hf-sub" data-testid="hands-free-midi">
             <h4 className="onboarding-hf-subtitle">{t("onboarding.handsFree.midi.title")}</h4>
             {midi.devices.length === 0 ? (
@@ -362,26 +407,9 @@ export function HandsFreeStep({ isActive }: WizardStepProps) {
               </>
             )}
           </div>
+          </>)}
         </section>
 
-        {/* ---- Getting around: one quiet line, the rail's keys ---- */}
-        <p className="onboarding-hf-nav" data-testid="hands-free-nav">
-          {navGroups.map((group, g) => (
-            <span key={group.key} className="onboarding-hf-nav-group" data-group={group.key}>
-              {g > 0 && <span className="onboarding-hf-nav-sep" aria-hidden="true">·</span>}
-              <span className="onboarding-hf-nav-label">{group.label}</span>
-              {group.keys.map((keys, c) => (
-                <span key={c} className="onboarding-hf-key-alt">
-                  {keys.map((k, i) => (
-                    <kbd key={i} className="onboarding-hf-kbd">
-                      {k}
-                    </kbd>
-                  ))}
-                </span>
-              ))}
-            </span>
-          ))}
-        </p>
       </div>
     </div>
   );

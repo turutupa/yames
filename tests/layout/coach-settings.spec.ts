@@ -71,7 +71,9 @@ test.describe("Settings → Coach on a phone", () => {
     await page.click('.mobile-tab[data-tab="settings"]');
     await page.waitForSelector("#settings-coach");
     await groupsFit(page, ["answers", "suggestions", "notebook"], 44);
-    await expect(page.locator('#settings-coach [data-testid="coach-phone-tiers"] li')).toHaveCount(2);
+    // One sentence, no "Not on this device" tier rows (w3-polish ph-coach-tiers).
+    await expect(page.locator('#settings-coach [data-testid="coach-phone-tiers"]')).toHaveCount(0);
+    await expect(page.locator('#settings-coach [data-testid="coach-answers-line"]')).toBeVisible();
     await noSidewaysScroll(page, "Settings");
     await page.locator("#settings-coach").scrollIntoViewIfNeeded();
     await shot(page, "coach-settings-phone");

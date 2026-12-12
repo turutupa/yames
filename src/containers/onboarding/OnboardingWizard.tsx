@@ -35,6 +35,12 @@ import { IS_MOBILE } from "../../platform";
 
 const FOCUSABLE =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+/**
+ * A control a step may open on: anything focusable, and a disclosure's
+ * summary (W3's "All keys", W4's "What changes with a model?"), which takes
+ * focus but matches none of the above.
+ */
+const STEP_CONTROL = `${FOCUSABLE}, details > summary`;
 /** A step's option that is the one chosen. */
 const SELECTED = '[aria-pressed="true"], [aria-checked="true"], [aria-selected="true"], input:checked';
 
@@ -358,7 +364,12 @@ export function OnboardingWizard({
     // player lands on what is in use. After a pointer press the rule below
     // still focuses the card itself.
     const current = chosen ? null : card.querySelector<HTMLElement>(".current[aria-pressed]");
-    const first = chosen ?? current ?? card.querySelector<HTMLElement>(FOCUSABLE);
+    // The first control is the step's own, never the footer's Back (the
+    // mocks' panel, 2026-12-10: W3 and W4 opened with a ring on Back, as
+    // their bodies hold no button until a device or the machine's answer
+    // turns up). A step with nothing to press in its body opens on the card.
+    const body = card.querySelector<HTMLElement>(".onboarding-body") ?? card;
+    const first = chosen ?? current ?? body.querySelector<HTMLElement>(STEP_CONTROL);
     // wiz1: with nothing chosen and an option card first (W1 on a first run),
     // a ring on that card after a mouse click reads as "this one is selected".
     // Then the card itself takes focus (tabIndex -1, no ring), and Tab still
@@ -373,6 +384,34 @@ export function OnboardingWizard({
       return;
     }
     (first ?? card).focus({ preventScroll: true });
+    if (chosen || isWelcome) return;
+    // W4's choices arrive after the machine has answered (capabilities are
+    // asked for on mount): until then its body holds only the summary. When
+    // a chosen option turns up and focus is still where this put it, it
+    // moves there, as it would have had the option been there at once.
+    // Only while the player has not acted: the first key or pointer press
+    // after this ends the follow. Enter on a <summary> leaves focus where it
+    // was, so "focus is still here" alone let a late answer (Coach cards
+    // after the disclosure was opened, a pedal connecting on Hands-free)
+    // pull focus from under the player.
+    const placed = document.activeElement;
+    const stop = () => {
+      observer.disconnect();
+      document.removeEventListener("keydown", stop, true);
+      document.removeEventListener("pointerdown", stop, true);
+    };
+    const observer = new MutationObserver(() => {
+      const late = [...body.querySelectorAll<HTMLElement>(SELECTED)].find((el) => el.matches(FOCUSABLE));
+      if (!late) return;
+      stop();
+      if (document.activeElement === placed && lastInputRef.current === "keyboard") {
+        late.focus({ preventScroll: true });
+      }
+    });
+    observer.observe(body, { subtree: true, childList: true, attributes: true, attributeFilter: ["aria-pressed", "disabled"] });
+    document.addEventListener("keydown", stop, true);
+    document.addEventListener("pointerdown", stop, true);
+    return stop;
   }, [open, current]);
 
   // --- Keyboard ------------------------------------------------------------

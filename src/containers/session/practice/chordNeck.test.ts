@@ -139,3 +139,16 @@ describe("the runway and the neck know each strum's way (card #78)", () => {
     expect(runwayModel(take).onsets.some((o) => o.strum)).toBe(false);
   });
 });
+
+describe("a strum is three strings or more, not three notes (w3-neck final panel T4)", () => {
+  it("three notes on two strings draw no bar-by-bar shapes", () => {
+    const bar = (tick: number, f: number) => [
+      { string: 1, fret: f, tick },
+      { string: 1, fret: f + 2, tick },
+      { string: 2, fret: f, tick },
+    ];
+    const notes = [...bar(0, 1), ...bar(3840, 3)];
+    const onsets = [0, 3840].map((tick, id) => ({ id, tick, places: notes.filter((n) => n.tick === tick).map(({ string, fret }) => ({ string, fret })) }));
+    expect(barShapes(notes, onsets, 0, 3840, 2)).toBeNull();
+  });
+});

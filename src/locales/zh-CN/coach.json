@@ -62,6 +62,7 @@
   "coachModel": {
     "label": "教练模型",
     "button": "教练模型：{{choice}}，{{state}}",
+    "chip": "<k>{{label}}：</k>{{choice}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
     "name": "{{tier}} · {{model}}",
     "offHint": "未加载语言模型。教练仍按自己的规则工作。",

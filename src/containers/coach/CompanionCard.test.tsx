@@ -176,6 +176,8 @@ describe("the look-back", () => {
     expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
     expect(screen.getByTestId("companion-moved")).toHaveTextContent(t("companion.weekly.movedFromTo", { from: 70, to: 90 }));
     expect(screen.getByTestId("companion-foot")).toBeInTheDocument();
+    // The two counts sit together, and Minutes is capitalised like them (w3-polish copy).
+    expect(screen.getByTestId("companion-foot").textContent).toMatch(/Sessions \d+ · Takes \d+ · Minutes \d+/);
     expect(io.saves).toEqual([WEEK_SAID]);
   });
 

@@ -27,6 +27,29 @@ export async function storeLoad<T>(key: string): Promise<T | undefined> {
   return store.get<T>(key);
 }
 
+/**
+ * The main window's zoom (`src/settings/uiZoom.ts`): 1 is 100%. The same call
+ * `getCurrentWebview().setZoom` makes (`@tauri-apps/api` 2.10, webview.js),
+ * aimed at the main window by name so the floating widget never zooms, and
+ * through `invoke` so a test or the shot harness can see it. Needs
+ * `core:webview:allow-set-webview-zoom` (capabilities/default.json). A phone
+ * has no such thing.
+ */
+export async function setWebviewZoom(factor: number): Promise<void> {
+  if (IS_MOBILE) return;
+  await invoke("plugin:webview|set_webview_zoom", { label: "main", value: factor });
+}
+
+/**
+ * Whether this computer's webview can be zoomed (`src-tauri/src/ui_zoom.rs`):
+ * no on a Mac older than macOS 11, where the webview's zoom call would crash
+ * the app (card #178). Anything but a plain "yes" is no. A phone: no.
+ */
+export async function uiZoomSupported(): Promise<boolean> {
+  if (IS_MOBILE) return false;
+  return (await invoke<boolean>("ui_zoom_supported")) === true;
+}
+
 export async function openUrl(url: string): Promise<void> {
   // The desktop `open_url` command spawns `open` / `start` / `xdg-open`, and
   // there is no process to spawn on a phone, so a phone routes links through
@@ -409,9 +432,10 @@ export async function listCalibrationCache(): Promise<CalibrationCachePair[]> {
   return raw.map(adaptPair);
 }
 
-// Update checker — uses Tauri updater plugin for in-app updates
-import { check } from "@tauri-apps/plugin-updater";
-import { relaunch } from "@tauri-apps/plugin-process";
+// Update checker: the desktop updater, run from Rust with the feed the player
+// chose ("Get beta updates", card #156, src-tauri/src/update_channel.rs). The
+// JS `check()` of tauri-plugin-updater takes no endpoint, so it cannot switch
+// channels; `update_check` / `update_install` build the updater with one.
 
 export interface UpdateInfo {
   hasUpdate: boolean;
@@ -421,40 +445,54 @@ export interface UpdateInfo {
   /**
    * The `notes` body from `latest.json`, when the endpoint had an update to
    * describe. O8's what's-new modal caches this and replays it after the
-   * install, because `check()` returns null once you are on the latest build —
-   * which is exactly when the notes become worth reading.
+   * install, because the check answers nothing once you are on the latest
+   * build — which is exactly when the notes become worth reading.
    */
   notes?: string;
 }
 
-export async function checkForUpdate(currentVersion: string): Promise<UpdateInfo> {
-  const releaseUrl = "https://github.com/turutupa/yames/releases/latest";
-  try {
-    const update = await check();
-    if (update) {
-      return {
-        hasUpdate: true,
-        currentVersion,
-        latestVersion: update.version,
-        releaseUrl,
-        notes: update.body,
-      };
-    }
-    return { hasUpdate: false, currentVersion, latestVersion: currentVersion, releaseUrl };
-  } catch {
-    return { hasUpdate: false, currentVersion, latestVersion: currentVersion, releaseUrl };
-  }
+/** What `update_check` answers when the chosen feed has something newer. */
+interface UpdateOffer {
+  version: string;
+  notes: string | null;
+  beta: boolean;
 }
 
-export async function downloadAndInstallUpdate(): Promise<void> {
-  const update = await check();
-  // Returning quietly here left the banner spinning on "Updating…" forever:
-  // the caller saw a resolved promise and had nothing to report. `check()`
-  // answers null when the endpoint cannot be reached as well as when there is
-  // genuinely nothing new, and the first of those is a failure.
-  if (!update) throw new Error("no update available — could not reach the update server");
-  await update.downloadAndInstall();
-  await relaunch();
+/**
+ * Ask the chosen channel's feed. `beta`: the rolling test feed, else the
+ * stable `latest.json`. Rust only ever offers a version strictly above the
+ * running one, so turning beta off on a beta build offers nothing until a
+ * newer stable release.
+ *
+ * A failed check (offline, the feed unreachable) rejects. It used to be
+ * swallowed into `hasUpdate: false`, so an offline manual check read "Up to
+ * date" (owner, 2026-12-10). The caller decides what a failure says: a manual
+ * check says it failed, the launch check stays silent.
+ */
+export async function checkForUpdate(currentVersion: string, beta: boolean): Promise<UpdateInfo> {
+  const releaseUrl = beta
+    ? "https://github.com/turutupa/yames/releases/tag/beta"
+    : "https://github.com/turutupa/yames/releases/latest";
+  const offer = await invoke<UpdateOffer | null>("update_check", { beta });
+  if (offer) {
+    return {
+      hasUpdate: true,
+      currentVersion,
+      latestVersion: offer.version,
+      releaseUrl,
+      notes: offer.notes ?? undefined,
+    };
+  }
+  return { hasUpdate: false, currentVersion, latestVersion: currentVersion, releaseUrl };
+}
+
+/**
+ * Download and install from the chosen channel; Rust restarts the app. A
+ * rejection (no update after all, the server unreachable, a bad signature)
+ * reaches the caller, whose banner says the install did not happen.
+ */
+export async function downloadAndInstallUpdate(beta: boolean): Promise<void> {
+  await invoke("update_install", { beta });
 }
 
 // ---------------------------------------------------------------------------

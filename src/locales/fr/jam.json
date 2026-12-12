@@ -394,7 +394,6 @@
     "setup": {},
     "band": {
       "label": "Le groupe",
-      "lead": "batterie seule jusqu'à ce que tu demandes",
       "drums": "Batterie",
       "bass": "Basse",
       "keys": "Clavier",

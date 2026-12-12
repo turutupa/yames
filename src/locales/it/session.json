@@ -685,7 +685,8 @@
       "runway": "Pista",
       "between": "Cambia vista tra una ripresa e l'altra",
       "tab": "Tablatura",
-      "keyHint": "Cambia vista: {{key}}"
+      "keyHint": "Cambia vista: {{key}}",
+      "noRunway": "Questo esercizio non ha la pista"
     },
     "practice": {
       "warmupOpeningNotes": "Prime note · {{notes}}",
@@ -708,8 +709,14 @@
       "soundTitle": "Guarda suona le note ad alta voce. Spento: le illumina soltanto.",
       "demoPlaying": "Te lo suono io. Avvia il take quando sei pronto.",
       "legendPlayed": "appena suonata",
+      "fretWord": "TASTO",
+      "legendEarlyLate": "presto / tardi",
+      "legendMissed": "mancata",
+      "legendFingersOpen": "1–4 su un punto = dito · 0 = a vuoto",
+      "nextChord": "poi: {{chord}}",
       "beats": "I movimenti della battuta",
       "beatLabel": "battito",
+      "chordLabel": "accordo",
       "hand": "Mano: indice al tasto {{fret}}, un dito per tasto.",
       "handShifts": "Mano: inizia con l'indice al tasto {{fret}}; si sposta lungo il manico.",
       "handOpen": "Mano: posizione aperta, indice sopra il tasto 1.",

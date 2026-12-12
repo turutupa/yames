@@ -53,8 +53,10 @@ for (const theme of ["aurora", "ember"]) {
       for (const view of ["neck", "runway", "tab"]) {
         test(`${scene} (${view}) in ${theme} at ${size.width}x${size.height}: the footer is in the window`, async ({ page }) => {
           await openShot(page, scene, size, theme);
-          if (view !== "neck") {
-            await page.locator(`[data-testid="practice-view-${view}"]`).click();
+          const segment = page.locator(`[data-testid="practice-view-${view}"]`);
+          // A theory Take has no runway (w3-neck): its segment is greyed out and the Neck view stays.
+          if (view !== "neck" && (await segment.getAttribute("aria-disabled")) !== "true") {
+            await segment.click();
             await page.waitForTimeout(600);
           }
           await settleAnimations(page);

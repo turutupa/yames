@@ -62,6 +62,7 @@
   "coachModel": {
     "label": "Modelo do coach",
     "button": "Modelo do coach: {{choice}}, {{state}}",
+    "chip": "<k>{{label}}:</k> {{choice}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
     "name": "{{tier}} · {{model}}",
     "offHint": "Nenhum modelo de linguagem carregado. O coach continua funcionando com as próprias regras.",

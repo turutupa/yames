@@ -3,9 +3,11 @@
  * straight-on above, six lanes of what comes next under it, one compact row of
  * numbers. The neck answers WHERE, the runway WHEN and WHAT NEXT.
  *
- * Behind the Neck / Runway / Tab switch; the neck view (`SessionView.tsx`) stays the
- * default. Nothing here decides anything: it reads the same Take, lights and
- * engine position the neck view reads.
+ * Behind the Neck / Runway / Tab switch, and the desktop's default since wave 3
+ * (w3-neck). A theory Take has no runway: `SessionView` shows it the neck view
+ * instead (`shownPracticeView`), so it never reaches this screen. Nothing here
+ * decides anything: it reads the same Take, lights and engine position the
+ * neck view reads.
  */
 import { categoryTagKey, kindOfPath } from "../../../session/kind";
 import { KeyChooser } from "../practice/KeyChooser";
@@ -29,6 +31,8 @@ import { Runway } from "./Runway";
 import { ghostNeck, runwayModel } from "./runwayModel";
 import type { Judged } from "./runwayModel";
 import { PracticeViewSwitch } from "../practice/PracticeViewSwitch";
+import { InSessionBar } from "../practice/PracticeChrome";
+import { IS_MOBILE } from "../../../platform";
 import { HandLine, handOf } from "../practice/HandLine";
 import { useWatch } from "../practice/useWatch";
 import { WatchRow } from "../practice/WatchControls";
@@ -199,12 +203,14 @@ export function RunwayTakeScreen({
           {/* What the Exercise is, not the planner's reason (UX audit TODAY-8). */}
           {!running && words.purpose && <span className="session-why">{words.purpose}</span>}
         </div>
-        <PracticeViewSwitch
-          view={session.practiceView}
-          onChange={session.setPracticeView}
-          locked={running}
-          keyLabel={viewKey}
-        />
+        <InSessionBar when={IS_MOBILE && running}>
+          <PracticeViewSwitch
+            view={session.practiceView}
+            onChange={session.setPracticeView}
+            locked={running}
+            keyLabel={viewKey}
+          />
+        </InSessionBar>
       </div>
 
       <div className="session-compact" data-testid={running ? "session-live" : undefined}>

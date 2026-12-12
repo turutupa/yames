@@ -107,7 +107,7 @@ export class AppWorld {
    * on: Today, or the first-run wizard. Returns the driver. "What's new" is
    * left on screen: the journey decides what to do with it.
    */
-  async launch({ ready = /Today|Set me up|Just give me the click/, size = this.size } = {}) {
+  async launch({ ready = /Today|Set me up|Just the metronome/, size = this.size } = {}) {
     this.launches += 1;
     if (this.driverProc) {
       this.driverProc.kill("SIGTERM");

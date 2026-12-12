@@ -184,7 +184,10 @@
     "heard_take",
     "stop_hear_take",
     "list_attempt_times_since",
-    "set_coach_hold"
+    "set_coach_hold",
+    "update_check",
+    "update_install",
+    "ui_zoom_supported"
   ],
   "ipcCommands": [
     "analyze_attempt",
@@ -369,7 +372,10 @@
     "heard_take",
     "stop_hear_take",
     "list_attempt_times_since",
-    "set_coach_hold"
+    "set_coach_hold",
+    "update_check",
+    "update_install",
+    "ui_zoom_supported"
   ],
   "commandsInvokedOutsideIpc": [
     "app_ready",
@@ -616,7 +622,9 @@
     "startRouterDownload",
     "pauseRouterDownload",
     "discardRouterDownload",
-    "removeRouter"
+    "removeRouter",
+    "setWebviewZoom",
+    "uiZoomSupported"
   ],
   "ipcWrappersWithoutCaller": [
     "clearSessionLogs",
@@ -1777,6 +1785,21 @@
       "written": true
     },
     "onboarding.firstRunTheme": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "onboarding.freshStore": {
+      "store": "settings.json",
+      "read": true,
+      "written": false
+    },
+    "uiZoom": {
+      "store": "settings.json",
+      "read": true,
+      "written": true
+    },
+    "updates.beta": {
       "store": "settings.json",
       "read": true,
       "written": true
