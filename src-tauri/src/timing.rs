@@ -1187,12 +1187,16 @@ impl TimingAnalyzer {
         // what the release pass read of the inference (`HeldForPairing`):
         // the pairing uses that, as wave3's same-pass pairing did.
         let mut awaiting_match: VecDeque<HeldForPairing> = VecDeque::with_capacity(16);
-        // The extra applies to a rig's acoustic notes only: while at least
-        // four of the last eight onsets heard were acoustic. A MIDI session
-        // (no rig's lag applies to a MIDI note) keeps today's wait, and a
-        // bleed onset or two through the microphone does not change that.
-        // The input's kind is not known when the analyzer starts: audio and
-        // MIDI are both listened to.
+        // The extra applies to a rig's acoustic notes only: while a strict
+        // majority of the onsets heard so far, over at most the last eight,
+        // were acoustic. The first onset being acoustic turns it on at once
+        // (a guitar's first note on a slow rig is still too late for its own
+        // tick, which was paired before the note arrived; the second note
+        // on waits). A MIDI session keeps today's wait: one bleed onset
+        // among MIDI notes is a minority, and a MIDI instrument the
+        // microphone also hears (one MIDI and one acoustic onset a note) is
+        // half, not more. The input's kind is not known when the analyzer
+        // starts: audio and MIDI are both listened to.
         let mut recent_onsets_acoustic: VecDeque<bool> = VecDeque::with_capacity(RECENT_ONSETS_KINDS + 1);
         // Whether each entry of `calibration_offsets` is a real matched
         // acoustic note (not the cache's seed, not MIDI): once all sixteen
@@ -1217,6 +1221,14 @@ impl TimingAnalyzer {
         // closed segment a fixed 100 ms after a stop.
         let mut pair_at_release_through: u64 = 0;
         let mut just_flushed = false;
+        // The three close flags, taken once at the top of each pass and
+        // consumed by their handlers, so that the pass that decides whether
+        // ticks are flushed first is deciding on exactly the closes it will
+        // handle. Locals of this session's loop: a new session's loop starts
+        // with none.
+        let mut pending_settings = false;
+        let mut pending_user_close = false;
+        let mut pending_demo_close = false;
 
         // ─── Grid correlation ──────────────────────────────────────
         // Track recent onset timestamps to measure alignment with the
@@ -1317,10 +1329,12 @@ impl TimingAnalyzer {
 
             // Card #158 — a close asked for while ticks wait to be paired:
             // this pass pairs them (and nothing else), the next handles the
-            // close. Each close below swaps its own flag.
-            let close_asked = settings_changed.load(Ordering::SeqCst)
-                || close_segment_now.load(Ordering::SeqCst)
-                || demo_close_now.load(Ordering::SeqCst);
+            // close. The flags are taken here, once a pass; a flag raised
+            // after this is the next pass's.
+            pending_settings |= settings_changed.swap(false, Ordering::SeqCst);
+            pending_user_close |= close_segment_now.swap(false, Ordering::SeqCst);
+            pending_demo_close |= demo_close_now.swap(false, Ordering::SeqCst);
+            let close_asked = pending_settings || pending_user_close || pending_demo_close;
             if close_asked {
                 pair_at_release_through = pair_at_release_through.max(crate::clock::now_ns());
             }
@@ -1340,7 +1354,7 @@ impl TimingAnalyzer {
             // accumulator: dropping it (the pre-fix behaviour) meant
             // every bar played before a tempo/meter tweak vanished from
             // the session log and the final report.
-            if !flush_pass && settings_changed.swap(false, Ordering::SeqCst) {
+            if !flush_pass && std::mem::take(&mut pending_settings) {
                 if let Some(mut seg) = segment.take() {
                     // No event carries this close: nothing to analyse (L2).
                     seg.free_play.clear();
@@ -1376,7 +1390,7 @@ impl TimingAnalyzer {
             // `getSessionReport()` returns the IC/GA formula score instead
             // of the legacy-formula fallback. Activity state is preserved
             // (player can resume after the report is shown).
-            if !flush_pass && close_segment_now.swap(false, Ordering::SeqCst) {
+            if !flush_pass && std::mem::take(&mut pending_user_close) {
                 // The run is graded only if it is still the schedule loaded
                 // now. A `clear_score_schedule` (a listen demo's, or the next
                 // Take's load) landing between the pick-up above and this
@@ -1415,7 +1429,7 @@ impl TimingAnalyzer {
             // ends here, scored and kept like a settings change (no UI event,
             // `emit_ui = false`), and the next one opens fresh after it.
             // Nothing of a schedule is graded: the demo cleared it.
-            if !flush_pass && demo_close_now.swap(false, Ordering::SeqCst) {
+            if !flush_pass && std::mem::take(&mut pending_demo_close) {
                 if let Some(mut seg) = segment.take() {
                     // No event carries this close: nothing to analyse (L2).
                     seg.free_play.clear();
@@ -1567,8 +1581,8 @@ impl TimingAnalyzer {
             // One figure for every tick waiting, so what leaves is always
             // the oldest of them: a prefix in time, whether the figure has
             // gone up or down since the last pass.
-            let acoustic_rig = recent_onsets_acoustic.iter().filter(|&&acoustic| acoustic).count()
-                >= RECENT_ONSETS_ACOUSTIC_MIN;
+            let acoustic_rig =
+                recent_onsets_acoustic.iter().filter(|&&acoustic| acoustic).count() * 2 > recent_onsets_acoustic.len();
             let extra_wait_ns = if acoustic_rig {
                 let running_is_the_rigs = calibration_acoustic.len() == calibration_window
                     && calibration_acoustic.iter().all(|&acoustic| acoustic);
@@ -3876,9 +3890,8 @@ pub fn held_tick_extra_wait_ns(stored_lag_ms: Option<f64>, running_ms: Option<f6
 }
 
 /// How many of the onsets last heard decide whether the rig's stored lag
-/// applies (card #158), and how many of them must be acoustic.
+/// applies (card #158): a strict majority of them must be acoustic.
 const RECENT_ONSETS_KINDS: usize = 8;
-const RECENT_ONSETS_ACOUSTIC_MIN: usize = 4;
 
 /// A released tick waiting to be paired (card #158), with what the release
 /// pass read of the rhythm inference, so that the pairing, a few passes
