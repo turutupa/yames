@@ -7947,3 +7947,25 @@ button.session-input-chip:hover {
     animation-fill-mode: backwards;
   }
 }
+/* WHY's strip lies over the foot row (SPEC: never over the board): it lets
+   presses through, so Watch and Sound under it still answer on a first meet. */
+.session-why-pop {
+  pointer-events: none;
+}
+/* Under a laptop's width a result's column can run past the window: the band
+   follows it in the page there rather than sticking over it. */
+@media (min-width: 481px) and (max-width: 1279px) {
+  /* Under a laptop's width (the mocks start at 1280) a result's column runs
+     past the window: the cluster leads the page there, on the first screen,
+     rather than sticking over the column. */
+  .session-body:is([data-testid="session-between"], [data-testid="session-result"], [data-testid="session-no-catch"], [data-testid="session-ungraded"]) > .session-dock {
+    position: static;
+    order: -1;
+    margin-top: 0;
+    min-height: 0;
+  }
+  /* The band's reserve is for the same box at 1280 and up. */
+  .session-dock {
+    min-height: 0;
+  }
+}

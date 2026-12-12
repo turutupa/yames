@@ -467,7 +467,9 @@ test.describe("a large window shows more, not bigger", () => {
     }
 
     await openShot(page, "session-ready", LAPTOP);
-    for (const [size, h] of [[LAPTOP, 250], [LAPTOP_L, 309]] as const) {
+    // Re-baselined by w3-attempt (design v3 item 6, card #188): the ready band holds the coach's note
+    // beside the cluster, so the ready neck is the Take's box (was 250 and 309).
+    for (const [size, h] of [[LAPTOP, 393], [LAPTOP_L, 525]] as const) {
       await at(page, size);
       const neck = await one(page, ".session-body > .practice-neck");
       near(neck.left, 27, `session ${size.width} neck left`);
