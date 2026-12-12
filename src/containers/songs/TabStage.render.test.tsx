@@ -36,6 +36,8 @@ const engraving = { groups: false, litAtRead: [] as number[] };
 const engraved: { tracks: number[] }[] = [];
 /** Every `AlphaTabApi` built — one per destroy-and-rebuild of the tab. */
 let built = 0;
+/** The api built last, for its settings: the scale it is drawn at. */
+let lastApi: { settings: { display: { scale: number } } } | null = null;
 
 vi.mock("@coderline/alphatab", async (importOriginal) => {
   const real = await importOriginal<typeof import("@coderline/alphatab")>();
@@ -46,11 +48,25 @@ vi.mock("@coderline/alphatab", async (importOriginal) => {
     tickPosition = 0;
     _finished: (() => void) | null = null;
     _host: HTMLElement;
-    constructor(host: HTMLElement) {
+    _score: Parameters<FakeApi["renderScore"]>[0] | null = null;
+    _tracks: number[] = [];
+    settings: { display: { scale: number } };
+    constructor(host: HTMLElement, settings: { display: { scale: number } }) {
       built += 1;
       this._host = host;
+      this.settings = settings;
+      lastApi = this;
+    }
+    updateSettings() {
+      /* the settings object is read on the next render */
+    }
+    /** An in-place re-draw: the same api and score, a new engraving. */
+    render() {
+      if (this._score) this.renderScore(this._score, this._tracks);
     }
     renderScore(score: { tracks: { staves: { bars: { voices: { beats: { id: number }[] }[] }[] }[] }[] }, tracks: number[]) {
+      this._score = score;
+      this._tracks = tracks;
       engraved.push({ tracks });
       if (engraving.groups) {
         const ns = "http://www.w3.org/2000/svg";
@@ -117,6 +133,7 @@ beforeEach(() => {
   engraving.litAtRead.length = 0;
   engraved.length = 0;
   built = 0;
+  lastApi = null;
   SCORE = importSong(BYTES, "four.alphatex", 0).score;
 });
 
@@ -187,12 +204,16 @@ describe("the score is engraved once, and then left alone", () => {
     expect(built).toBe(2);
   });
 
-  it("draws it again when the notation or the zoom changes", () => {
-    const { rerender } = render(stage({ view: { notation: false, zoom: 1 } }));
-    act(() => rerender(stage({ view: { notation: true, zoom: 1 } })));
+  it("builds it again when the notation changes, and re-draws a step in place", () => {
+    const { rerender } = render(stage({ view: { notation: false, step: 0 } }));
+    act(() => rerender(stage({ view: { notation: true, step: 0 } })));
     expect(engraved).toHaveLength(2);
-    act(() => rerender(stage({ view: { notation: true, zoom: 1.2 } })));
+    expect(built).toBe(2);
+    // A step is the same api drawn again at the new scale (w3-sizes I.1).
+    act(() => rerender(stage({ view: { notation: true, step: 2 } })));
     expect(engraved).toHaveLength(3);
+    expect(built, "a step rebuilt the tab").toBe(2);
+    expect(lastApi?.settings.display.scale).toBe(1.2);
   });
 
   it("draws it again when a different part of the file is chosen", () => {
@@ -213,7 +234,7 @@ describe("the note lights (021b9858)", () => {
     engraving.groups = true;
     const schedule = buildSchedule(SCORE, wholeSong(SCORE), { loops: false });
     const lights = new Map<number, TimingMark>(schedule.onsets.map((o) => [o.id, "onTime"]));
-    const { container, rerender } = render(stage({ schedule, lights, view: { notation: true, zoom: 1 } }));
+    const { container, rerender } = render(stage({ schedule, lights, view: { notation: true, step: 0 } }));
     expect(engraving.litAtRead.length).toBeGreaterThanOrEqual(2 * schedule.onsets.length);
     expect(engraving.litAtRead.every((n) => n === 0), "a group was lit between two reads").toBe(true);
     expect(container.querySelectorAll("[data-song-light]")).toHaveLength(2 * schedule.onsets.length);
@@ -221,13 +242,95 @@ describe("the note lights (021b9858)", () => {
 
     // The zoom: a new engraving, every mark painted again, still one batch.
     engraving.litAtRead.length = 0;
-    act(() => rerender(stage({ schedule, lights, view: { notation: true, zoom: 1.2 } })));
+    act(() => rerender(stage({ schedule, lights, view: { notation: true, step: 2 } })));
     expect(engraving.litAtRead.length).toBeGreaterThanOrEqual(2 * schedule.onsets.length);
     expect(engraving.litAtRead.every((n) => n === 0), "a group was lit between two reads").toBe(true);
     expect(container.querySelectorAll("text.songs-note-light-glyph")).toHaveLength(schedule.onsets.length);
 
     // The stop: every mark comes off.
-    act(() => rerender(stage({ schedule, lights: new Map(), view: { notation: true, zoom: 1.2 } })));
+    act(() => rerender(stage({ schedule, lights: new Map(), view: { notation: true, step: 2 } })));
     expect(container.querySelector("[data-song-light], text.songs-note-light-glyph")).toBeNull();
+  });
+});
+
+/*
+ * ── Fit (w3-sizes I.1) ─────────────────────────────────────────────────
+ *
+ * happy-dom lays nothing out, so the frame's size is given here and its
+ * ResizeObserver is one the test fires by hand.
+ */
+describe("the tab is fitted to the stage", () => {
+  const frame = { width: 0, height: 0 };
+  const observers: { fire: () => void }[] = [];
+  let widthSpy: PropertyDescriptor | undefined;
+  let heightSpy: PropertyDescriptor | undefined;
+
+  beforeEach(() => {
+    observers.length = 0;
+    frame.width = 2258;
+    frame.height = 1186;
+    widthSpy = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientWidth");
+    heightSpy = Object.getOwnPropertyDescriptor(HTMLElement.prototype, "clientHeight");
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("songs-tab-viewport") ? frame.width : 0;
+      },
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get(this: HTMLElement) {
+        return this.classList.contains("songs-tab-viewport") ? frame.height : 0;
+      },
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(private readonly cb: () => void) {
+          observers.push({ fire: () => this.cb() });
+        }
+        observe() {}
+        disconnect() {}
+        unobserve() {}
+      },
+    );
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    if (widthSpy) Object.defineProperty(HTMLElement.prototype, "clientWidth", widthSpy);
+    else delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+    if (heightSpy) Object.defineProperty(HTMLElement.prototype, "clientHeight", heightSpy);
+    else delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+  });
+
+  const resize = (width: number) => {
+    frame.width = width;
+    act(() => observers.forEach((o) => o.fire()));
+  };
+
+  it("engraves once, at the fit, when a song opens on a 32-inch stage", () => {
+    render(stage());
+    expect(built).toBe(1);
+    expect(engraved).toHaveLength(1);
+    expect(lastApi?.settings.display.scale).toBe(1.95);
+  });
+
+  it("re-draws in place when the fit moves, and not within a step", () => {
+    render(stage());
+    resize(1520); // 1500 / 1136 = 1.32 -> 1.30
+    expect(built, "a resize rebuilt the tab").toBe(1);
+    expect(engraved).toHaveLength(2);
+    expect(lastApi?.settings.display.scale).toBe(1.3);
+    resize(1530); // still 1.30
+    expect(engraved).toHaveLength(2);
+  });
+
+  it("draws the player's steps from the fit", () => {
+    const { rerender } = render(stage({ view: { notation: false, step: 3 } }));
+    expect(lastApi?.settings.display.scale).toBe(2.535);
+    act(() => rerender(stage({ view: { notation: false, step: -1 } })));
+    expect(built).toBe(1);
+    expect(lastApi?.settings.display.scale).toBe(1.755);
   });
 });

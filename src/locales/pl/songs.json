@@ -402,7 +402,9 @@
       "notationNote": "Pokaż też pięciolinię nad tabulaturą",
       "bigger": "Większe",
       "smaller": "Mniejsze",
-      "size": "Rozmiar"
+      "size": "Rozmiar",
+      "fit": "Dopasuj",
+      "fitNote": "Dopasuj tabulaturę do sceny (Ctrl/⌘ + kółko nad nutami zmienia rozmiar o krok)"
     },
     "clickChip": "Klik",
     "clickNote": "Wybija puls razem z utworem. Na początku wyłączony, gdy plik ma własny zespół.",

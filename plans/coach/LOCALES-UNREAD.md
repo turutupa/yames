@@ -43,6 +43,8 @@ listed here, not fixed in a leg.
 | `session:session.progress.duration` (new) | pending | w3-sizes I.3 | "{{h}} h {{m}} min" (hours from 120 min, on the tile, its line and the week foot) |
 | `session:session.progress.minutes` (new) | pending | w3-sizes I.3 | "{{minutes}} min" (copied from each locale's `session.today.minutes`) |
 | `companion:companion.weekly.foot` / `footLeftOut` (changed) | pending | w3-sizes I.3 | "That week: Sessions {{sessions}} ({{sessionTime}}) · Takes {{takes}} ({{takeTime}})" (was "... · Minutes {{minutes}}"; zh uses full-width brackets after 次) |
+| `songs:songs.view.fit` (new) | pending | w3-sizes I.1 | "Fit" (the Songs head chip between − and +; off fit it reads "Fit +3" / "Fit −1", the number appended in code) |
+| `songs:songs.view.fitNote` (new) | pending | w3-sizes I.1 | "Fit the tab to the stage (Ctrl/⌘ + wheel over the music steps it)" (the Fit chip's tooltip) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

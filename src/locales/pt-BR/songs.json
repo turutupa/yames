@@ -390,7 +390,9 @@
       "notationNote": "Mostrar também a pauta acima da tablatura",
       "bigger": "Maior",
       "smaller": "Menor",
-      "size": "Tamanho"
+      "size": "Tamanho",
+      "fit": "Ajustar",
+      "fitNote": "Ajustar a tablatura ao palco (Ctrl/⌘ + roda do mouse sobre a música muda o tamanho em passos)"
     },
     "clickChip": "Clique",
     "clickNote": "Marca o tempo junto com a música. Começa desligado quando o arquivo traz a própria banda.",

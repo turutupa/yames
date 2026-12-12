@@ -378,7 +378,9 @@
       "notationNote": "在六線譜上方也顯示五線譜",
       "bigger": "放大",
       "smaller": "縮小",
-      "size": "大小"
+      "size": "大小",
+      "fit": "自適應",
+      "fitNote": "讓六線譜適應舞台大小（在樂譜上按 Ctrl/⌘ + 滾輪逐級縮放）"
     },
     "clickChip": "滴答",
     "clickNote": "跟著曲子打拍子。檔案自帶伴奏時預設關閉。",
