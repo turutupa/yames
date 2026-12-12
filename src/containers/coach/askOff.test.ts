@@ -18,7 +18,7 @@ import { __setAskToolsForTests, noteAskTake, noteAskToolView, noteAskUndos, pres
 import { answerTyped, setAskNextAnswerer } from "./askTyped";
 import { typedRuleAnswerer } from "./askAnswerers";
 import { answerAsk } from "./useCoachPanel";
-import { __resetAskOffForTests, askModelOff, offFallbackText, pointerCall } from "./askOff";
+import { __resetAskOffForTests, askModelOff, offFallbackText, pointerCall, START_WAIT_MS } from "./askOff";
 
 const model = vi.hoisted(() => ({ on: false }));
 vi.mock("./askModelTurn", async (importOriginal) => {
@@ -149,10 +149,19 @@ describe("answerTyped, model off: the Session", () => {
     expect(last()).toMatchObject({ kind: "card", card: { shape: "exercise_try" } });
   });
 
-  it("\"go back to 70\" is the rung below, at once", () => {
+  it("\"go back to 70 bpm\" (with its unit) is the rung below at once; a bare \"go back to 70\" is one press", () => {
+    at("sessionReady");
+    expect(answerTyped("go back to 70 bpm", "en")).toBe("off");
+    expect(bpm()).toBe(70);
     at("sessionReady");
     expect(answerTyped("go back to 70", "en")).toBe("off");
-    expect(bpm()).toBe(70);
+    expect(bpm()).toBe(80);
+    expect(changed()).toEqual([]);
+    expect(last()).toMatchObject({ kind: "tool", body: { kind: "proposal", proposal: { tool: "set_tempo", args: { bpm: 70 } } } });
+    at("sessionReady");
+    answerTyped("back to 60?", "en");
+    expect(bpm()).toBe(80);
+    expect(changed()).toEqual([]);
   });
 });
 
@@ -182,6 +191,33 @@ describe("a typed \"start\": the Take plays, and its record is written only once
     answerTyped("what next", "en");
     noteAskTake();
     expect(turns().slice(before).some((t) => t.kind === "tool" && t.body.kind === "receipt")).toBe(false);
+  });
+
+  it("\"start?\" asks: it never plays the Take", () => {
+    at("sessionReady");
+    answerTyped("start?", "en");
+    expect(changed()).not.toContain("startTake");
+  });
+
+  it("a start whose count-in was cancelled is forgotten: a Take started by hand later is not recorded as it", () => {
+    at("sessionReady");
+    answerTyped("start", "en");
+    const before = turns().length;
+    // The count-in is cancelled; the player moves on (the view or the step), then starts a Take by hand.
+    noteAskToolView("session", 0);
+    noteAskToolView("session", 1);
+    noteAskTake();
+    expect(turns().length).toBe(before);
+  });
+
+  it("a start that has not become a Take within the wait is forgotten", () => {
+    at("sessionReady");
+    answerTyped("start", "en");
+    const before = turns().length;
+    later(START_WAIT_MS + 1);
+    noteAskTake();
+    releaseHeldAsk();
+    expect(turns().length).toBe(before);
   });
 
   it("only on the ready screen: on a result \"start\" is not a Take start", () => {

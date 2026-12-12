@@ -150,6 +150,7 @@ export function __setAskToolsForTests(host: CoachToolHost | null, ctx: CoachCont
   contextOf = ctx === null ? null : typeof ctx === "function" ? ctx : () => ctx;
   jamTakeHold = null;
   keyRepeating = false;
+  lastToolView = null;
 }
 
 function where(): { host: CoachToolHost; ctx: CoachContext } | null {
@@ -372,6 +373,30 @@ export function modelCallBody(call: ToolCall): ToolBody | null {
   if (!outcome.ok) return null;
   if ("proposal" in outcome) return { ...(bodyOf(outcome, at.host, at.ctx) as ToolBody & { kind: "proposal" }), via: "model" };
   return findTool(call.tool)?.kind === "read" ? bodyOf(outcome, at.host, at.ctx) : null;
+}
+
+/** The view or the Session's step moved (`noteAskToolView`): who must forget something (leg w3-askoff: a typed "start"). */
+const toolViewListeners = new Set<() => void>();
+
+export function onAskToolView(fn: () => void): () => void {
+  toolViewListeners.add(fn);
+  return () => toolViewListeners.delete(fn);
+}
+
+/** Only a real move: the same view and step said again (the host says it on every open) changes nothing. */
+let lastToolView: { view: MainView; step: number | null | undefined } | null = null;
+
+function tellToolView(view: MainView, step: number | null | undefined): void {
+  const before = lastToolView;
+  lastToolView = { view, step };
+  if (before && before.view === view && before.step === step) return;
+  for (const fn of [...toolViewListeners]) {
+    try {
+      fn();
+    } catch {
+      // A listener's failure is not the view's.
+    }
+  }
 }
 
 /** A Take, a count-in or a jam take's recording starting: who must stop (the model's turn, leg c3b2a). */
@@ -870,6 +895,7 @@ export function pressUndo(id: string): void {
  * Session; omitted: not known), never per beat.
  */
 export function noteAskToolView(view: MainView, step?: number | null): void {
+  tellToolView(view, step);
   for (const turn of getAskState().turns) {
     if (turn.kind !== "tool") continue;
     if (turn.body.kind === "proposal") {

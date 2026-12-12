@@ -42,6 +42,7 @@ import {
   askToolContext,
   askToolHost,
   onAskTakeStart,
+  onAskToolView,
   pressChip,
   proposeLocalRung,
   runAskCall,
@@ -93,7 +94,7 @@ function saidWithUnit(said: string, table: CommandTable): boolean {
  * are answered here (true: answered, turns written). Anything else, or
  * anything not good here, is false and the call runs as before.
  */
-export function answerOffCall(call: ToolCall, said: string, language: string, command = false): boolean {
+export function answerOffCall(call: ToolCall, said: string, language: string): boolean {
   if (!askModelOff(language)) return false;
   const ctx = askToolContext();
   const host = askToolHost();
@@ -128,7 +129,7 @@ export function answerOffCall(call: ToolCall, said: string, language: string, co
     }
     if (asked.kind !== "onLadder" || asked.steps === 0) return false;
     const table = commandTableFor(language);
-    const typedCommand = ready && (command || (!!table && saidWithUnit(said, table)));
+    const typedCommand = ready && !!table && saidWithUnit(said, table);
     if (Math.abs(asked.steps) === 1) {
       if (!typedCommand) return false;
       pressChip({ tool: "set_tempo", args: { direction: asked.steps < 0 ? "slower" : "faster" } }, said);
@@ -166,7 +167,14 @@ function writeRungHelp(said: string): void {
 // ---------------------------------------------------------------------------
 
 /** A typed "start" waiting for its Take to really start: only then is its record written. */
-let pendingStart: { said: string; title: string; bpm: number; off: () => void } | null = null;
+let pendingStart: { said: string; title: string; bpm: number; until: number; off: () => void } | null = null;
+
+/**
+ * How long a typed "start" waits for its Take (the input switching on first, then the count-in). A start that
+ * has not become a Take by then (the count-in cancelled, the input refused) is forgotten, so a Take started by
+ * hand later is never recorded as the typed one.
+ */
+export const START_WAIT_MS = 15_000;
 
 function clearPendingStart(): void {
   pendingStart?.off();
@@ -184,14 +192,17 @@ function startTake(said: string, ctx: CoachContext): boolean {
   const exercise = ctx.exercise;
   if (!host || !exercise || !ctx.run) return false;
   clearPendingStart();
-  const record = { said, title: exercise.title, bpm: ctx.run.bpm };
+  const record = { said, title: exercise.title, bpm: ctx.run.bpm, until: Date.now() + START_WAIT_MS };
   // The record is written once the Take has really started (DECISIONS "start"), held with
-  // everything of Ask until it is over.
-  const off = onAskTakeStart(() => {
+  // everything of Ask until it is over. Bound to this one start: the view or the step moving, a later
+  // typed line or the wait running out forgets it (`clearPendingStart`).
+  const offView = onAskToolView(() => clearPendingStart());
+  const offTake = onAskTakeStart(() => {
     const pending = pendingStart;
     if (!pending) return;
     pendingStart = null;
     pending.off();
+    if (Date.now() > pending.until) return;
     appendAskTurnAfterTake({ id: askTurnId(), kind: "user", text: pending.said });
     appendAskTurnAfterTake({
       id: askTurnId(),
@@ -199,7 +210,13 @@ function startTake(said: string, ctx: CoachContext): boolean {
       body: { kind: "receipt", receipt: line("coachTools.receipt.playExercise", { title: pending.title, bpm: pending.bpm }), undo: null },
     });
   });
-  pendingStart = { ...record, off };
+  pendingStart = {
+    ...record,
+    off: () => {
+      offView();
+      offTake();
+    },
+  };
   let done: string;
   try {
     done = host.startTake();
@@ -272,7 +289,13 @@ export function answerOffRule(said: string, language: string): boolean {
       return true;
     }
     case "backTo":
-      if ("bpm" in rule) return answerOffCall({ tool: "set_tempo", args: { bpm: rule.bpm } }, said, language, true);
+      if ("bpm" in rule) {
+        // Only a number with its unit acts at once (DECISIONS "Session"): "back to 70 bpm" does; a bare
+        // "back to 70" is the one-press proposal, as the router's own "70" is.
+        const call: ToolCall = { tool: "set_tempo", args: { bpm: rule.bpm } };
+        if (!answerOffCall(call, said, language)) runAskCall(call, said);
+        return true;
+      }
       // The way any typed "go to Today" goes: through the runner, at once (a `go` tool).
       runAskCall({ tool: "go_to", args: { screen: rule.screen } }, said);
       return true;

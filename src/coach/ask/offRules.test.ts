@@ -71,6 +71,8 @@ const NEAR_MISS: readonly string[] = [
   "was that too fast",
   "can you loop it later",
   "start recording",
+  "start?",
+  "go?",
   "I started yesterday",
   "play the G chord",
   "play alternate picking",
@@ -146,5 +148,8 @@ describe("isStartVerbAlone", () => {
     expect(isStartVerbAlone("开始录音", commandTableFor("zh-CN"))).toBe(false);
     expect(isStartVerbAlone("start", commandTableFor("ja"))).toBe(false);
     expect(isStartVerbAlone("start", null)).toBe(false);
+    // A question is never the bare start.
+    expect(isStartVerbAlone("start?", commandTableFor("en"))).toBe(false);
+    expect(isStartVerbAlone("开始？", commandTableFor("zh-CN"))).toBe(false);
   });
 });

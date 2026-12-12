@@ -51,6 +51,13 @@ Branch `w3-askoff`. The design is `fw-shots/w3-askoff/DECISIONS.md` (rounds 1 an
     - Card sentences in Ask are 15 px.
   - **Strings:** 10 new keys, in 15 locales, listed in `LOCALES-UNREAD.md`.
 
+- **Final-panel fixes (tech):**
+  - "back to 70" without its unit is now the one-press proposal; only "back to 70 bpm" acts at once.
+  - A line with "?" ("start?") never starts the Take.
+  - A typed "start" is bound to that one start: if no Take follows, it is forgotten when the view or step
+    moves, when another line is typed, or after `START_WAIT_MS` (15 s). A Take started later by hand is never
+    recorded as the typed one.
+
 ## Decisions taken in the build
 
 - `{{topic}}` uses the Paths screen's order (`pathTracks`), so it is "Rhythm Foundations" for the reviewers'

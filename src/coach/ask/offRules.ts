@@ -110,7 +110,8 @@ export function matchOffRule(text: string, facts: OffFacts): OffRule | null {
   if (!s) return null;
   if (TOO_FAST.test(s)) return { kind: "tempo", direction: "slower", offer: facts.tempoSettable };
   if (TOO_SLOW.test(s)) return { kind: "tempo", direction: "faster", offer: facts.tempoSettable };
-  if (START.test(s)) return { kind: "start" };
+  // A question is never the bare start ("start?" asks; it does not play the Take).
+  if (START.test(s) && !/[?？]/.test(text)) return { kind: "start" };
   if (NEXT.test(s)) return { kind: "next" };
   if (BEGIN.test(s)) return { kind: "begin" };
   if (TRY.test(s)) return { kind: "try" };
@@ -131,9 +132,10 @@ export function matchOffRule(text: string, facts: OffFacts): OffRule | null {
  * allowed: "start please", "bitte starten", "开始")? Any language with a table.
  */
 export function isStartVerbAlone(text: string, table: CommandTable | null | undefined): boolean {
-  if (!table) return false;
+  // A question is never the bare start ("start?", "开始？").
+  if (!table || /[?？]/.test(text)) return false;
   const squeeze = (s: string) => (table.noSpaces ? s.replace(/\s+/g, "") : s);
-  let s = phraseKey(text.replace(/[.!?¿¡。！？、,，…]+/g, " "));
+  let s = phraseKey(text.replace(/[.!¿¡。！、,，…]+/g, " "));
   const polite = [...(table.polite ?? [])].map((w) => squeeze(phraseKey(w))).filter(Boolean).sort((a, b) => b.length - a.length);
   s = squeeze(s);
   for (let i = 0; i < 3; i += 1) {
