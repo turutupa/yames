@@ -25,6 +25,7 @@ import {
   shownWindow,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
+import { shownSessionMinutes } from "../../session/sessionSpan";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
 import type { PlanStep } from "../../session/planner";
 import { chosenNotPlayed } from "../../session/chosenToday";
@@ -1893,8 +1894,11 @@ function RecapScreen({ session }: { session: SessionRun }) {
   ).size;
   const takes = run.outcomes.length;
   const notGraded = run.timedSteps.length > 0;
-  // Played, not watched: the Watch demo's time is left out (acceptance 5, P2-11).
-  const minutes = Math.max(1, Math.round(session.playedMs / 60_000));
+  // The time this Session counts, exactly as recorded for Progress and
+  // rounded as Progress rounds (w3-attempt-recap): never more than Progress
+  // will show for it. "<1" for a few seconds, which is more than none.
+  const shown = shownSessionMinutes(session.countedMs ?? 0);
+  const minutes = shown.under ? "<1" : shown.minutes;
   // The best news first: a clean tempo that rose, then a pass, then the time put in.
   // "Rose" against the "before" read now (nf1c L2).
   const raised = lastRaisedOutcome(session.progress, run.outcomes);

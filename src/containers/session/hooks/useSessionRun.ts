@@ -62,6 +62,9 @@ import { useListenDemo } from "./useListenDemo";
 import { useHearBack } from "./useHearBack";
 import { NO_DEMO, demoEdge, playedMs } from "../../../session/playedClock";
 import type { DemoClock } from "../../../session/playedClock";
+import { countedSessionMs } from "../../../session/sessionSpan";
+import type { ActivitySpan } from "../../../session/sessionSpan";
+import { saveRecordedSession } from "../../../session/sessionLog";
 import { newAttemptId } from "../../../songs/attempt";
 import { DEFAULT_MIX_SETTING, engineMix } from "../../../songs/songEngine";
 import type { BeatPosition } from "../../../songs/position";
@@ -1029,6 +1032,65 @@ export function useSessionRun(input: SessionRunInput) {
   useEffect(() => {
     setDemoClock((c) => demoEdge(c, listen.playing, Date.now(), runRef.current.startedAt));
   }, [listen.playing]);
+
+  /**
+   * The Session's stretches of playing (w3-attempt-recap): a Take with its
+   * count-in and its scoring, a practice try, a timed step from Start to its
+   * pause or end, a loop, a demo heard. Edges only, in a ref: nothing per beat,
+   * nothing in the audio path. `countedSessionMs` turns them into the time the
+   * recap shows and `sessionLog` records for Progress.
+   */
+  const activity = useRef<{ startedAt: number; spans: ActivitySpan[]; since: number | null }>({
+    startedAt: 0,
+    spans: [],
+    since: null,
+  });
+  const active =
+    run.phase === "playing" ||
+    run.phase === "listening" ||
+    run.phase === "looping" ||
+    (run.phase === "timed" && !run.paused && !run.ended) ||
+    (run.phase !== "idle" && run.phase !== "recap" && listen.playing);
+  /** The time this Session counts if it ends at `end`: a stretch still running ends there. */
+  const countedAt = useCallback((end: number): number => {
+    const a = activity.current;
+    const spans = a.since === null ? a.spans : [...a.spans, { start: a.since, end }];
+    return countedSessionMs({ start: a.startedAt, end, spans });
+  }, []);
+  /** Write what the Session counts, ending at `end` (never for the tour's look). */
+  const recordSession = useCallback(
+    (end: number) => {
+      const a = activity.current;
+      if (previewRef.current || a.startedAt === 0) return;
+      const countedMs = countedAt(end);
+      if (countedMs > 0) saveRecordedSession({ start: a.startedAt, end, countedMs });
+    },
+    [countedAt],
+  );
+  useEffect(() => {
+    const a = activity.current;
+    if (run.phase === "idle") return;
+    if (a.startedAt !== run.startedAt) activity.current = { startedAt: run.startedAt, spans: [], since: null };
+    const b = activity.current;
+    // On the recap the Session ended at the recap's clock: the stretch ends there too.
+    const now = run.phase === "recap" ? run.now : Date.now();
+    if (active && b.since === null) b.since = now;
+    else if (!active && b.since !== null) {
+      b.spans.push({ start: b.since, end: Math.max(b.since, now) });
+      b.since = null;
+      // Kept up to date as it goes, so a crash or a closed window loses no more than the tail.
+      if (run.phase !== "recap") recordSession(now);
+    }
+  }, [active, run.phase, run.startedAt, run.now, recordSession]);
+  // The window closed mid-Session: what it counted so far, to now.
+  useEffect(() => {
+    const flush = () => {
+      const phase = runRef.current.phase;
+      if (phase !== "idle" && phase !== "recap") recordSession(Date.now());
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, [recordSession]);
   // A move of the slider (or the input changing) is heard at once, on the band loaded now.
   useEffect(() => {
     void enqueue(async () => {
@@ -1782,18 +1844,21 @@ export function useSessionRun(input: SessionRunInput) {
   useEffect(() => {
     if (run.phase === "recap" && !endedRef.current) {
       endedRef.current = true;
+      // The Session ends at the recap: the time it shows is the time recorded.
+      recordSession(runRef.current.now);
       teardown();
     }
     if (run.phase === "idle") endedRef.current = false;
-  }, [run.phase, teardown]);
+  }, [run.phase, teardown, recordSession]);
 
   /** Walking away by any other door, a tab hotkey or an opened file, is leaving. */
   useEffect(() => {
     if (run.phase === "idle" || run.phase === "recap") return;
     if (view === "session" || view === "settings") return;
+    recordSession(Date.now());
     teardown();
     dispatch({ type: "cancel" });
-  }, [view, run.phase, teardown]);
+  }, [view, run.phase, teardown, recordSession]);
 
   // --- what the player can do ----------------------------------------------
   const begin = useCallback(
@@ -2790,10 +2855,13 @@ export function useSessionRun(input: SessionRunInput) {
 
   const exit = useCallback(() => {
     setLeaveAsked(false);
+    // Leaving mid-Session ends it now (the recap already recorded its own end).
+    const phase = runRef.current.phase;
+    if (phase !== "idle" && phase !== "recap") recordSession(Date.now());
     teardown();
     dispatch({ type: "cancel" });
     setView(origin.current);
-  }, [teardown, setView]);
+  }, [teardown, setView, recordSession]);
 
   /**
    * Escape in a Session (UX audit NAV-2, 2026-11-17). A running Take is
@@ -2984,6 +3052,11 @@ export function useSessionRun(input: SessionRunInput) {
     listen,
     /** Milliseconds played this Session, less the time the Watch demo played. */
     playedMs: playedMs(run.startedAt, run.now, demoClock),
+    /**
+     * On the recap, the milliseconds this Session counts (`countedSessionMs`):
+     * exactly what it recorded for Progress (w3-attempt-recap). Null elsewhere.
+     */
+    countedMs: run.phase === "recap" && run.startedAt === activity.current.startedAt ? countedAt(run.now) : null,
     // The tour's look shows a first ready screen, with nothing to go back to.
     canGoBack: !preview && canGoBack(run),
     /** Escape asked "Leave this Session?" and it has not been answered. */
