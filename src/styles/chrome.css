@@ -1453,6 +1453,21 @@
   :root {
     --settings-gutter: 230px;
   }
+
+  /* w3-polish2 S2: the index 48px right of the column (`--stl-left`, set by
+     SettingsTimeline.measure()), ticks on the left and the labels reading on
+     to their right, instead of pinned to the window's edge ~600px away. */
+  body .settings-timeline[data-anchored] {
+    right: auto;
+    left: var(--stl-left);
+    align-items: flex-start;
+  }
+
+  .settings-timeline[data-anchored] .stl-tooltip {
+    right: auto;
+    left: calc(100% + 10px);
+    max-width: calc(100vw - var(--stl-left) - 40px);
+  }
 }
 
 /* About → Updates, "Get beta updates" (card #156, mocks in fw-shots/small/mocks).
