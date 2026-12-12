@@ -78,3 +78,14 @@ describe("one name for the climb: Push the tempo", () => {
     expect(en("coachTools.verb.testOut")).toBe("Skip by testing out");
   });
 });
+
+describe("the Step's help names the button by its own words (final panel, tech #6)", () => {
+  const langs = Object.keys(i18n.options.resources ?? {});
+  it("covers every language", () => {
+    expect(langs).toHaveLength(15);
+  });
+  it.each(langs)("%s: help.entry.screen.step says the Step page's Skip by testing out label", (lng) => {
+    const button = i18n.t("session.paths.testOut", { lng }) as string;
+    expect(i18n.t("help.entry.screen.step", { lng })).toContain(button);
+  });
+});
