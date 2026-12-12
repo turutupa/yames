@@ -76,7 +76,7 @@ the revision, code matched to the mocks, one final panel on the built screens.
 - On the built screens: designer, guitarist ("ship it", 21 of 21 better) and tech (no blocking, no medium) approve. Fixed after it:
   Remove with a key already gone, the Swap word rule shrinking Remove's word, receipt retired when a run starts, the list card's
   fallback test, the Step help's "Skip by testing out" in 15 locales, the neutral "In my Paths" tag.
-- Left as ideas (card #182): mix card above the Level card; input chip fallback to the first device; other help/Ask "Test out" texts.
+- Left as ideas (card #196): mix card above the Level card; input chip fallback to the first device; other help/Ask "Test out" texts.
 
 ## Gates
 
