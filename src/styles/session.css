@@ -4111,7 +4111,8 @@
   align-items: center;
   gap: 10px;
   color: var(--l-quiet);
-  font-size: 13px;
+  /* 14 px, the phone's body floor (w3-sizes H15). */
+  font-size: 14px;
   min-width: 0;
   max-width: 100%;
 }
@@ -7091,7 +7092,8 @@ button.session-input-chip:hover {
     font-size: 24px;
   }
   .session-page .practice-chord-label {
-    font-size: 12px;
+    /* Display caps, 13 px at the least on a phone (w3-sizes H14). */
+    font-size: 13px;
   }
   .session-page .practice-neck-foot:has(.practice-chord) .practice-legend [data-k="fingers"] {
     display: none;
