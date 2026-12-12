@@ -1562,7 +1562,7 @@
   width: 18px;
   height: 18px;
 }
-:root[data-theme-group="dark"] .onboarding-overlay:not([data-mobile]) .onboarding-hiw-dot:not(.filled) {
+:root[data-theme="ember"] .onboarding-overlay:not([data-mobile]) .onboarding-hiw-dot:not(.filled) {
   border-color: color-mix(in srgb, var(--text-primary) 24%, transparent);
 }
 .onboarding-overlay:not([data-mobile]) .onboarding-hiw-focal .onboarding-hiw-stage {
