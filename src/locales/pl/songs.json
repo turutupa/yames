@@ -68,6 +68,7 @@
       "body": "Otwórz plik Guitar Pro albo MusicXML, a Yames pokaże ci tabulaturę, będzie trzymał czas i śledził, gdzie jesteś. Upuść plik w dowolnym miejscu tego ekranu albo wybierz go z dysku.",
       "private": "Plik zostaje na tym urządzeniu. Nic nie jest wysyłane.",
       "bodyShort": "Guitar Pro lub MusicXML. Upuść plik w dowolnym miejscu tego ekranu albo wybierz go z dysku.",
+      "what": "Oba to pliki z tabulaturą. Większość stron z tabulaturami i wiele podręczników udostępnia je do pobrania.",
       "bodyMobile": "Otwórz plik Guitar Pro albo MusicXML, a Yames pokaże ci tabulaturę, będzie trzymał czas i śledził, gdzie jesteś.",
       "stays": "Zostaje na tym urządzeniu, a Yames zachowuje własną kopię."
     },

@@ -1,0 +1,155 @@
+/*
+ * The Session's Sound menu (w3-setup E2, WatchControls.tsx): "Play the notes
+ * aloud" and the click's sound, from the Sound button under the picture. Its
+ * own file so the Watch/Sound row in session.css stays as it is.
+ *
+ * Mounted in `.session-page` (for the `--l-*` tokens, and out of the neck
+ * slot that clips), `position: fixed` and placed by `placeSoundMenu`.
+ */
+
+/* The button's amber "on" is the notes-aloud state, as before; it used to be
+   read off `aria-pressed`, which a button that opens a menu does not carry. */
+.practice-sound[data-on] {
+  background: var(--l-btn-sel);
+  box-shadow: var(--l-btn-ring);
+}
+.practice-sound[aria-expanded="true"] {
+  background: var(--l-btn-hover);
+}
+.practice-sound[data-on][aria-expanded="true"] {
+  background: var(--l-btn-sel);
+}
+
+/* A 5 px caret after the word: the button opens something. Not on a phone,
+   where the row has no width to give. */
+.practice-sound[data-caret] .practice-sound-word::after {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-left: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+@media (max-width: 700px) {
+  .practice-sound[data-caret] .practice-sound-word::after {
+    content: none;
+  }
+}
+
+.practice-sound-menu {
+  position: fixed;
+  z-index: 60;
+  box-sizing: border-box;
+  width: 260px;
+  max-width: calc(100vw - 16px);
+  overflow-y: auto;
+  padding: 6px;
+  border-radius: 14px;
+  border: 1px solid var(--l-line2, var(--border));
+  background: var(--l-panel-solid, var(--bg-card-solid));
+  color: var(--l-ink, var(--text-primary));
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45);
+  font: 500 14px/1.2 var(--l-body, var(--font-body));
+  pointer-events: auto;
+  text-align: left;
+}
+.practice-sound-menu-k {
+  padding: 9px 10px 5px;
+  font: 600 11px/1 var(--l-display, var(--font-display));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l-quiet, var(--text-muted));
+}
+.practice-sound-menu-it {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .practice-sound-menu-it:hover {
+    background: color-mix(in srgb, var(--l-ink, var(--text-primary)) 6%, transparent);
+  }
+}
+.practice-sound-menu-it:focus-visible {
+  outline: 2px solid var(--l-amber, var(--accent));
+  outline-offset: -2px;
+}
+.practice-sound-menu-it[role="menuitemradio"][aria-checked="true"] {
+  background: var(--l-btn-sel, var(--btn-sel));
+  box-shadow: var(--l-btn-ring, var(--btn-sel-ring));
+  color: var(--l-btn-ink, var(--btn-tint-ink));
+  font-weight: 600;
+}
+.practice-sound-menu-gl {
+  flex: none;
+  width: 16px;
+  text-align: center;
+  font: 500 14px/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+  color: var(--l-quiet, var(--text-muted));
+}
+.practice-sound-menu-it[aria-checked="true"] .practice-sound-menu-gl {
+  color: inherit;
+}
+.practice-sound-menu-ck {
+  margin-left: auto;
+  font-size: 12px;
+}
+/* The check item's box: amber with a tick when on, an empty outline when off. */
+.practice-sound-menu-cb {
+  flex: none;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  border: 1.5px solid var(--l-line2, var(--border));
+  font: 700 11px/1 var(--l-body, var(--font-body));
+}
+.practice-sound-menu-it[aria-checked="true"] .practice-sound-menu-cb {
+  border-color: var(--l-amber, var(--accent));
+  background: var(--l-amber, var(--accent));
+  color: var(--l-amber-ink, var(--accent-text));
+}
+.practice-sound-menu-sep {
+  height: 1px;
+  margin: 6px 4px;
+  background: var(--l-line, var(--border));
+}
+
+/* A phone: a thumb's rows. */
+.practice-sound-menu[data-compact] {
+  width: 252px;
+}
+@media (pointer: coarse), (max-width: 700px) {
+  .practice-sound-menu {
+    width: 252px;
+  }
+  .practice-sound-menu-it {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .practice-sound-menu {
+    animation: practice-sound-menu-in 0.12s ease-out;
+  }
+}
+@keyframes practice-sound-menu-in {
+  from {
+    opacity: 0;
+  }
+}

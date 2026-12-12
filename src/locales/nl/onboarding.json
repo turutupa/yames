@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio heeft minstens 16 GB RAM nodig — deze computer heeft {{gb}} GB.",
       "standardNeedsRam": "Het Standaard-model heeft minstens 8 GB RAM nodig — deze computer heeft {{gb}} GB.",
       "unavailableInBuild": "Niet beschikbaar in deze build.",
-      "reasonNoLlm": "Deze build kan geen model draaien, dus Uit is hier de eerlijke keuze.",
+      "reasonNoLlm": "De coach werkt in deze build zoals hij is. Er valt niets te downloaden.",
       "reasonLowMemory": "Deze computer heeft {{gb}} GB RAM — te weinig om een model comfortabel te draaien.",
       "reasonInstalled": "Staat al op deze computer — niets op te halen.",
       "downloadNote": "De download begint zodra je verdergaat en loopt op de achtergrond door.",
@@ -157,7 +157,8 @@
         "mic": "Speel dichter bij de microfoon, en iets harder.",
         "direct": "Draai de volumeknop van de gitaar en de gain van de interface open, en kies het ingangskanaal waar je kabel in zit.",
         "permission": "Microfoontoegang: op macOS Systeeminstellingen › Privacy en beveiliging › Microfoon, zet Yames aan; op Windows Instellingen › Privacy › Microfoon, sta desktop-apps toe. Start Yames daarna opnieuw.",
-        "other": "Nog steeds niets? Probeer een ander apparaat uit de lijst, of sla over: de tools werken zonder ingang."
+        "other": "Nog steeds niets? Probeer een ander apparaat uit de lijst, of sla over: de tools werken zonder ingang.",
+        "otherSheet": "Nog steeds niets? Probeer een ander apparaat uit de lijst."
       },
       "retry": "Opnieuw",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "Je bent klaar",
-      "start": "Naar mijn sessie",
+      "start": "Naar Vandaag",
+      "startSession": "Mijn sessie starten",
       "tour": "Laat me rondkijken",
       "moreOnToday": "+{{count}} meer op Vandaag",
       "nextSession": "Je volgende sessie",

@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio en az 16 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "standardNeedsRam": "Standart model en az 8 GB RAM ister — bu bilgisayarda {{gb}} GB var.",
       "unavailableInBuild": "Bu sürümde kullanılamaz.",
-      "reasonNoLlm": "Bu sürüm model çalıştıramıyor; burada dürüst seçim Kapalı.",
+      "reasonNoLlm": "Bu sürümde koç olduğu gibi çalışır. İndirilecek bir şey yok.",
       "reasonLowMemory": "Bu bilgisayarda {{gb}} GB RAM var — bir modeli rahat çalıştırmaya yetmez.",
       "reasonInstalled": "Bu bilgisayarda zaten indirilmiş — alınacak bir şey yok.",
       "downloadNote": "İndirme devam ettiğinde başlar ve arka planda sürer.",
@@ -157,7 +157,8 @@
         "mic": "Mikrofona daha yakın ve biraz daha yüksek çal.",
         "direct": "Gitarın ses düğmesini ve ses kartının kazancını aç, kablonun takılı olduğu giriş kanalını seç.",
         "permission": "Mikrofon erişimi: macOS'ta Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon, Yames'i aç; Windows'ta Ayarlar › Gizlilik › Mikrofon, masaüstü uygulamalarına izin ver. Sonra Yames'i yeniden başlat.",
-        "other": "Hâlâ bir şey yok mu? Listeden başka bir cihaz dene ya da atla: araçlar giriş olmadan da çalışır."
+        "other": "Hâlâ bir şey yok mu? Listeden başka bir cihaz dene ya da atla: araçlar giriş olmadan da çalışır.",
+        "otherSheet": "Hâlâ bir şey yok mu? Listeden başka bir cihaz dene."
       },
       "retry": "Tekrar dene",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "Hazırsın",
-      "start": "Seansa git",
+      "start": "Bugüne git",
+      "startSession": "Seansımı başlat",
       "tour": "Etrafı gezdir",
       "moreOnToday": "Bugün'de {{count}} tane daha",
       "nextSession": "Sıradaki seansın",

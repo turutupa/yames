@@ -216,6 +216,8 @@
       "noMidi": "감지된 MIDI 기기가 없습니다",
       "audioInputHint": "Yames가 듣는 소리입니다. 테이크는 이것으로 채점됩니다.",
       "audioOutputHint": "클릭과 밴드가 재생되는 곳",
+      "clickSound": "클릭 소리",
+      "clickSoundHint": "세션과 도구에서 나는 클릭.",
       "midiHint": "손을 쓰지 않고 조작하기 위한 풋스위치나 컨트롤러"
     },
     "hotkeys": {

@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio 至少需要 16 GB 内存，本机只有 {{gb}} GB。",
       "standardNeedsRam": "标准模型至少需要 8 GB 内存，本机只有 {{gb}} GB。",
       "unavailableInBuild": "此版本不提供。",
-      "reasonNoLlm": "此版本无法运行模型，所以这里如实的选择是「关闭」。",
+      "reasonNoLlm": "在此版本中，教练可直接使用，无需下载。",
       "reasonLowMemory": "本机内存为 {{gb}} GB，不足以流畅运行模型。",
       "reasonInstalled": "本机已下载，无需再次获取。",
       "downloadNote": "继续时开始下载，并在后台继续。",
@@ -157,7 +157,8 @@
         "mic": "离麦克风近一点，弹得稍微大声一点。",
         "direct": "调大吉他的音量旋钮和声卡的增益，并选择线插着的那个输入通道。",
         "permission": "麦克风权限：macOS 上在 系统设置 › 隐私与安全性 › 麦克风 中打开 Yames；Windows 上在 设置 › 隐私 › 麦克风 中允许桌面应用。然后重启 Yames。",
-        "other": "还是不行？试试列表里的其他设备，或者跳过：没有输入，工具也能用。"
+        "other": "还是不行？试试列表里的其他设备，或者跳过：没有输入，工具也能用。",
+        "otherSheet": "还是不行？试试列表里的其他设备。"
       },
       "retry": "重试",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "准备就绪",
-      "start": "去上我的课",
+      "start": "去「今天」",
+      "startSession": "开始上课",
       "tour": "带我看看",
       "moreOnToday": "「今天」里还有 {{count}} 项",
       "nextSession": "你的下一节课",

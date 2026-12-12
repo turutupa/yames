@@ -216,6 +216,8 @@
       "noMidi": "MIDI cihazı algılanmadı",
       "audioInputHint": "Yames'in dinlediği şey. Kayıtlar buna göre puanlanır.",
       "audioOutputHint": "Klik ve grubun çaldığı yer",
+      "clickSound": "Tık sesi",
+      "clickSoundHint": "Seanslarda ve araçlarda çalan tık.",
       "midiHint": "Eller serbest kontrol için bir pedal ya da kontrolcü"
     },
     "hotkeys": {

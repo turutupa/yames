@@ -79,6 +79,7 @@
     "countIn": "Cuenta de entrada",
     "backToStart": "Volver al principio",
     "setUpInput": "Configurar entrada",
+    "inputDone": "Listo",
     "inputNamed": "Entrada: {{name}}"
   },
   "rail": {

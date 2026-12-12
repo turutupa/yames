@@ -293,12 +293,71 @@ describe("W5 — guidance", () => {
   it("never says guitar to a player who chose bass", () => {
     mount({ instrument: "bass" });
     expect(screen.getByTestId("audio-input-setup").textContent ?? "").not.toMatch(/guitar/i);
-    expect(screen.getByTestId("audio-input-setup")).toHaveTextContent(/your instrument reaches the computer/);
+    expect(screen.getByTestId("audio-input-setup")).toHaveTextContent(/A cable from the instrument into an audio interface/);
   });
 
   it("keeps the guitar-first copy for a guitar", () => {
     mount();
-    expect(screen.getByTestId("audio-input-setup")).toHaveTextContent(/your guitar reaches the computer/);
+    expect(screen.getByTestId("audio-input-setup")).toHaveTextContent(/A cable from the guitar into an audio interface/);
+  });
+});
+
+/**
+ * W5 fits 1440x900 (w3-setup D, 2026-12-11): it scrolled with 756 px of
+ * content in 723. The answered question shows names only, with a check on
+ * the chosen one; "Skip, I'll set this up later" is in the footer, beside the
+ * Next it explains; the setup's subtitle and the meter's dB scale are left
+ * out; a trouble panel takes the place of the guidance and the gate, with
+ * its Try again in its title row. The geometry is wizard-desktop-frame.spec.ts.
+ */
+describe("W5 — the tightened desktop layout (w3-setup D)", () => {
+  it("once answered, the two answers show their names only, the chosen one checked", () => {
+    mount({ grading: "ask" });
+    const yes = screen.getByTestId("audio-input-grade-yes");
+    // Before an answer: both descriptions, no check.
+    expect(yes).toHaveTextContent("Yames listens");
+    expect(document.querySelector(".onboarding-input-mode-check")).toBeNull();
+    act(() => {
+      yes.click();
+    });
+    expect(yes).not.toHaveTextContent("Yames listens");
+    expect(screen.getByTestId("audio-input-grade-no")).not.toHaveTextContent("Nothing listens");
+    expect(yes.closest(".onboarding-grading-choice")).toHaveClass("answered");
+    expect(yes.querySelector(".onboarding-input-mode-check")).not.toBeNull();
+  });
+
+  it("puts 'Skip, I'll set this up later' in the footer, not the body, and only for a Yes", () => {
+    mount();
+    const skip = screen.getByTestId("audio-input-skip");
+    expect(skip.closest(".onboarding-footer")).not.toBeNull();
+    expect(skip.closest(".onboarding-body")).toBeNull();
+    act(() => {
+      screen.getByTestId("audio-input-grade-no").click();
+    });
+    expect(screen.queryByTestId("audio-input-skip")).toBeNull();
+    // No plain Skip either: "No" is the way past the setup.
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+  });
+
+  it("leaves out the setup's subtitle", () => {
+    mount();
+    expect(screen.getByTestId("audio-input-setup")).not.toHaveTextContent(/then play a few notes/);
+    expect(screen.queryByTestId("audio-input-subtitle")).toBeNull();
+    expect(screen.getByTestId("audio-input-setup")).toHaveClass("compact");
+  });
+
+  it("with nothing heard, the panel takes the guidance's and the gate's place, Try again in its title row", () => {
+    const { feed } = mount();
+    feed(SILENT);
+    act(() => {
+      vi.advanceTimersByTime(NOTHING_HEARD_MS + 200);
+    });
+    const trouble = screen.getByTestId("audio-input-trouble");
+    expect(screen.queryByTestId("audio-input-guidance")).toBeNull();
+    expect(screen.queryByTestId("audio-input-gate")).toBeNull();
+    expect(within(trouble).getByTestId("audio-input-retry").closest(".onboarding-input-trouble-head")).not.toBeNull();
+    // The wizard keeps its own last line, which offers the skip it has.
+    expect(trouble).toHaveTextContent("or skip");
   });
 });
 

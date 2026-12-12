@@ -113,6 +113,16 @@
   color: var(--text-secondary);
 }
 
+/* One step quieter than the body: title, what it takes, the button (w3-setup F2). */
+.songs-empty-what {
+  margin: 0;
+  max-width: 420px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-muted);
+  text-wrap: pretty;
+}
+
 .songs-empty-note {
   margin: 6px 0 0;
   font-size: 12px;

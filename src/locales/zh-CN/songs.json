@@ -58,6 +58,7 @@
       "body": "打开一个 Guitar Pro 或 MusicXML 文件，Yames 就会给你显示六线谱、守住时间，并跟着你弹到哪里。把文件放到这个界面的任何地方，或者挑一个。",
       "private": "文件留在这台设备上。什么都不会上传。",
       "bodyShort": "Guitar Pro 或 MusicXML。把文件放到这个界面的任何地方，或者挑一个。",
+      "what": "两种都是吉他谱文件。大多数吉他谱网站和不少教材都提供下载。",
       "bodyMobile": "打开一个 Guitar Pro 或 MusicXML 文件，Yames 就会给你显示六线谱、守住时间，并跟着你弹到哪里。",
       "stays": "文件留在这台设备上，Yames 也会保存一份自己的副本。"
     },

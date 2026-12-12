@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio braucht mindestens 16 GB RAM – dieser Rechner hat {{gb}} GB.",
       "standardNeedsRam": "Das Standard-Modell braucht mindestens 8 GB RAM – dieser Rechner hat {{gb}} GB.",
       "unavailableInBuild": "In diesem Build nicht verfügbar.",
-      "reasonNoLlm": "Dieser Build kann kein Modell ausführen, deshalb ist Aus hier die ehrliche Wahl.",
+      "reasonNoLlm": "Der Coach funktioniert in diesem Build so, wie er ist. Es gibt nichts herunterzuladen.",
       "reasonLowMemory": "Dieser Rechner hat {{gb}} GB RAM – zu wenig, um ein Modell flüssig zu betreiben.",
       "reasonInstalled": "Bereits auf diesem Rechner geladen – nichts zu holen.",
       "downloadNote": "Der Download startet beim Weitergehen und läuft im Hintergrund weiter.",
@@ -157,7 +157,8 @@
         "mic": "Spiel näher am Mikrofon und etwas lauter.",
         "direct": "Dreh den Lautstärkeregler der Gitarre und den Gain des Interfaces auf und wähle den Eingangskanal, in dem dein Kabel steckt.",
         "permission": "Mikrofonzugriff: unter macOS Systemeinstellungen › Datenschutz & Sicherheit › Mikrofon, Yames einschalten; unter Windows Einstellungen › Datenschutz › Mikrofon, Desktop-Apps erlauben. Danach Yames neu starten.",
-        "other": "Immer noch nichts? Probier ein anderes Gerät aus der Liste oder überspring den Schritt: Die Werkzeuge funktionieren auch ohne Eingang."
+        "other": "Immer noch nichts? Probier ein anderes Gerät aus der Liste oder überspring den Schritt: Die Werkzeuge funktionieren auch ohne Eingang.",
+        "otherSheet": "Immer noch nichts? Probier ein anderes Gerät aus der Liste."
       },
       "retry": "Noch einmal",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "Alles bereit",
-      "start": "Zu meiner Session",
+      "start": "Zu Heute",
+      "startSession": "Meine Session starten",
       "tour": "Zeig mir alles",
       "moreOnToday": "+{{count}} weitere unter Heute",
       "nextSession": "Deine nächste Session",

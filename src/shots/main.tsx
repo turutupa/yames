@@ -270,7 +270,9 @@ async function drive() {
       if (stop !== "start" && stop !== "startPath" && stop !== "startLevel") {
         await until("Next", nextReady);
         button(i18n.t("onboarding.next"))!.click();
-        const start = () => button(i18n.t("onboarding.ready.start"));
+        // W7's button by its test id: its label is "Start my Session" on a
+        // computer and "Go to Today" on a phone (w3-setup D).
+        const start = () => document.querySelector<HTMLButtonElement>('[data-testid="onboarding-ready-start"]');
         if (IS_MOBILE && stop === "ready") {
           // A phone goes from "Where do you start?" straight to Ready (2026-11-28).
           await until("Ready", () => !!start(), 20000);
@@ -292,18 +294,26 @@ async function drive() {
           answer("no");
           await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
           button(i18n.t("onboarding.next"))!.click();
-          await until("the coach step", () => !!document.querySelector('[data-testid="coach-tier-off"]'), 20000);
+          // The step, then its answer: the choices on a build that can run a
+          // model, the one line on a build that cannot (w3-setup D).
+          await until("the coach step", () => !!document.querySelector('[data-step="coach"]'), 20000);
+          await until("the coach's answer", () => !!document.querySelector('[data-testid="coach-tier-off"], [data-testid="coach-nomodel"]'), 20000);
         } else if (stop === "handsFree") {
           answer("no");
           await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
           button(i18n.t("onboarding.next"))!.click();
           await pressUntil("Skip to hands-free", skip, at("hands-free"), 20000);
-        } else if (stop === "input" || stop === "ready") {
+        } else if (stop === "input" || stop === "ready" || stop === "hearItWork") {
           answer("yes");
           await until("the guitar heard", () => !!document.querySelector(".onboarding-input-gate.proven"), 20000);
         } else {
           answer("yes");
           await until("the trouble panel", () => !!document.querySelector('[data-testid="audio-input-trouble"]'), 20000);
+        }
+        if (stop === "hearItWork") {
+          await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
+          button(i18n.t("onboarding.next"))!.click();
+          await until("Hear it work", () => !!document.querySelector('[data-testid="hiw-start"]'), 20000);
         }
         if (stop === "ready") {
           button(i18n.t("onboarding.next"))!.click();

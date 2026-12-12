@@ -128,6 +128,9 @@ interface SettingsViewProps {
   instrument: string;
   /** A press in Settings → Devices (MainWindow marks the instrument as picked, inst1). */
   setInstrument: (id: string) => void;
+  /** The click's sound (the engine's `soundType`) and its setter, for Devices (w3-setup E1). */
+  soundType?: string;
+  onSoundType?: (id: string) => void;
   /** Spoken cues on the Jam tab — a preference now (JAM_UX_DECISIONS A4). */
   jamCues: boolean;
   setJamCues: Dispatch<SetStateAction<boolean>>;
@@ -234,6 +237,8 @@ export function SettingsView({
   voiceDiagnostics,
   instrument,
   setInstrument,
+  soundType,
+  onSoundType,
   jamCues,
   setJamCues,
   jamHear = false,
@@ -322,6 +327,8 @@ export function SettingsView({
         onOpenInputTest={onOpenInputTest}
         instrument={instrument}
         setInstrument={setInstrument}
+        soundType={soundType}
+        onSoundType={onSoundType}
       />
 
       {/* Order (settings revamp, 2026-11-17): what a player practising needs

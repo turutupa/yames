@@ -79,6 +79,7 @@
     "countIn": "Count-in",
     "backToStart": "Back to the start",
     "setUpInput": "Set up input",
+    "inputDone": "Done",
     "inputNamed": "Input: {{name}}"
   },
   "rail": {

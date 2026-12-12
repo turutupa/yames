@@ -79,6 +79,7 @@
     "countIn": "Đếm vào",
     "backToStart": "Về đầu bài",
     "setUpInput": "Thiết lập đầu vào",
+    "inputDone": "Xong",
     "inputNamed": "Đầu vào: {{name}}"
   },
   "rail": {

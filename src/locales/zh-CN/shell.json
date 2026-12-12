@@ -79,6 +79,7 @@
     "countIn": "预备拍",
     "backToStart": "回到开头",
     "setUpInput": "设置输入",
+    "inputDone": "完成",
     "inputNamed": "输入：{{name}}"
   },
   "rail": {

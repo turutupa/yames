@@ -88,7 +88,7 @@
       "studioNeedsRam": "Studio wymaga co najmniej 16 GB RAM — ten komputer ma {{gb}} GB.",
       "standardNeedsRam": "Model Standard wymaga co najmniej 8 GB RAM — ten komputer ma {{gb}} GB.",
       "unavailableInBuild": "Niedostępne w tej kompilacji.",
-      "reasonNoLlm": "Ta kompilacja nie uruchomi modelu, więc uczciwym wyborem jest tu „Wyłączone”.",
+      "reasonNoLlm": "W tej kompilacji trener działa tak, jak jest. Nie trzeba niczego pobierać.",
       "reasonLowMemory": "Ten komputer ma {{gb}} GB RAM — za mało, by wygodnie uruchomić model.",
       "reasonInstalled": "Już pobrane na tym komputerze — nie ma czego ściągać.",
       "downloadNote": "Pobieranie ruszy po przejściu dalej i będzie trwać w tle.",
@@ -157,7 +157,8 @@
         "mic": "Graj bliżej mikrofonu i trochę głośniej.",
         "direct": "Podkręć głośność w gitarze i gain w interfejsie, i wybierz kanał wejściowy, do którego wpięty jest kabel.",
         "permission": "Dostęp do mikrofonu: w macOS Ustawienia systemowe › Prywatność i ochrona › Mikrofon, włącz Yames; w Windows Ustawienia › Prywatność › Mikrofon, zezwól aplikacjom klasycznym. Potem uruchom Yames ponownie.",
-        "other": "Nadal nic? Wypróbuj inne urządzenie z listy albo pomiń: narzędzia działają bez wejścia."
+        "other": "Nadal nic? Wypróbuj inne urządzenie z listy albo pomiń: narzędzia działają bez wejścia.",
+        "otherSheet": "Nadal nic? Wypróbuj inne urządzenie z listy."
       },
       "retry": "Spróbuj ponownie",
       "phone": {
@@ -194,7 +195,8 @@
     },
     "ready": {
       "title": "Wszystko gotowe",
-      "start": "Do mojej sesji",
+      "start": "Do Dzisiaj",
+      "startSession": "Zacznij moją sesję",
       "tour": "Oprowadź mnie",
       "moreOnToday": "+{{count}} więcej w Dzisiaj",
       "nextSession": "Twoja następna sesja",

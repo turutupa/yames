@@ -45,6 +45,11 @@ listed here, not fixed in a leg.
 | `companion:companion.weekly.foot` / `footLeftOut` (changed) | pending | w3-sizes I.3 | "That week: Sessions {{sessions}} ({{sessionTime}}) · Takes {{takes}} ({{takeTime}})" (was "... · Minutes {{minutes}}"; zh uses full-width brackets after 次) |
 | `songs:songs.view.fit` (new) | pending | w3-sizes I.1 | "Fit" (the Songs head chip between − and +; off fit it reads "Fit +3" / "Fit −1", the number appended in code) |
 | `songs:songs.view.fitNote` (new) | pending | w3-sizes I.1 | "Fit the tab to the stage (Ctrl/⌘ + wheel over the music steps it)" (the Fit chip's tooltip) |
+| `settings:settings.devices.clickSound` (new) | pending | w3-setup | "Click sound" (the row in Settings › Devices; also the heading of the Session's Sound menu's sound list) |
+| `settings:settings.devices.clickSoundHint` (new) | pending | w3-setup | "The click in Sessions and the tools." |
+| `session:session.practice.notesAloud` (new) | pending | w3-setup | "Play the notes aloud" (the check item in the Session's Sound menu) |
+| `session:session.practice.soundTitle` (changed) | pending | w3-setup | "The click sound, and whether Watch plays the notes aloud." (was "Watch plays the notes aloud. Off: it only lights them.") |
+| `songs:songs.empty.what` (new) | pending | w3-setup | "Both are tab files. Most tab sites and many lesson books offer them as a download." (names no tab site in any locale: `emptyWhat.locale.test.ts`) |
 | `session:session.paths.subscribe` (changed) | 288277f1 | w3-polish2 | "Add to my Paths" (the Path page's button) |
 | `session:session.paths.unsubscribe` (changed) | 288277f1 | w3-polish2 | "Remove from my Paths" (a quiet link-style button beside "✓ In my Paths") |
 | `session:session.paths.subscribed` (changed) | 288277f1 | w3-polish2 | "In my Paths" (the state on the Path page, the list card's tag) |
@@ -98,6 +103,11 @@ listed here, not fixed in a leg.
 | `help:help.entry.screen.step` (changed again) | 9456c6df3d | w3-polish2 | "…or Skip by testing out tries each one you haven't passed in a single Take…" (the Step help now names the button by its label, `session.paths.testOut`, in each locale; ru quotes it in «» because the label has a comma) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
+| `onboarding:onboarding.coach.reasonNoLlm` (changed) | pending | w3-setup | "The coach works as it is in this build. Nothing to download." (the coach step's one line on a build with no model; the old text was never shown) |
+| `onboarding:onboarding.ready.start` (changed) | pending | w3-setup | "Go to Today" (the phone's Ready button, which lands on Today; was "Go to my Session"; each locale no longer than its old one) |
+| `onboarding:onboarding.ready.startSession` (new) | pending | w3-setup | "Start my Session" (the desktop's Ready button; it starts the first Session) |
+| `onboarding:onboarding.audioInput.silent.otherSheet` (new) | pending | w3-setup | "Still nothing? Try another device in the list." (the header input sheet's last nothing-heard tip; the wizard keeps `silent.other`) |
+| `shell:transport.inputDone` (new) | pending | w3-setup | "Done" (the header input sheet's button) |
 
 ## Completed read-backs
 

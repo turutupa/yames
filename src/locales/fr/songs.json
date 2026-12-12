@@ -63,6 +63,7 @@
       "body": "Ouvre un fichier Guitar Pro ou MusicXML et Yames t'affiche la tablature, tient le temps et te suit. Dépose le fichier n'importe où sur cet écran, ou choisis-en un.",
       "private": "Le fichier reste sur cet appareil. Rien n'est envoyé.",
       "bodyShort": "Guitar Pro ou MusicXML. Dépose le fichier n'importe où sur cet écran, ou choisis-en un.",
+      "what": "Ce sont deux formats de tablature. La plupart des sites de tablatures et beaucoup de méthodes les proposent en téléchargement.",
       "bodyMobile": "Ouvre un fichier Guitar Pro ou MusicXML et Yames t'affiche la tablature, tient le temps et te suit.",
       "stays": "Il reste sur cet appareil, et Yames en garde sa propre copie."
     },
