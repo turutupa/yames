@@ -17,6 +17,7 @@ import { countsTowardCleanTempo, currentStepOf, evennessOf, isUngradedTake } fro
 import { bestRunShownOf, cleanTempoNeedOf, playedNoCleanLine } from "./playedLine";
 import { findExercise } from "../../session/packs";
 import { totalsFrom } from "../../session/totals";
+import { loadRecordedSessions } from "../../session/sessionLog";
 import { formatSessionTime, readsInHours, sessionTimeParts } from "../../session/sessionTime";
 import type { SessionRun } from "./hooks/useSessionRun";
 import { useNeck3d } from "./hooks/useNeck";
@@ -328,7 +329,8 @@ export function ProgressView({ session, onStart }: { session: SessionRun; onStar
   const neck3d = useNeck3d();
   const takes = session.progress.takes;
   const groups = useMemo(() => groupsFrom(takes, session.paths), [takes, session.paths]);
-  const totals = useMemo(() => totalsFrom(takes, session.paths), [takes, session.paths]);
+  // Read again when the Takes change (a Session ending saves its record first).
+  const totals = useMemo(() => totalsFrom(takes, session.paths, loadRecordedSessions()), [takes, session.paths]);
 
   return (
     <div className="session-page session-progress-page" data-testid="progress" data-neck3d={neck3d}>

@@ -45,7 +45,7 @@ It used to be the wall clock since Start less demo time, `Math.max(1, …)`.
 - Loops and demos: no row.
 - An ungraded Take played to its end DOES save a row (verdict "ungraded").
 
-## The Progress side, after w3-sizes merges (ready to apply)
+## The Progress side (applied on w3-attempt after the w3-sizes merge)
 
 `sessionSecondsWithRecorded(takes, paths, recorded, sessionSecondsFrom)`:
 per Session of the Takes, max(recorded, Takes-derived) capped at 3 h, the
