@@ -157,7 +157,8 @@
         "mic": "Toca más cerca del micrófono y un poco más fuerte.",
         "direct": "Sube el volumen de la guitarra y la ganancia de la interfaz, y elige el canal de entrada donde está conectado el cable.",
         "permission": "Acceso al micrófono: en macOS, Ajustes del Sistema › Privacidad y seguridad › Micrófono, activa Yames; en Windows, Configuración › Privacidad › Micrófono, permite las apps de escritorio. Después reinicia Yames.",
-        "other": "¿Sigue sin oírse nada? Prueba otro dispositivo de la lista, o sáltalo: las herramientas funcionan sin entrada."
+        "other": "¿Sigue sin oírse nada? Prueba otro dispositivo de la lista, o sáltalo: las herramientas funcionan sin entrada.",
+        "otherSheet": "¿Sigue sin oírse nada? Prueba otro dispositivo de la lista."
       },
       "retry": "Reintentar",
       "phone": {

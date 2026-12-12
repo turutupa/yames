@@ -78,7 +78,8 @@
     "listenHintSongs": "Koçun burada çalışını dinlemesi için aç. Sen kapatana ya da Şarkılar'dan çıkana kadar ses girişini kullanır.",
     "countIn": "Giriş sayımı",
     "backToStart": "Başa dön",
-    "setUpInput": "Girişi ayarla"
+    "setUpInput": "Girişi ayarla",
+    "inputDone": "Bitti"
   },
   "rail": {
     "label": "Modlar ve kitaplık",

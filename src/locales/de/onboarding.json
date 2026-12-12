@@ -157,7 +157,8 @@
         "mic": "Spiel näher am Mikrofon und etwas lauter.",
         "direct": "Dreh den Lautstärkeregler der Gitarre und den Gain des Interfaces auf und wähle den Eingangskanal, in dem dein Kabel steckt.",
         "permission": "Mikrofonzugriff: unter macOS Systemeinstellungen › Datenschutz & Sicherheit › Mikrofon, Yames einschalten; unter Windows Einstellungen › Datenschutz › Mikrofon, Desktop-Apps erlauben. Danach Yames neu starten.",
-        "other": "Immer noch nichts? Probier ein anderes Gerät aus der Liste oder überspring den Schritt: Die Werkzeuge funktionieren auch ohne Eingang."
+        "other": "Immer noch nichts? Probier ein anderes Gerät aus der Liste oder überspring den Schritt: Die Werkzeuge funktionieren auch ohne Eingang.",
+        "otherSheet": "Immer noch nichts? Probier ein anderes Gerät aus der Liste."
       },
       "retry": "Noch einmal",
       "phone": {

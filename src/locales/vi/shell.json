@@ -78,7 +78,8 @@
     "listenHintSongs": "Bật để huấn luyện viên nghe bạn chơi ở đây. Nó dùng đầu vào âm thanh của bạn cho đến khi bạn tắt hoặc rời khỏi Bài hát.",
     "countIn": "Đếm vào",
     "backToStart": "Về đầu bài",
-    "setUpInput": "Thiết lập đầu vào"
+    "setUpInput": "Thiết lập đầu vào",
+    "inputDone": "Xong"
   },
   "rail": {
     "label": "Chế độ và thư viện",

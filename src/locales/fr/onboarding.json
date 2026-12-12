@@ -157,7 +157,8 @@
         "mic": "Joue plus près du micro, et un peu plus fort.",
         "direct": "Monte le volume de la guitare et le gain de l'interface, et choisis le canal d'entrée où ton câble est branché.",
         "permission": "Accès au micro : sur macOS, Réglages système › Confidentialité et sécurité › Micro, active Yames ; sur Windows, Paramètres › Confidentialité › Microphone, autorise les applications de bureau. Puis redémarre Yames.",
-        "other": "Toujours rien ? Essaie un autre appareil de la liste, ou passe : les outils marchent sans entrée."
+        "other": "Toujours rien ? Essaie un autre appareil de la liste, ou passe : les outils marchent sans entrée.",
+        "otherSheet": "Toujours rien ? Essaie un autre appareil de la liste."
       },
       "retry": "Réessayer",
       "phone": {

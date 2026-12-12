@@ -44,6 +44,11 @@ listed here, not fixed in a leg.
 | `songs:songs.empty.what` (new) | pending | w3-setup | "Both are tab files. Most tab sites and many lesson books offer them as a download." (names no tab site in any locale: `emptyWhat.locale.test.ts`) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
+| `onboarding:onboarding.coach.reasonNoLlm` (changed) | pending | w3-setup | "The coach works as it is in this build. Nothing to download." (the coach step's one line on a build with no model; the old text was never shown) |
+| `onboarding:onboarding.ready.start` (changed) | pending | w3-setup | "Go to Today" (the phone's Ready button, which lands on Today; was "Go to my Session"; each locale no longer than its old one) |
+| `onboarding:onboarding.ready.startSession` (new) | pending | w3-setup | "Start my Session" (the desktop's Ready button; it starts the first Session) |
+| `onboarding:onboarding.audioInput.silent.otherSheet` (new) | pending | w3-setup | "Still nothing? Try another device in the list." (the header input sheet's last nothing-heard tip; the wizard keeps `silent.other`) |
+| `shell:transport.inputDone` (new) | pending | w3-setup | "Done" (the header input sheet's button) |
 
 ## Completed read-backs
 

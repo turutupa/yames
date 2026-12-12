@@ -78,7 +78,8 @@
     "listenHintSongs": "Actívalo para que el entrenador escuche cómo tocas aquí. Usa tu entrada de audio hasta que lo apagues o salgas de Canciones.",
     "countIn": "Cuenta de entrada",
     "backToStart": "Volver al principio",
-    "setUpInput": "Configurar entrada"
+    "setUpInput": "Configurar entrada",
+    "inputDone": "Listo"
   },
   "rail": {
     "label": "Modos y biblioteca",

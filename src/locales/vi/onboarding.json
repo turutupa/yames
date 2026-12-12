@@ -157,7 +157,8 @@
         "mic": "Chơi gần micro hơn, và to hơn một chút.",
         "direct": "Vặn to núm âm lượng trên guitar và gain trên sound card, rồi chọn kênh đầu vào mà dây cáp đang cắm.",
         "permission": "Quyền dùng micro: trên macOS, Cài đặt hệ thống › Quyền riêng tư & Bảo mật › Micro, bật Yames; trên Windows, Cài đặt › Quyền riêng tư › Micro, cho phép ứng dụng máy tính. Sau đó khởi động lại Yames.",
-        "other": "Vẫn không được? Thử thiết bị khác trong danh sách, hoặc bỏ qua: các công cụ vẫn chạy mà không cần đầu vào."
+        "other": "Vẫn không được? Thử thiết bị khác trong danh sách, hoặc bỏ qua: các công cụ vẫn chạy mà không cần đầu vào.",
+        "otherSheet": "Vẫn không được? Thử thiết bị khác trong danh sách."
       },
       "retry": "Thử lại",
       "phone": {

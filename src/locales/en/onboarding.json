@@ -157,7 +157,8 @@
         "mic": "Play closer to the microphone, and a little louder.",
         "direct": "Turn up the guitar's volume knob and the interface's gain, and pick the input channel your cable is plugged into.",
         "permission": "Microphone access: on macOS, System Settings › Privacy & Security › Microphone, turn Yames on; on Windows, Settings › Privacy › Microphone, allow desktop apps. Then restart Yames.",
-        "other": "Still nothing? Try another device in the list, or skip: the tools work without an input."
+        "other": "Still nothing? Try another device in the list, or skip: the tools work without an input.",
+        "otherSheet": "Still nothing? Try another device in the list."
       },
       "retry": "Try again",
       "phone": {

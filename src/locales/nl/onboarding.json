@@ -157,7 +157,8 @@
         "mic": "Speel dichter bij de microfoon, en iets harder.",
         "direct": "Draai de volumeknop van de gitaar en de gain van de interface open, en kies het ingangskanaal waar je kabel in zit.",
         "permission": "Microfoontoegang: op macOS Systeeminstellingen › Privacy en beveiliging › Microfoon, zet Yames aan; op Windows Instellingen › Privacy › Microfoon, sta desktop-apps toe. Start Yames daarna opnieuw.",
-        "other": "Nog steeds niets? Probeer een ander apparaat uit de lijst, of sla over: de tools werken zonder ingang."
+        "other": "Nog steeds niets? Probeer een ander apparaat uit de lijst, of sla over: de tools werken zonder ingang.",
+        "otherSheet": "Nog steeds niets? Probeer een ander apparaat uit de lijst."
       },
       "retry": "Opnieuw",
       "phone": {

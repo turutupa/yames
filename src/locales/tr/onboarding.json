@@ -157,7 +157,8 @@
         "mic": "Mikrofona daha yakın ve biraz daha yüksek çal.",
         "direct": "Gitarın ses düğmesini ve ses kartının kazancını aç, kablonun takılı olduğu giriş kanalını seç.",
         "permission": "Mikrofon erişimi: macOS'ta Sistem Ayarları › Gizlilik ve Güvenlik › Mikrofon, Yames'i aç; Windows'ta Ayarlar › Gizlilik › Mikrofon, masaüstü uygulamalarına izin ver. Sonra Yames'i yeniden başlat.",
-        "other": "Hâlâ bir şey yok mu? Listeden başka bir cihaz dene ya da atla: araçlar giriş olmadan da çalışır."
+        "other": "Hâlâ bir şey yok mu? Listeden başka bir cihaz dene ya da atla: araçlar giriş olmadan da çalışır.",
+        "otherSheet": "Hâlâ bir şey yok mu? Listeden başka bir cihaz dene."
       },
       "retry": "Tekrar dene",
       "phone": {

@@ -2089,6 +2089,27 @@ export const SHOTS: Shot[] = [
     height: 900,
     settleMs: 900,
   },
+  // The header's input sheet (w3-setup F1), opened from Today's "Input off"
+  // chip by the layout suite: a guitar heard through a listed device, and the
+  // same devices hearing nothing. `today-first` lists no device at all.
+  {
+    id: "today-input-heard",
+    suffix: "today-input-heard",
+    window: "main",
+    session: { seed: "first", stop: "today", input: "missing", signal: true },
+    width: 1400,
+    height: 900,
+    settleMs: 300,
+  },
+  {
+    id: "today-input-nothing",
+    suffix: "today-input-nothing",
+    window: "main",
+    session: { seed: "first", stop: "today", input: "missing" },
+    width: 1400,
+    height: 900,
+    settleMs: 300,
+  },
   // A player who only ever played without grading: Today and Progress.
   {
     id: "today-ungraded",
@@ -2825,6 +2846,11 @@ for (const id of PHONE_LEARNING_SCENES) {
   if (desktop) {
     SHOTS.push({ ...desktop, id: `phone-${id}`, suffix: `phone-${id}`, width: 360, height: 800 });
   }
+}
+// The header's input sheet on a phone (w3-setup F1), opened by `input-sheet.spec.ts`.
+{
+  const desktop = SHOTS.find((s) => s.id === "today-input-heard");
+  if (desktop) SHOTS.push({ ...desktop, id: "phone-today-input-heard", suffix: "phone-today-input-heard", width: 360, height: 800 });
 }
 // Finding 25's longer line on a phone, measured by `progress-line.spec.ts`
 // (not in the list above, whose every scene the thumb sweep walks).

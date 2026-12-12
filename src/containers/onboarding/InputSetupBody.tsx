@@ -2,8 +2,9 @@
  * The input's setup: how the guitar reaches the computer, the device (and its
  * channel), the level meter, the one-second gate and what to do when nothing
  * is heard. Shared by W5 ("How will I hear you?", once the player said yes to
- * grading), with everything as props, so a second host can drive it (the
- * header's input sheet, w3-setup F1).
+ * grading) and the header's input sheet (w3-setup F1, `InputSetupSheet`),
+ * which is why everything comes in as props: the wizard passes its env, the
+ * sheet passes MainWindow's evaluation hook, narrowed the same way.
  *
  * It owns no audio of its own: it drives the app's single `useEvaluation`
  * (`evaluation`), so the device chosen here is the one Settings, the coach
@@ -96,6 +97,19 @@ export type InputSetupBodyProps = {
   compact?: boolean;
   /** The per-instrument guidance line (the wizard's; the header's sheet leaves it out). */
   showGuidance?: boolean;
+  /** The small "How will I hear you?" heading (the sheet has it as its own title). */
+  showTitle?: boolean;
+  /**
+   * Turn the stream on while active and off on the way out (the wizard). The
+   * sheet owns that itself, because it hands back whatever was there before
+   * it opened rather than forcing the stream off.
+   */
+  ownsStream?: boolean;
+  /**
+   * The header's sheet: the nothing-heard list ends without the wizard's
+   * "or skip", since the sheet has no Skip (its Done covers it).
+   */
+  inSheet?: boolean;
 };
 
 /** The input's own setup, once the player said yes to grading. */
@@ -107,6 +121,9 @@ export function InputSetupBody({
   onProven,
   compact = false,
   showGuidance = true,
+  showTitle = true,
+  ownsStream = true,
+  inSheet = false,
 }: InputSetupBodyProps) {
   const { t } = useTranslation();
   const anyInstrument = instrumentChosen && !isGuitar(instrument);
@@ -121,13 +138,13 @@ export function InputSetupBody({
   // Own the stream while the step is on screen; hand it back on the way out.
   // W6 starts its own take, so there is no overlap to manage here.
   useEffect(() => {
-    if (!isActive) return;
+    if (!isActive || !ownsStream) return;
     const setListening = setListeningRef.current;
     void setListening(true);
     return () => {
       void setListening(false);
     };
-  }, [isActive]);
+  }, [isActive, ownsStream]);
 
   const rawRms = evaluation.spectrum?.rms ?? 0;
   const smoothedRms = useSmoothedRms(rawRms);
@@ -252,7 +269,7 @@ export function InputSetupBody({
 
   return (
     <div className={`onboarding-input-setup${compact ? " compact" : ""}`} data-testid="audio-input-setup">
-      <h3 className="onboarding-input-setup-title">{t("onboarding.audioInput.title")}</h3>
+      {showTitle && <h3 className="onboarding-input-setup-title">{t("onboarding.audioInput.title")}</h3>}
       {!compact && (
         <p className="onboarding-step-subtitle" data-testid="audio-input-subtitle">
           {t(w5(IS_MOBILE ? "onboarding.audioInput.phone.subtitle" : "onboarding.audioInput.subtitle"))}
@@ -395,7 +412,7 @@ export function InputSetupBody({
                     : t("onboarding.audioInput.silent.mic")}
                 </li>
                 <li>{t(IS_MOBILE ? "onboarding.audioInput.phone.permission" : "onboarding.audioInput.silent.permission")}</li>
-                <li>{t("onboarding.audioInput.silent.other")}</li>
+                <li>{t(inSheet ? "onboarding.audioInput.silent.otherSheet" : "onboarding.audioInput.silent.other")}</li>
               </ul>
             </>
           )}
