@@ -192,7 +192,9 @@ export function RunwayTakeScreen({
     <div
       className="session-body"
       data-testid="session-take"
-      data-phase={run.phase}
+      // Scoring is drawn as the running Take it was (see TakeScreen).
+      data-phase={running ? "playing" : run.phase}
+      data-scoring={scoring ? "" : undefined}
       data-view="runway"
       data-theory={theory ? "" : undefined}
     >

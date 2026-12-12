@@ -156,7 +156,8 @@ describe("an exercise Take's cluster", () => {
     expect(m.playLabel).toBe("session.transport.play.startGraded");
     expect(m.playDoes).toBe("graded");
     expect(m.justPlay).toBe("session.ask.justPlay");
-    expect(m.noteText).toBe("session.ask.line");
+    expect(m.askLine).toBe("session.ask.line");
+    expect(m.noteText).toBe("");
   });
 });
 

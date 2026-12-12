@@ -74,8 +74,9 @@ export type TransportModel = {
   /** The caption under the stepper, and "stay at 80" after it on a suggestion. */
   caption: string;
   stayLabel: string;
-  /** AskStart: "Just play" beside / above the play slot. */
+  /** AskStart: "Just play" beside / above the play slot, and the ask's one line. */
   justPlay: string;
+  askLine: string;
 };
 
 export type TransportInput = {
@@ -99,7 +100,7 @@ export type TransportInput = {
   loopBpm?: number | null;
 };
 
-const EMPTY: Pick<TransportModel, "noteLead" | "noteText" | "noteLink" | "noteLinkTestId" | "noteLinkDoes" | "caption" | "stayLabel" | "justPlay"> = {
+const EMPTY: Pick<TransportModel, "noteLead" | "noteText" | "noteLink" | "noteLinkTestId" | "noteLinkDoes" | "caption" | "stayLabel" | "justPlay" | "askLine"> = {
   noteLead: "",
   noteText: "",
   noteLink: "",
@@ -108,6 +109,7 @@ const EMPTY: Pick<TransportModel, "noteLead" | "noteText" | "noteLink" | "noteLi
   caption: "",
   stayLabel: "",
   justPlay: "",
+  askLine: "",
 };
 
 /** The step after this one, for "Next: <title>". */
@@ -276,7 +278,7 @@ export function takeTransport(t: T, input: TransportInput, title: (step: PlanSte
   const line = input.tryLine;
   const afterTry = !!run.lastTry || !!line;
   const ask = !!start?.ask;
-  const note = line ? tryNote(t, line) : { ...EMPTY, noteText: ask ? t("session.ask.line") : counts };
+  const note = line ? tryNote(t, line) : { ...EMPTY, noteText: ask ? "" : counts };
   const playLabel =
     start && (start.needsInput || start.busy)
       ? start.label
@@ -309,6 +311,7 @@ export function takeTransport(t: T, input: TransportInput, title: (step: PlanSte
     ...note,
     caption,
     justPlay: ask ? t("session.ask.justPlay") : "",
+    askLine: ask ? t("session.ask.line") : "",
   };
 }
 

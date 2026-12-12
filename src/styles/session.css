@@ -7413,19 +7413,25 @@ button.session-input-chip:hover {
 /* AskStart: "Just play" the play slot's size, stacked above it (the cluster is
    bottom-anchored, so resolving the choice removes a row and nothing moves). */
 .session-transport-ask {
+  display: grid;
+  grid-template-columns: 432px 340px;
+  column-gap: 16px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.session-transport-askwords {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 6px;
-  width: 340px;
-  margin-bottom: 4px;
+  text-align: right;
+  line-height: 20px;
+}
+.session-transport-askwords > p {
+  margin: 0;
 }
 .session-transport-ask > .session-big {
   height: 66px;
-}
-.session-transport-ask .session-ask-remember {
-  align-self: flex-end;
-  font-size: 15px;
 }
 
 /* Scoring: the Take's own screen, frozen, with "Listening back…" over it. */
@@ -7551,30 +7557,38 @@ button.session-input-chip:hover {
   }
   /* The page scrolls clear of the block: its height with a two-line note and
      a wrapped caption, or the slim block's. */
-  .session-page:has(.session-transport) {
+  .main-window .session-page.session-run:has(.session-transport) {
     padding-bottom: 240px;
   }
-  .session-page:has(.session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"])) {
+  .main-window .session-page.session-run:has(.session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"])) {
     padding-bottom: 148px;
   }
   /* The slim block: no note line, no caption while a Take, scoring or a loop runs. */
   .session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"]) > :is(.session-transport-note, .session-transport-caption) {
     display: none;
   }
-  /* AskStart: the two answers share the play row as halves. */
+  /* AskStart: the ask's words over the block; the two answers share the
+     play row as halves, the graded one on the left (in the play slot). */
   .session-transport[data-ask] .session-transport-ask {
-    position: absolute;
-    left: 16px;
-    bottom: calc(12px + var(--safe-bottom, 0px));
-    width: calc(50% - 20px);
-    margin: 0;
+    display: contents;
+  }
+  .session-transport-askwords {
+    order: 0;
+    align-items: flex-start;
+    margin-bottom: 4px;
+    text-align: left;
+    line-height: 22px;
   }
   .session-transport[data-ask] .session-transport-ask > .session-big {
+    position: absolute;
+    right: 16px;
+    bottom: calc(12px + var(--safe-bottom, 0px));
+    width: calc(50% - 20px);
     height: 60px;
     min-height: 60px;
   }
   .session-transport[data-ask] .session-play-slot {
-    padding-left: calc(50% + 4px);
+    padding-right: calc(50% + 4px);
   }
 }
 @media (max-width: 380px) {
@@ -7728,5 +7742,41 @@ button.session-input-chip:hover {
     display: flex;
     flex-direction: column;
     gap: 4px;
+  }
+}
+/* Under a laptop's width (a narrow window, a tablet): the band's note goes
+   over the cluster rather than beside it, and the cluster gives its second
+   slot the room it lacks. The mocks start at 1280. */
+@media (min-width: 481px) and (max-width: 1279px) {
+  .session-dock {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .session-transport {
+    justify-self: end;
+  }
+}
+@media (min-width: 481px) and (max-width: 860px) {
+  .session-transport {
+    width: 100%;
+  }
+  .session-transport-row {
+    width: 100%;
+  }
+  .session-second {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 16px;
+  }
+  .session-play-slot {
+    flex: 0 1 340px;
+    min-width: 0;
+  }
+  .session-transport-caption {
+    width: auto;
+    align-self: stretch;
+  }
+  .session-transport-ask {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
   }
 }

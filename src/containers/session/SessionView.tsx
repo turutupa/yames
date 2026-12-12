@@ -615,11 +615,15 @@ function TakeScreen({
   onChooseInput: () => void;
 }) {
   const { t } = useTranslation();
-  const { run, take, exercise, live, lights, engineTrouble } = session;
+  const { take, exercise, live, lights, engineTrouble } = session;
   // A Take played to its end, being scored (w3-attempt): the Take's screen
   // stays, frozen, with "Listening back…" over it and the play slot disabled.
-  const scoring = run.phase === "listening";
-  const running = run.phase === "playing" || scoring;
+  // It is drawn as the running Take it was (`data-phase` "playing", so every
+  // rule that shapes a running Take holds it, the zoom's guard included), with
+  // `data-scoring` beside it.
+  const scoring = session.run.phase === "listening";
+  const run = scoring ? { ...session.run, phase: "playing" as const } : session.run;
+  const running = run.phase === "playing";
   const tabView = session.practiceView === "tab";
   // A theory Take has no runway: the Neck is shown and the switch says so.
   const noRunway = !takeHasRunway(session.paths, take?.pathId);
@@ -684,7 +688,7 @@ function TakeScreen({
   };
 
   return (
-    <div className="session-body" data-testid="session-take" data-phase={run.phase}>
+    <div className="session-body" data-testid="session-take" data-phase={run.phase} data-scoring={scoring ? "" : undefined}>
       <PracticeHead
         kick={
           <>

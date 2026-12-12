@@ -102,6 +102,8 @@ export const TransportCluster = memo(function TransportCluster(props: TransportC
   const labelRef = useRef<HTMLSpanElement>(null);
   // One line that shrinks to fit (floor 16 px of 30), never an ellipsis.
   useFitOneLine(labelRef, props.playLabel, 16 / 30);
+  const justPlayRef = useRef<HTMLSpanElement>(null);
+  useFitOneLine(justPlayRef, props.justPlay, 16 / 30);
   const guarded = useSecondGuard(props.second);
 
   const secondPress = () => {
@@ -134,6 +136,16 @@ export const TransportCluster = memo(function TransportCluster(props: TransportC
     >
       {props.justPlay && (
         <div className="session-transport-ask">
+          <div className="session-transport-askwords">
+            {props.askLine && <p data-testid="session-ask-note">{props.askLine}</p>}
+            {props.remember !== null && (
+              <label className="session-ask-remember" data-testid="session-ask-remember">
+                <input type="checkbox" checked={props.remember} onChange={(e) => props.onRemember?.(e.currentTarget.checked)} />
+                <span className="session-ask-box" aria-hidden="true" />
+                <span>{t("session.ask.remember")}</span>
+              </label>
+            )}
+          </div>
           <button
             type="button"
             className="session-big session-just-play"
@@ -142,15 +154,10 @@ export const TransportCluster = memo(function TransportCluster(props: TransportC
             aria-disabled={props.playDisabled ? true : undefined}
             data-testid="session-just-play"
           >
-            <span className="session-play-label">{props.justPlay}</span>
+            <span className="session-play-label" ref={justPlayRef}>
+              {props.justPlay}
+            </span>
           </button>
-          {props.remember !== null && (
-            <label className="session-ask-remember" data-testid="session-ask-remember">
-              <input type="checkbox" checked={props.remember} onChange={(e) => props.onRemember?.(e.currentTarget.checked)} />
-              <span className="session-ask-box" aria-hidden="true" />
-              <span>{t("session.ask.remember")}</span>
-            </label>
-          )}
         </div>
       )}
       <div className="session-transport-note" data-testid="session-transport-note" data-empty={hasNote ? undefined : ""}>
