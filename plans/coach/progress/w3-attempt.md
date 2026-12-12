@@ -109,3 +109,88 @@ Built to the approved mocks (`fw-shots/w3-attempt/mocks/SPEC.md` pass 4) and des
   `practiceTry` / `threeTries` (Stop pressed in bar 3 / bar 2 through the real hook path; the mock paces the Take
   with `__SHOT_TAKE_PACE_MS__`), `scoring` (`__SHOT_HOLD_GRADE__` holds `close_open_segment` and
   `clear_score_schedule`), `timedPaused`; `?view=` on any Take scene.
+
+## Rects, built (probe runs before the queue stalled; mock in brackets)
+
+| Window | Play slot | Second slot | Stepper | Same in every state? |
+|---|---|---|---|---|
+| 1280x720 | 913, 603, 340, 66 (914, 604) | 465, 614, 220, 44 (466, 615) | 717, 614, 180, 44 (718, 615) | yes: 8 scenes x Runway/Neck/Tab |
+| 1440x900 | 1073, 783, 340, 66 (1074, 784) | 625, 794, 220, 44 (626, 795) | 877, 794, 180, 44 (878, 795) | yes: 17 scenes x views |
+| 2560x1440 | 2193, 1323, 340, 66 (2194, 1324) | 1745, 1334, 220, 44 (1746, 1335) | 1997, 1334, 180, 44 (1998, 1335) | yes |
+| 412x915 | 16, 843, 380, 60 (same) | 16, 791, 192, 44 (same) | 232, 791, 164, 44 (same) | after the fixed-block change; one run still showed 31, 842, 350 in some states (see hand-over) |
+| 360x640 | 16, 568, 328, 60 (same) | 16, 516, 154, 44 (same) | 194, 516, 150, 44 (same) | as 412 |
+
+The desktop 1 px is the app's own window frame (the page starts at x 1, y 39), not in the mocks.
+Same box (Neck view, `.session-body > .practice-neck` height): 1280x720 ready 317 / playing 315 / scoring 315;
+1440x900 525 / 523 / 523; 2560x1440 900 / 900 (the ready one 27 px higher before neck2's centring was extended to
+every phase in this leg, `session.css` the `margin-block: auto` rule in the D block). The loop's box is ~29 px shorter
+(its own header).
+
+## Existing tests changed (deliberately)
+
+- unit: `coachKeys.test.ts` (the "what next" answer quotes the new labels), `oneTake.test.ts` (decidedClean; two
+  new cases), `useSessionRun.input.test.tsx` / `.preview.test.tsx` (labels without a tempo). Untouched and green:
+  `TempoNudges.row.test.tsx`, `sessionBarParts.test.tsx`, `focusedEnter.test.tsx`, `localeKeys.test.ts`,
+  `SessionView.zoomContract.test.ts` (its literal stays). New: `transportModel.test.ts` (20), `TransportCluster.test.tsx`
+  (11; the memo test fails with memo taken off, checked).
+- layout: `grading.spec.ts` (the ask stacked on a desktop, halves on a phone; no tempo), `session-polish.spec.ts`
+  (the input line on the first screen in the header; the bar's last control is Ask now), `tour.spec.ts`,
+  `coach-loop.spec.ts` (the loop's how is the note line; key hints after a label), `session.spec.ts` (runway-later is
+  in HOW), `short-window.spec.ts`, `phone-learning.spec.ts` (what rides with Start: the stepper and Next),
+  `scale.spec.ts` (`.session-actions` → the cluster), `smooth.spec.ts` (TransportCluster renders 0 times during a
+  Take and a loop), `w3-neck2.spec.ts` (the same box un-fixme'd, at 2560, 1440x900 and 1280x720). New:
+  `transport.spec.ts`, `w3-attempt-shots.spec.ts` (skipped unless `W3_ATTEMPT_SHOTS_DIR`).
+- e2e (not runnable here): `run.mjs`, `journeys/flows.mjs` (`clickNext`), `harness.mjs` (`readyBpm`), `j01`, `j02`,
+  `j08` read the tempo from the stepper and press the cluster's Next / Stop.
+
+## Shared files touched
+
+- `src/styles/session.css`: appended blocks only ("w3-attempt: the bottom band and the transport cluster", the
+  compact ready note, phone and mid-width rules), plus one edit inside the neck2/scale D block: the rule
+  `.main-window:not(.is-mobile) .session-body[data-phase="playing"] > .practice-neck { margin-block: auto }` now
+  lists every Take phase (v3 item 5). `phone-learning.css` untouched (its #187 guard works with the stepper's id).
+- `src/shots/mockIpc.ts` (pace, beat counter, grade hold, `?view=`, the remembered-tempo seed), `src/shots/main.tsx`,
+  `src/shots/scenarios.ts`, `src/containers/onboarding/tour/stops.ts` (121, 132, 137), `src/test/parity/locale-keys.en.json`.
+
+## Hand-over (the DGX queue stalled behind #10068, 109 GB, for 2 h+; nothing below has run)
+
+Queued, in order: `yames-w3-attempt-ui-gates-1` (the phone probe, then transport, coach-loop, coach-session,
+grading, neck*, phone-*, scale, session*, short-window, smooth, today-*, tour, w3-neck2*), `yames-w3-attempt-ui-vitest-1`
+(full vitest), `yames-w3-attempt-ui-shots-1` (the after/ PNGs into fw-shots/w3-attempt/after). Read with
+`job logs <name> -n 400`.
+
+Next steps:
+1. gates-1: the first transport run (`yames-w3-attempt-ui-transport-1`, before the last fixes) had 104 passed /
+   35 failed: desktop misses were entrance animations caught mid-scale (now settled before measuring); phone
+   rects at x 31 (the sticky block in the page's 14 px gutter: now `position: fixed`; the probe at the top of
+   gates-1 lists any ancestor that would make `fixed` page-relative, `rects.jsonl` field `cb`); the loop and
+   scoring stage under the phone block (page padding specificity raised; scoring drawn as playing); "exactly one
+   BPM on a phone Take" failed twice (not yet diagnosed: read which test ids the spec lists).
+2. `scale.spec.ts` ready-neck pins: re-baseline 250 @1280x800 and 309 @1440x900 to what gates-1 measures (the
+   approved same-box change; 1440x900 measured 525 in the probe). The 1700x900 / 2000x900 "as wave3" checks compare
+   with the cap removed on the same build, so they should hold; if not, re-baseline them the same way.
+3. After shots: compare each `after-*.png` with its `mock-*.png` and write "Built vs mocks" below.
+4. Not built yet: a played-out warm-up scene (`timed-ended`; the timed clock has no fast-forward in the harness);
+   the phone ask's "Start take" + small "graded" two-line label (it shrinks "Start take · graded" to one line now).
+5. Then the whole `npm run test:layout` once, and report every failure with whether it is this leg's.
+
+## Built vs mocks (so far, from the probe pictures)
+
+Deliberate:
+- No BPM in "Next" for a one-step Session: the harness's five-minute plan has one Exercise, so Next reads
+  "Finish the Session" where the mock's sample plan has "Spider walk, two strings" (data, not layout).
+- The sample ladder: the harness's Exercise's first rung is 70, so ready at 80 shows "Passes at 100 BPM · clean
+  so far 70" where the mock's sample (first rung 80) shows the first-rung caption; three tries offer "try 70?".
+- The coach's "what next" answer (Ask) now quotes the new labels ("Go again. Because …"): the tempo it used to
+  carry ("Go again, up to 85 BPM") is in the stepper. For the owner: say if the answer should name the tempo again.
+- The play slot keeps keyboard focus after a practice try (the mock's "focused" variant); a fresh ready screen in
+  the harness can show the focus ring because the harness clicked Start before.
+Open (to check in the side-by-side): the Runway ready screen's top row (kicker/title/purpose and BPM right-aligned)
+differs from the mock's info row (BPM left, pass mark, Listening); the result column at 1280x720 can scroll under
+the sticky cluster (the mock overlaps there too).
+
+## Check for the neck leg (asked)
+
+With the band holding the ready note, the Neck view's box is the Take's (525 vs 523 px at 1440x900, the same top),
+and w3-neck2's guards say the frets framed already match. Nothing found that needs `src/stage3d` (the camera) for
+the 1440x900 ready-vs-Take framing; to confirm on the after/ pictures (ready-neck vs playing-neck at 1440).
