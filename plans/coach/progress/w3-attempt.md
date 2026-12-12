@@ -244,3 +244,38 @@ Also from phone-learning: a phone's − / + and the cluster's link buttons take 
 no longer counts the fixed phone block over the page's scrolling content (the page reserves its height).
 Runs: transport 139/139, session 95/95, coach-loop 11 + 19 skipped (shots only), phone-learning 204/210 (the 6:
 Path pages' `session-where-title` 25 px tall at 360/412, w3-polish2's, not this leg's), tsc clean, unit 443/443.
+
+## Final state (2026-12-12): ready to merge
+
+Verdict for the leg: the old flow (stop → scored result page, button that moves, rung-only Slower / Faster that is
+dead on the first rung, nothing remembered) is REPLACED; nothing of it was kept as it was. Grading rules: unchanged.
+
+Final panel (one round, on the built screens against the mocks):
+- Tech (Opus): APPROVE. No src-tauri change. The honesty argument: a stopped Take leaves no outcome, no row and no
+  count; only a Take the engine played out reaches the verdict; a stale scorer result cannot be credited to the next
+  Take (generation check + schedule release); a clean Take at a learning tempo cannot pass the Exercise
+  (`bpm >= passAt` still required) and never lowers a stored clean tempo; test / review / benchmark / placement /
+  edge stay on the rungs and never take a remembered tempo. So no pass, placement, benchmark or milestone is
+  reachable without a whole clean Take at the pass tempo.
+- Designer: APPROVE WITH FIXES → 3 blocking (360x640 warm-up notes under the block, 360x640 Take cue under the
+  block, the loop's cue missing): fixed in f20c1b0a32, pictures retaken.
+- Guitarist: APPROVE WITH FIXES → the caption clash ("at 80 BPM" vs "Passes at 100 BPM") fixed ("Exercise passes
+  at 100 BPM"); the "missing 87%" was a picture taken mid-animation. Not changed, for the owner: Space after a
+  passed exercise still does Next (R goes again); the result card's own content.
+
+What ran (single files, directly; the DGX queue was blocked behind another account's job, the relay runs the full
+suites on the RTX): tsc clean on the final merge; full vitest green at 66a17af9ae (55,116) before the UI half, then
+unit files only (443/443 UI, 64/64 recap + totals); layout: transport 139/139, session 95/95, short-window 84/84,
+w3-neck2 20/20, scale 21/21 (ready-neck pins re-baselined 250→393 @1280x800, 309→525 @1440x900: the approved
+same-box change), smooth 20/20, coach-loop 11 (+19 picture-only skipped), phone-learning 204/210 (6 failures on
+Path pages' title link height, from w3-polish2, not this leg). NOT run here: the full `npm run test:layout`, the
+full vitest on the final tree, e2e scripts (edited, not runnable here). cargo / detect:check: no Rust or scoring
+code changed.
+
+Shared files touched: `src/styles/session.css` (appended blocks; neck2's `margin-block: auto` rule extended to
+every Take phase; a phone-only rule so the Session page's entrance animation leaves no transform), `phone-learning.css`
+(#187's guard also covers the Runway Take), `src/hooks/hotkeys.ts`, `src/containers/main-window/MainWindow.tsx`
+(pedal wiring), `src/session/planner.ts` (the climb line → `climbFrom`), `src/session/progress.ts`,
+`src/session/totals.ts` + `ProgressView.tsx` (recorded Sessions), `src/coach/tools/practice.ts`, `takeNote.ts`,
+`pathCards.ts`, all 15 locales' `session.json` / `settings.json`, `tests/layout/fits.ts` (`overlapping()` skips the
+fixed phone block), `scale.spec.ts` pins, `src/shots/*`.
