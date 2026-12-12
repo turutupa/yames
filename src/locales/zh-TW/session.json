@@ -300,9 +300,6 @@
       "timeUp": "時間到",
       "pathStep": "{{path}}，第 {{step}} 步",
       "bpm": "BPM",
-      "playTake": "開始這一遍，{{bpm}} BPM",
-      "endTake": "結束這一遍",
-      "goAgain": "再來一遍，{{bpm}} BPM",
       "next": "下一個：{{title}}",
       "finish": "結束這次練習",
       "done": "完成",
@@ -329,20 +326,17 @@
       "skip": "跳過這個",
       "skipped": "已略過",
       "honestTiming": "我聽的是節奏，不是音高。彈片方向我聽不出來，這一點你自己留意。",
-      "goAgainUp": "再來一遍，提到 {{bpm}} BPM",
       "slowerFloor": "已經是這個練習最慢的速度",
       "fasterCeiling": "已經是這個練習最快的速度",
       "tempoLocked": "測驗要用及格速度彈，所以速度不變",
       "previous": "上一個",
-      "previousFirst": "這是第一個練習區塊，前面沒有了",
-      "playUngraded": "開始，{{bpm}} BPM"
+      "previousFirst": "這是第一個練習區塊，前面沒有了"
     },
     "result": {
       "kick": "第 {{take}} 遍 · {{title}} · {{bpm}} BPM · {{bars}} 小節",
       "barMet": "已過及格線",
       "cleanFirst": "乾淨速度：{{bpm}} BPM。",
       "cleanMoved": "乾淨速度：從 {{from}} 到 {{bpm}} BPM。",
-      "moveOn": "繼續",
       "upTo": "升到 {{bpm}} BPM",
       "fairAsk": "這個評分公平嗎？",
       "fairYes": "是",
@@ -362,7 +356,9 @@
       "barHeld": "第 {{n}} 小節：穩住",
       "barSlipped": "第 {{n}} 小節：亂了",
       "barThin": "第 {{n}} 小節：音太少，無法判斷",
-      "barMeasured": "{{bar}}，計入測量"
+      "barMeasured": "{{bar}}，計入測量",
+      "decidedDone": "通過 · 練習完成",
+      "decidedClean": "{{bpm}} BPM 下乾淨"
     },
     "edge": {
       "kick": "挑戰極限",
@@ -436,7 +432,6 @@
         "finisher": "在樂隊伴奏上循環彈。",
         "drill": "節拍器會越彈越快。"
       },
-      "skip": "略過",
       "startKeys": "按 Enter、空白鍵或踏板開始。"
     },
     "pedal": {
@@ -808,7 +803,6 @@
       "bodyOff": "會計入你的練習分鐘和遍數。"
     },
     "ask": {
-      "graded": "開始這一遍，{{bpm}} BPM · 評分",
       "justPlay": "直接彈",
       "remember": "記住我的選擇",
       "line": "評分時，我會透過你的麥克風或輸入來聽。也可以直接彈：只有節拍聲和畫面，不評分。"
@@ -980,6 +974,55 @@
       "lastBelow": "上一遍：{{bpm}} BPM 時沒有達到及格線。",
       "whatNext": "{{action}}。{{why}}",
       "whatNextAlone": "{{action}}。"
+    },
+    "transport": {
+      "play": {
+        "start": "開始這一遍",
+        "startGraded": "開始 · 評分",
+        "stop": "停止",
+        "goAgain": "再來一遍",
+        "scoring": "評分中…"
+      },
+      "second": {
+        "next": "下一個",
+        "nextTip": "下一個：{{title}}",
+        "restart": "重新開始"
+      },
+      "key": {
+        "space": "空白鍵"
+      },
+      "stepper": {
+        "label": "速度",
+        "locked": "這一遍進行時無法調整速度。"
+      },
+      "caption": {
+        "firstRung": "{{pass}} BPM 通過 · − 為學習速度",
+        "floor": "最慢速度 · {{pass}} BPM 通過",
+        "learning": "學習速度 · {{pass}} BPM 通過",
+        "below": "{{pass}} BPM 通過",
+        "belowClean": "{{pass}} BPM 通過 · 目前乾淨 {{clean}}",
+        "passTempo": "通過速度",
+        "passTempoClean": "通過速度 · 目前乾淨 {{clean}}",
+        "remembered": "上次設為 {{bpm}} · {{pass}} BPM 通過",
+        "suggested": "建議 {{bpm}} · ",
+        "stay": "維持 {{bpm}}",
+        "timed": "熱身 · 不評分 · 速度隨意",
+        "loop": "循環速度 · 不評分"
+      },
+      "note": {
+        "counts_other": "彈完全部 {{count}} 小節才算數。隨時可以停止：什麼都不會儲存。",
+        "tryLead": "練習嘗試",
+        "try": "停在第 {{n}} 小節（共 {{of}} 小節）· 聽到 {{pct}}% 的音符 · 不計入",
+        "try_early": "停在第 {{n}} 小節（共 {{of}} 小節）· 聽到 {{pct}}% 的音符 · 多半偏早 · 不計入",
+        "try_late": "停在第 {{n}} 小節（共 {{of}} 小節）· 聽到 {{pct}}% 的音符 · 多半偏晚 · 不計入",
+        "tryNoPct": "停在第 {{n}} 小節（共 {{of}} 小節）· 不計入",
+        "threeTries": "{{bpm}} 下三次嘗試",
+        "tries_other": "{{bpm}} 下 {{count}} 次嘗試",
+        "trySlower": "試試 {{bpm}}？",
+        "nextLink": "下一個：{{title}} →"
+      },
+      "scoringOverlay": "正在回聽…",
+      "why": "原因"
     }
   }
 }

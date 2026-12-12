@@ -171,7 +171,8 @@ describe("useSessionRun — grading off (owner, 2026-11-18)", () => {
     expect(startSession).toHaveBeenCalledWith({ quiet: true, listen: false });
     await waitFor(() => expect(h.result.current.prepared).toBe(true));
     const start = label(h);
-    expect(start.label).toBe(`Start, ${h.result.current.run.bpm} BPM`);
+    // No tempo in a play label (w3-attempt): the stepper beside it carries it.
+    expect(start.label).toBe("Start take");
     expect(start.needsInput).toBe(false);
     expect(start.ask).toBe(false);
     act(() => h.result.current.actions.go());
@@ -218,7 +219,7 @@ describe("useSessionRun — grading not decided yet (ask)", () => {
     expect(startInput).not.toHaveBeenCalled();
     const start = label(h);
     expect(start.ask).toBe(true);
-    expect(start.label).toBe(`Start take, ${h.result.current.run.bpm} BPM · graded`);
+    expect(start.label).toBe("Start take · graded");
     expect(start.label).not.toMatch(/input/i);
   });
 

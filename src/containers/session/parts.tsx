@@ -38,17 +38,18 @@ export function timedHowKey(step: PlanStep): string {
 export function bigLabel(action: BigAction, t: T): string {
   switch (action.kind) {
     case "playTake":
-      return t("session.run.playTake", { bpm: action.bpm });
+      // No tempo in a play label: the stepper beside it carries it (w3-attempt SPEC).
+      return t("session.transport.play.start");
     case "startTimed":
       return t(timedStartKey(action.step));
     case "endTake":
-      return t("session.run.endTake");
+      return t("session.transport.play.stop");
     case "again":
-      // The same words wherever going again is offered (UX audit SES-4).
-      return t(action.up ? "session.run.goAgainUp" : "session.run.goAgain", { bpm: action.bpm });
+      // The same words wherever going again is offered (UX audit SES-4); the
+      // tempo is the stepper's, which already shows the next Take's.
+      return t("session.transport.play.goAgain");
     case "next":
-      // P2: on, because the same place came back three times (DESIGN 4.2).
-      if (action.leaveIt) return t("session.result.moveOn");
+      // P2 ("leave it") reads the same: Next, with where it goes (DESIGN 4.2, w3-attempt).
       return t("session.run.next", {
         title: stepTitle(action.step, t),
       });
@@ -178,10 +179,10 @@ export function startButton(
   // The tour's look at a ready screen (card #50) is the calm one: no input
   // was asked for, so none is missing, and nothing is asked.
   if (big.kind !== "playTake" || session.preview) return { label: bigLabel(big, t), ...none };
-  if (run.ungraded) return { label: t("session.run.playUngraded", { bpm: big.bpm }), ...none };
+  if (run.ungraded) return { label: t("session.transport.play.start"), ...none };
   if (session.asking) {
     if (inputStart.status === "starting") return { label: t("session.input.starting"), busy: true, needsInput: true, ask: false };
-    return { label: t("session.ask.graded", { bpm: big.bpm }), ...none, ask: true };
+    return { label: t("session.transport.play.startGraded"), ...none, ask: true };
   }
   if (listening) return { label: bigLabel(big, t), ...none };
   if (inputStart.status === "starting") return { label: t("session.input.starting"), busy: true, needsInput: true, ask: false };

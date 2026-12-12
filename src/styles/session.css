@@ -6978,7 +6978,9 @@ button.session-input-chip:hover {
   .main-window:not(.is-mobile) .session-body > .practice-neck {
     max-height: clamp(720px, calc(100vh - 540px), 900px);
   }
-  .main-window:not(.is-mobile) .session-body[data-phase="playing"] > .practice-neck {
+  /* w3-attempt (v3 item 5, the same box): centred on ready, a practice try,
+     scoring, a loop and a timed step too, not only while playing. */
+  .main-window:not(.is-mobile) .session-body:is([data-phase="playing"], [data-phase="ready"], [data-phase="listening"], [data-phase="looping"], [data-phase="timedReady"], [data-phase="timed"]) > .practice-neck {
     margin-block: auto;
   }
   .main-window:not(.is-mobile) .practice-neck .practice-beats {
@@ -7124,4 +7126,607 @@ button.session-input-chip:hover {
    strip has the timing (w3-neck2 A3). */
 .runway[data-tight] .runway-dot {
   display: none;
+}
+
+/* ── w3-attempt: the bottom band and the transport cluster ─────────────────
+   fw-shots/w3-attempt/mocks/SPEC.md (pass 4) and plans/coach/progress/
+   w3-attempt-design.md v3. One cluster, `[Next / Restart] [− 80 BPM +] [PLAY]`,
+   bottom right, the same three rects in every state at a given window size:
+   ready, a practice try, playing, scoring, every result, a loop, a timed step.
+
+   The band (`.session-dock`) is the body's last row, pushed down by
+   `margin-top: auto` and sticky at the page's bottom padding, so the cluster is
+   at the window's bottom whether the page fits or scrolls. The cluster is
+   bottom-anchored in the band: what grows (the ready note, the ask's "Just
+   play") grows upward, never moving the play slot. */
+.session-dock {
+  flex: none;
+  position: sticky;
+  bottom: 20px;
+  z-index: 6;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 24px;
+  min-height: 128px;
+}
+.session-dock-left {
+  min-width: 0;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.session-dock-left:empty {
+  display: block;
+}
+.session-transport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 788px;
+  max-width: 100%;
+  font: 500 16px/24px var(--l-body);
+  color: var(--l-quiet);
+}
+/* The note row is reserved on a desktop even when empty, so the play slot's
+   y never depends on it. */
+.session-transport-note {
+  box-sizing: border-box;
+  width: 100%;
+  height: 24px;
+  margin-bottom: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+.session-transport-note b {
+  color: var(--l-ink);
+  font-weight: 600;
+}
+.session-transport-row {
+  display: flex;
+  align-items: center;
+  margin: 6px 0;
+}
+.session-transport-caption {
+  box-sizing: border-box;
+  align-self: flex-start;
+  width: 432px;
+  height: 24px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.session-page .session-transport-link {
+  margin-left: 2px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font: inherit;
+  color: var(--l-btn-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+}
+.session-page .session-transport-link:is(:hover, :focus-visible) {
+  background: var(--l-btn);
+}
+.session-page .session-transport kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: 600 11px/1.3 var(--l-body);
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+/* The second slot: Next (kicker + title) or Restart. Keeps its 220 px empty. */
+.session-second {
+  flex: none;
+  width: 220px;
+  height: 44px;
+  margin-right: 32px;
+}
+.session-page .session-second-btn {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--l-btn);
+  color: var(--l-btn-ink);
+  text-align: left;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.session-page .session-second-btn:hover:not([aria-disabled="true"]) {
+  background: var(--l-btn-hover);
+}
+.session-page .session-second-btn[data-tone="accent"] {
+  background: var(--l-amber);
+  color: var(--l-amber-ink);
+}
+.session-page .session-second-btn[data-tone="accent"]:hover:not([aria-disabled="true"]) {
+  background: var(--l-fill-hover);
+}
+.session-page .session-second-btn[data-guard] {
+  opacity: 0.45;
+}
+.session-page .session-second-btn[data-kind="restart"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 600 18px/1.1 var(--l-display);
+  letter-spacing: 0.03em;
+}
+.session-second-kick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px/1.2 var(--l-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.session-second-arrow {
+  display: none;
+}
+.session-transport-keys {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.session-second-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 17px/1.15 var(--l-display);
+  letter-spacing: 0.02em;
+}
+
+/* The stepper: − | 80 BPM | +, 180 × 44; the number in a fixed 3ch box. */
+.session-tempo-stepper {
+  box-sizing: border-box;
+  flex: none;
+  width: 180px;
+  height: 44px;
+  margin-right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px;
+  border: 1px solid var(--l-line2);
+  border-radius: 12px;
+  background: var(--l-panel);
+}
+.session-page .session-tempo-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--l-btn);
+  color: var(--l-btn-ink);
+  font: 700 22px/1 var(--l-display);
+}
+.session-page .session-tempo-btn:hover:not([aria-disabled="true"]) {
+  background: var(--l-btn-hover);
+}
+.session-page .session-tempo-btn[aria-disabled="true"] {
+  background: transparent;
+  color: var(--l-faint);
+  opacity: 0.45;
+  cursor: default;
+}
+.session-tempo-num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--l-ink);
+}
+.session-tempo-num b {
+  display: inline-block;
+  width: 3ch;
+  text-align: right;
+  font: 700 30px/1 var(--l-num);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.session-tempo-num small {
+  font: 600 12px/1 var(--l-body);
+  letter-spacing: 0.06em;
+  color: var(--l-quiet);
+}
+
+/* The play slot: 340 × 66, one line that shrinks to fit (never an ellipsis). */
+.session-play-slot {
+  flex: none;
+  width: 340px;
+  height: 66px;
+}
+.session-page .session-transport .session-big {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 66px;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font: 700 30px/1.05 var(--l-display);
+  white-space: nowrap;
+  text-wrap: nowrap;
+  overflow: hidden;
+}
+.session-page .session-transport .session-big[data-tone="tonal"] {
+  background: var(--l-btn);
+  color: var(--l-btn-ink);
+}
+.session-page .session-transport .session-big[data-tone="tonal"]:hover:not([aria-disabled="true"]) {
+  background: var(--l-btn-hover);
+}
+.session-play-icon {
+  flex: none;
+}
+.session-play-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.session-page .session-transport .session-big > kbd {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  translate: 0 -50%;
+}
+.session-play-busy {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: session-spin 0.9s linear infinite;
+}
+@keyframes session-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* AskStart: "Just play" the play slot's size, stacked above it (the cluster is
+   bottom-anchored, so resolving the choice removes a row and nothing moves). */
+.session-transport-ask {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  width: 340px;
+  margin-bottom: 4px;
+}
+.session-transport-ask > .session-big {
+  height: 66px;
+}
+.session-transport-ask .session-ask-remember {
+  align-self: flex-end;
+  font-size: 15px;
+}
+
+/* Scoring: the Take's own screen, frozen, with "Listening back…" over it. */
+.session-page .session-count.session-scoring {
+  font: 700 18px/1 var(--l-display);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--l-ink);
+  text-shadow: none;
+}
+
+/* ≤ 1366 wide: room for a wrapped chip row (German) in the band. */
+@media (max-width: 1366px) and (min-width: 481px) {
+  .session-dock {
+    min-height: 160px;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-dock {
+    min-height: 208px;
+  }
+}
+
+/* A phone (≤ 480): the cluster is the fixed block at the bottom of every
+   phase: row 1 [Next / Restart] [− 80 +], row 2 the play slot, full width.
+   The note and the caption stack upward from row 1, never while a Take,
+   scoring or a loop runs (the slim block). The band's left side is page
+   content again. */
+@media (max-width: 480px) {
+  .session-dock {
+    display: contents;
+  }
+  /* Fixed to the screen, not sticky in the page: the page sits inside the
+     shell's 14 px gutter, and the block is the screen's full width. */
+  .session-transport {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    flex: none;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 10px 16px calc(12px + var(--safe-bottom, 0px));
+    align-items: stretch;
+    background: var(--l-bg);
+    box-shadow: 0 -14px 18px -4px var(--l-bg);
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .session-transport-note {
+    order: 1;
+    height: auto;
+    margin: 0 0 4px;
+    white-space: normal;
+    text-align: left;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .session-transport-note[data-empty] {
+    display: none;
+  }
+  .session-transport-caption {
+    order: 2;
+    width: auto;
+    height: auto;
+    margin-bottom: 4px;
+    align-self: stretch;
+    white-space: normal;
+    text-align: right;
+    flex-wrap: wrap;
+  }
+  .session-transport-caption[data-empty] {
+    display: none;
+  }
+  .session-transport-row {
+    order: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 164px;
+    column-gap: 24px;
+    row-gap: 8px;
+    margin: 0;
+  }
+  .session-transport-ask {
+    order: 0;
+  }
+  .session-second {
+    width: auto;
+    margin: 0;
+  }
+  .session-tempo-stepper {
+    width: 164px;
+    margin: 0;
+  }
+  .session-play-slot {
+    grid-column: 1 / -1;
+    width: auto;
+    height: 60px;
+  }
+  .session-page .session-transport .session-big {
+    height: 60px;
+    min-height: 60px;
+  }
+  .session-page .session-transport kbd {
+    display: none;
+  }
+  .session-second-title {
+    display: none;
+  }
+  .session-second-arrow {
+    display: inline;
+  }
+  .session-page .session-second-btn {
+    align-items: center;
+  }
+  .session-second-kick {
+    font: 600 18px/1.1 var(--l-display);
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+  /* The page scrolls clear of the block: its height with a two-line note and
+     a wrapped caption, or the slim block's. */
+  .session-page:has(.session-transport) {
+    padding-bottom: 240px;
+  }
+  .session-page:has(.session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"])) {
+    padding-bottom: 148px;
+  }
+  /* The slim block: no note line, no caption while a Take, scoring or a loop runs. */
+  .session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"]) > :is(.session-transport-note, .session-transport-caption) {
+    display: none;
+  }
+  /* AskStart: the two answers share the play row as halves. */
+  .session-transport[data-ask] .session-transport-ask {
+    position: absolute;
+    left: 16px;
+    bottom: calc(12px + var(--safe-bottom, 0px));
+    width: calc(50% - 20px);
+    margin: 0;
+  }
+  .session-transport[data-ask] .session-transport-ask > .session-big {
+    height: 60px;
+    min-height: 60px;
+  }
+  .session-transport[data-ask] .session-play-slot {
+    padding-left: calc(50% + 4px);
+  }
+}
+@media (max-width: 380px) {
+  .session-transport-row {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+  .session-tempo-stepper {
+    width: 150px;
+  }
+}
+
+/* The compact ready note in the band (card #188, SPEC "The compact ready
+   note"): a 3 px rule and no box, the headline at 20 px, chips 32 px at 13 px
+   that wrap; then one line, "Hand: …" (ellipsis) · HOW ⌄ · WHY ⌄. HOW and WHY
+   open as a strip over the band (its full width, at most 84 px), so they cover
+   the ruler, the foot row and the map, never the board. At D the reasons show
+   inline and there is no WHY. */
+@media (min-width: 481px) {
+  .session-dock-left > .coach-note {
+    gap: 6px;
+    max-width: none;
+    padding: 0 0 0 14px;
+    border: 0;
+    border-left: 3px solid var(--accent-2, var(--coach-mark));
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .session-dock-left > .coach-note .coach-note-head {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .session-dock-left > .coach-note .coach-block-source {
+    display: none;
+  }
+  .session-dock-left > .coach-note .coach-chips {
+    gap: 6px;
+  }
+  .session-dock-left > .coach-note .coach-chip {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .session-why-pop {
+    position: absolute;
+    z-index: 8;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    display: none;
+    max-height: 84px;
+    overflow: auto;
+    padding: 8px 14px;
+    border: 1px solid var(--l-line2);
+    border-radius: 10px;
+    background: var(--l-panel-solid);
+    color: var(--l-quiet);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .session-why-pop[data-open] {
+    display: block;
+  }
+  .session-ready-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding-left: 17px;
+  }
+  .session-ready-line > .practice-hand {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .session-ready-line > .session-how {
+    flex: none;
+  }
+  .session-dock .session-ready-line > .session-how > .session-how-body {
+    position: absolute;
+    z-index: 8;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    max-width: none;
+    max-height: 84px;
+    overflow: auto;
+    padding: 8px 14px;
+    border: 1px solid var(--l-line2);
+    border-radius: 10px;
+    background: var(--l-panel-solid);
+  }
+  .session-page .session-why-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--l-quiet);
+    font: 600 12px/1 var(--font-display, inherit);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .session-page .session-why-toggle::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .session-page .session-why-toggle[aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+  .session-page .session-why-toggle:hover {
+    color: var(--l-ink);
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-why-pop {
+    position: static;
+    display: block;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .main-window:not(.is-mobile) .session-page .session-why-toggle {
+    display: none;
+  }
+  .main-window:not(.is-mobile) .session-dock-left > .coach-note .coach-note-head {
+    font-size: 24px;
+  }
+  .main-window:not(.is-mobile) .session-dock-left > .coach-note .coach-chip {
+    min-height: 38px;
+    font-size: 15px;
+  }
+}
+/* A phone's ready screen scrolls: the reasons stay inline, no WHY. */
+@media (max-width: 480px) {
+  .session-page .session-why-toggle {
+    display: none;
+  }
+  .session-ready-line {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
 }

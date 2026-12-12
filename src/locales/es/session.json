@@ -314,9 +314,6 @@
       "timeUp": "Se acabó el tiempo",
       "pathStep": "{{path}}, paso {{step}}",
       "bpm": "BPM",
-      "playTake": "Empezar toma, {{bpm}} BPM",
-      "endTake": "Terminar toma",
-      "goAgain": "Otra vez, {{bpm}} BPM",
       "next": "Siguiente: {{title}}",
       "finish": "Terminar la sesión",
       "done": "Listo",
@@ -343,20 +340,17 @@
       "skip": "Saltar este",
       "skipped": "Saltado",
       "honestTiming": "Escucho tu tiempo, no las alturas. La dirección de la púa no la oigo, así que esa la vigilas tú.",
-      "goAgainUp": "Otra vez, sube a {{bpm}} BPM",
       "slowerFloor": "Ya es el tempo más lento de este ejercicio",
       "fasterCeiling": "Ya es el tempo más rápido de este ejercicio",
       "tempoLocked": "Una prueba se toca al tempo de aprobado, así que no cambia",
       "previous": "Anterior",
-      "previousFirst": "Este es el primer bloque: no hay nada antes",
-      "playUngraded": "Empezar, {{bpm}} BPM"
+      "previousFirst": "Este es el primer bloque: no hay nada antes"
     },
     "result": {
       "kick": "Toma {{take}} · {{title}} · {{bpm}} BPM · {{bars}} compases",
       "barMet": "Listón superado",
       "cleanFirst": "Tempo limpio: {{bpm}} BPM.",
       "cleanMoved": "Tempo limpio: de {{from}} a {{bpm}} BPM.",
-      "moveOn": "Seguir",
       "upTo": "Subir a {{bpm}} BPM",
       "fairAsk": "¿Fue justa esta nota?",
       "fairYes": "Sí",
@@ -377,7 +371,9 @@
       "barHeld": "Compás {{n}}: aguantado",
       "barSlipped": "Compás {{n}}: se escapó",
       "barThin": "Compás {{n}}: muy pocas notas para juzgar",
-      "barMeasured": "{{bar}}, medido"
+      "barMeasured": "{{bar}}, medido",
+      "decidedDone": "Pasado · ejercicio hecho",
+      "decidedClean": "Limpio a {{bpm}} BPM"
     },
     "edge": {
       "kick": "Buscar mi límite",
@@ -454,7 +450,6 @@
         "finisher": "Tócalo sobre la banda, en bucle.",
         "drill": "El clic se acelera sobre la marcha."
       },
-      "skip": "Saltar",
       "startKeys": "Enter, Espacio o el pedal lo empiezan."
     },
     "pedal": {
@@ -839,7 +834,6 @@
       "bodyOff": "Cuenta para tus minutos y tus tomas."
     },
     "ask": {
-      "graded": "Empezar toma, {{bpm}} BPM · evaluada",
       "justPlay": "Solo tocar",
       "remember": "Recordar mi elección",
       "line": "Evaluada, escucho por tu micrófono o tu entrada. O solo toca: el clic y la imagen, sin evaluar."
@@ -1016,6 +1010,59 @@
       "lastBelow": "Última toma: por debajo del listón a {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Empezar toma",
+        "startGraded": "Empezar toma · evaluada",
+        "stop": "Parar",
+        "goAgain": "Otra vez",
+        "scoring": "Evaluando…"
+      },
+      "second": {
+        "next": "Siguiente",
+        "nextTip": "Siguiente: {{title}}",
+        "restart": "Reiniciar"
+      },
+      "key": {
+        "space": "Espacio"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "El tempo queda bloqueado mientras corre una toma."
+      },
+      "caption": {
+        "firstRung": "Se pasa a {{pass}} BPM · − para un tempo de aprendizaje",
+        "floor": "Tempo más lento · se pasa a {{pass}} BPM",
+        "learning": "Tempo de aprendizaje · se pasa a {{pass}} BPM",
+        "below": "Se pasa a {{pass}} BPM",
+        "belowClean": "Se pasa a {{pass}} BPM · limpio hasta ahora {{clean}}",
+        "passTempo": "Tempo para pasar",
+        "passTempoClean": "Tempo para pasar · limpio hasta ahora {{clean}}",
+        "remembered": "Pusiste {{bpm}} la última vez · se pasa a {{pass}} BPM",
+        "suggested": "Sugerido {{bpm}} · ",
+        "stay": "quedarse en {{bpm}}",
+        "timed": "Calentamiento · sin nota · cualquier tempo",
+        "loop": "Tempo del bucle · sin nota"
+      },
+      "note": {
+        "counts_one": "Cuenta si tocas el compás entero. Para cuando quieras: no se guarda nada.",
+        "counts_many": "Cuenta si tocas los {{count}} compases. Para cuando quieras: no se guarda nada.",
+        "counts_other": "Cuenta si tocas los {{count}} compases. Para cuando quieras: no se guarda nada.",
+        "tryLead": "Intento de práctica",
+        "try": "paraste en el compás {{n}} de {{of}} · {{pct}} % de notas oídas · no cuenta",
+        "try_early": "paraste en el compás {{n}} de {{of}} · {{pct}} % de notas oídas · casi siempre adelantado · no cuenta",
+        "try_late": "paraste en el compás {{n}} de {{of}} · {{pct}} % de notas oídas · casi siempre atrasado · no cuenta",
+        "tryNoPct": "paraste en el compás {{n}} de {{of}} · no cuenta",
+        "threeTries": "Tres intentos a {{bpm}}",
+        "tries_one": "{{count}} intento a {{bpm}}",
+        "tries_many": "{{count}} intentos a {{bpm}}",
+        "tries_other": "{{count}} intentos a {{bpm}}",
+        "trySlower": "¿probar {{bpm}}?",
+        "nextLink": "Siguiente: {{title}} →"
+      },
+      "scoringOverlay": "Reproduciendo…",
+      "why": "Por qué"
     }
   }
 }

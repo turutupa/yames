@@ -118,7 +118,8 @@ export const LEARN_STOPS: TourStop[] = [
     i18nKey: "learn.take",
     byGrading: true,
     keys: ["session-go", "session-slower", "session-faster"],
-    target: '[data-testid="session-big"], .session-nudges',
+    // The transport cluster (w3-attempt): Next, the tempo stepper and the play slot, as one.
+    target: '[data-testid="session-transport"] .session-transport-row',
   },
   {
     id: "session-blocks",
@@ -129,12 +130,12 @@ export const LEARN_STOPS: TourStop[] = [
     // between them.
     groups: [
       '[data-testid="session-pips"] > .session-pip > i',
-      '[data-testid="session-previous"], [data-testid="session-skip-this"]',
+      '[data-testid="session-previous"]',
     ],
     target:
       // The blocks' drawn bars, not their 44 px hit boxes, which on a phone
       // reach up to Exit's row.
-      '[data-testid="session-pips"] > .session-pip > i, [data-testid="session-previous"], [data-testid="session-skip-this"]',
+      '[data-testid="session-pips"] > .session-pip > i, [data-testid="session-previous"]',
   },
   {
     id: "progress",

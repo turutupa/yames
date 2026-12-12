@@ -302,9 +302,6 @@
       "timeUp": "Die Zeit ist um",
       "pathStep": "{{path}}, Schritt {{step}}",
       "bpm": "BPM",
-      "playTake": "Take starten, {{bpm}} BPM",
-      "endTake": "Take beenden",
-      "goAgain": "Noch mal, {{bpm}} BPM",
       "next": "Weiter: {{title}}",
       "finish": "Session beenden",
       "done": "Fertig",
@@ -331,20 +328,17 @@
       "skip": "Überspringen",
       "skipped": "Übersprungen",
       "honestTiming": "Ich höre auf dein Timing, nicht auf die Tonhöhen. Die Anschlagsrichtung höre ich nicht, die behältst du selbst im Blick.",
-      "goAgainUp": "Noch mal, rauf auf {{bpm}} BPM",
       "slowerFloor": "Schon das langsamste Tempo dieser Übung",
       "fasterCeiling": "Schon das schnellste Tempo dieser Übung",
       "tempoLocked": "Ein Test läuft im Bestehens-Tempo, darum bleibt es fest",
       "previous": "Zurück",
-      "previousFirst": "Das ist der erste Block, davor gibt es nichts",
-      "playUngraded": "Start, {{bpm}} BPM"
+      "previousFirst": "Das ist der erste Block, davor gibt es nichts"
     },
     "result": {
       "kick": "Take {{take}} · {{title}} · {{bpm}} BPM · {{bars}} Takte",
       "barMet": "Messlatte erreicht",
       "cleanFirst": "Sauberes Tempo: {{bpm}} BPM.",
       "cleanMoved": "Sauberes Tempo: von {{from}} auf {{bpm}} BPM.",
-      "moveOn": "Weiter",
       "upTo": "Hoch auf {{bpm}} BPM",
       "fairAsk": "War diese Bewertung fair?",
       "fairYes": "Ja",
@@ -364,7 +358,9 @@
       "barHeld": "Takt {{n}}: gehalten",
       "barSlipped": "Takt {{n}}: verrutscht",
       "barThin": "Takt {{n}}: zu wenige Töne zum Beurteilen",
-      "barMeasured": "{{bar}}, gemessen"
+      "barMeasured": "{{bar}}, gemessen",
+      "decidedDone": "Bestanden · Übung fertig",
+      "decidedClean": "Sauber bei {{bpm}} BPM"
     },
     "edge": {
       "kick": "Mein Limit finden",
@@ -438,7 +434,6 @@
         "finisher": "Spiel es über die Band, in Schleife.",
         "drill": "Der Klick wird beim Spielen schneller."
       },
-      "skip": "Überspringen",
       "startKeys": "Enter, Leertaste oder das Pedal startet es."
     },
     "pedal": {
@@ -810,7 +805,6 @@
       "bodyOff": "Es zählt für deine Minuten und deine Takes."
     },
     "ask": {
-      "graded": "Take starten, {{bpm}} BPM · bewertet",
       "justPlay": "Einfach spielen",
       "remember": "Meine Wahl merken",
       "line": "Bewertet höre ich über dein Mikrofon oder deinen Eingang zu. Oder spiel einfach: Klick und Bild, ohne Bewertung."
@@ -982,6 +976,57 @@
       "lastBelow": "Letzter Take: unter der Messlatte bei {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Take starten",
+        "startGraded": "Take starten · bewertet",
+        "stop": "Stopp",
+        "goAgain": "Noch mal",
+        "scoring": "Auswertung…"
+      },
+      "second": {
+        "next": "Weiter",
+        "nextTip": "Weiter: {{title}}",
+        "restart": "Neu starten"
+      },
+      "key": {
+        "space": "Leertaste"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Das Tempo ist gesperrt, solange ein Take läuft."
+      },
+      "caption": {
+        "firstRung": "Bestanden bei {{pass}} BPM · − für ein Lerntempo",
+        "floor": "Langsamstes Tempo · bestanden bei {{pass}} BPM",
+        "learning": "Lerntempo · bestanden bei {{pass}} BPM",
+        "below": "Bestanden bei {{pass}} BPM",
+        "belowClean": "Bestanden bei {{pass}} BPM · bisher sauber {{clean}}",
+        "passTempo": "Tempo zum Bestehen",
+        "passTempoClean": "Tempo zum Bestehen · bisher sauber {{clean}}",
+        "remembered": "Zuletzt hast du {{bpm}} eingestellt · bestanden bei {{pass}} BPM",
+        "suggested": "Vorschlag {{bpm}} · ",
+        "stay": "bei {{bpm}} bleiben",
+        "timed": "Aufwärmen · ohne Wertung · jedes Tempo",
+        "loop": "Schleifentempo · ohne Wertung"
+      },
+      "note": {
+        "counts_one": "Zählt, wenn du den ganzen Takt spielst. Jederzeit stoppen: Nichts wird gespeichert.",
+        "counts_other": "Zählt, wenn du alle {{count}} Takte spielst. Jederzeit stoppen: Nichts wird gespeichert.",
+        "tryLead": "Übungsversuch",
+        "try": "in Takt {{n}} von {{of}} gestoppt · {{pct}} % der Töne gehört · nicht gezählt",
+        "try_early": "in Takt {{n}} von {{of}} gestoppt · {{pct}} % der Töne gehört · meist zu früh · nicht gezählt",
+        "try_late": "in Takt {{n}} von {{of}} gestoppt · {{pct}} % der Töne gehört · meist zu spät · nicht gezählt",
+        "tryNoPct": "in Takt {{n}} von {{of}} gestoppt · nicht gezählt",
+        "threeTries": "Drei Versuche bei {{bpm}}",
+        "tries_one": "{{count}} Versuch bei {{bpm}}",
+        "tries_other": "{{count}} Versuche bei {{bpm}}",
+        "trySlower": "{{bpm}} probieren?",
+        "nextLink": "Weiter: {{title}} →"
+      },
+      "scoringOverlay": "Wiedergabe…",
+      "why": "Warum"
     }
   }
 }

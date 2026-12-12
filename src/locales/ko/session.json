@@ -129,7 +129,7 @@
       "chosenLeftOut_other": "직접 추가한 과제 {{count}}개가 {{minutes}}분 안에 들어가지 않았어요. 시간을 늘리거나 내 과제에서 하나를 빼 주세요.",
       "chosenLeftOutGraded": "직접 추가한 과제 {{count}}개가 들어가지 않았어요. 세션에서는 과제를 최대 {{max}}개 하는데, 오늘은 코스가 그중 {{taken}}개를 쓰고 있어요. 시간을 늘려도 자리가 생기지 않으니 내 과제에서 하나를 빼 주세요.",
       "chosenLeftOutGraded_other": "직접 추가한 과제 {{count}}개가 들어가지 않았어요. 세션에서는 과제를 최대 {{max}}개 하는데, 오늘은 코스가 그중 {{taken}}개를 쓰고 있어요. 시간을 늘려도 자리가 생기지 않으니 내 과제에서 하나를 빼 주세요.",
-      "chosenUnbuilt":"오늘 추가한 과제 {{count}}개는 더 이상 만들 수 없어서 빠졌어요.",
+      "chosenUnbuilt": "오늘 추가한 과제 {{count}}개는 더 이상 만들 수 없어서 빠졌어요.",
       "chosenUnbuilt_other": "오늘 추가한 과제 {{count}}개는 더 이상 만들 수 없어서 빠졌어요.",
       "chosenReviewsMoved": "오늘 기한인 복습 {{count}}개가 추가한 과제에 자리를 내줬어요. 기한은 그대로예요.",
       "chosenReviewsMoved_other": "오늘 기한인 복습 {{count}}개가 추가한 과제에 자리를 내줬어요. 기한은 그대로예요.",
@@ -300,9 +300,6 @@
       "timeUp": "시간 끝",
       "pathStep": "{{path}}, {{step}}단계",
       "bpm": "BPM",
-      "playTake": "테이크 시작, {{bpm}} BPM",
-      "endTake": "테이크 끝내기",
-      "goAgain": "다시, {{bpm}} BPM",
       "next": "다음: {{title}}",
       "finish": "세션 끝내기",
       "done": "완료",
@@ -329,20 +326,17 @@
       "skip": "건너뛰기",
       "skipped": "건너뜀",
       "honestTiming": "타이밍을 듣고 있고, 음높이는 듣지 않아요. 피킹 방향은 들을 수 없으니 그건 직접 챙겨 주세요.",
-      "goAgainUp": "다시, {{bpm}} BPM으로 올려서",
       "slowerFloor": "이 과제에서 가장 느린 템포예요",
       "fasterCeiling": "이 과제에서 가장 빠른 템포예요",
       "tempoLocked": "테스트는 통과 템포로 연주하므로 바꿀 수 없어요",
       "previous": "이전",
-      "previousFirst": "첫 블록이라 이전 블록이 없습니다",
-      "playUngraded": "시작, {{bpm}} BPM"
+      "previousFirst": "첫 블록이라 이전 블록이 없습니다"
     },
     "result": {
       "kick": "테이크 {{take}} · {{title}} · {{bpm}} BPM · {{bars}}마디",
       "barMet": "통과 기준 달성",
       "cleanFirst": "클린 템포: {{bpm}} BPM.",
       "cleanMoved": "클린 템포: {{from}} → {{bpm}} BPM.",
-      "moveOn": "넘어가기",
       "upTo": "{{bpm}} BPM으로 올리기",
       "fairAsk": "이 평가는 공정했나요?",
       "fairYes": "예",
@@ -362,7 +356,9 @@
       "barHeld": "{{n}}마디: 유지",
       "barSlipped": "{{n}}마디: 흔들림",
       "barThin": "{{n}}마디: 판단하기엔 음이 너무 적음",
-      "barMeasured": "{{bar}}, 측정 구간"
+      "barMeasured": "{{bar}}, 측정 구간",
+      "decidedDone": "통과 · 연습 완료",
+      "decidedClean": "{{bpm}} BPM에서 클린"
     },
     "edge": {
       "kick": "한계 찾기",
@@ -436,7 +432,6 @@
         "finisher": "밴드 위에서 반복해서 연주하세요.",
         "drill": "연주할수록 클릭이 빨라져요."
       },
-      "skip": "건너뛰기",
       "startKeys": "Enter, Space 또는 페달로 시작합니다."
     },
     "pedal": {
@@ -808,7 +803,6 @@
       "bodyOff": "연습 시간과 테이크에 포함됩니다."
     },
     "ask": {
-      "graded": "테이크 시작, {{bpm}} BPM · 채점",
       "justPlay": "그냥 연주",
       "remember": "내 선택 기억하기",
       "line": "채점하면 마이크나 입력으로 듣습니다. 그냥 연주하면 클릭과 화면만, 채점은 없습니다."
@@ -980,6 +974,55 @@
       "lastBelow": "지난 테이크: {{bpm}} BPM에서 통과 기준에 못 미쳤어요.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "테이크 시작",
+        "startGraded": "테이크 시작 · 채점",
+        "stop": "멈춤",
+        "goAgain": "다시",
+        "scoring": "채점 중…"
+      },
+      "second": {
+        "next": "다음",
+        "nextTip": "다음: {{title}}",
+        "restart": "처음부터 다시"
+      },
+      "key": {
+        "space": "스페이스"
+      },
+      "stepper": {
+        "label": "템포",
+        "locked": "테이크 중에는 템포를 바꿀 수 없어요."
+      },
+      "caption": {
+        "firstRung": "{{pass}} BPM에서 통과 · − 로 연습용 템포",
+        "floor": "가장 느린 템포 · {{pass}} BPM에서 통과",
+        "learning": "연습용 템포 · {{pass}} BPM에서 통과",
+        "below": "{{pass}} BPM에서 통과",
+        "belowClean": "{{pass}} BPM에서 통과 · 지금까지 클린 {{clean}}",
+        "passTempo": "통과 템포",
+        "passTempoClean": "통과 템포 · 지금까지 클린 {{clean}}",
+        "remembered": "지난번엔 {{bpm}}로 설정 · {{pass}} BPM에서 통과",
+        "suggested": "추천 {{bpm}} · ",
+        "stay": "{{bpm}} 유지",
+        "timed": "워밍업 · 채점 없음 · 아무 템포",
+        "loop": "반복 템포 · 채점 없음"
+      },
+      "note": {
+        "counts_other": "{{count}}마디를 모두 연주하면 기록돼요. 언제든 멈춰도 돼요. 아무것도 저장되지 않아요.",
+        "tryLead": "연습 시도",
+        "try": "{{of}}마디 중 {{n}}마디에서 멈춤 · 음의 {{pct}}% 감지 · 기록 안 됨",
+        "try_early": "{{of}}마디 중 {{n}}마디에서 멈춤 · 음의 {{pct}}% 감지 · 대체로 빨랐어요 · 기록 안 됨",
+        "try_late": "{{of}}마디 중 {{n}}마디에서 멈춤 · 음의 {{pct}}% 감지 · 대체로 늦었어요 · 기록 안 됨",
+        "tryNoPct": "{{of}}마디 중 {{n}}마디에서 멈춤 · 기록 안 됨",
+        "threeTries": "{{bpm}}에서 세 번 시도",
+        "tries_other": "{{bpm}}에서 {{count}}번 시도",
+        "trySlower": "{{bpm}}로 해볼까요?",
+        "nextLink": "다음: {{title}} →"
+      },
+      "scoringOverlay": "다시 듣는 중…",
+      "why": "이유"
     }
   }
 }

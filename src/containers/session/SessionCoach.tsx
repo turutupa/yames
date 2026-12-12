@@ -420,12 +420,62 @@ export function lastTakeLead(t: T, outcome: TakeOutcome): string | null {
  * the coach can and cannot hear; before a later one, the last Take in one
  * quiet line. Ungraded: one thing to listen for, as the author asked it.
  */
+const WHY_SEEN_KEY = "session.whySeen";
+
+/** Exercises whose reasons (WHY) were shown open once: by Exercise id, in `localStorage`. */
+function whySeen(): Record<string, number> {
+  try {
+    const text = typeof window === "undefined" ? null : window.localStorage?.getItem(WHY_SEEN_KEY);
+    const parsed: unknown = text ? JSON.parse(text) : {};
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? (parsed as Record<string, number>) : {};
+  } catch {
+    return {};
+  }
+}
+
+/**
+ * WHY on the ready screen's compact note (w3-attempt v3 item 8): open the first
+ * time an Exercise is met, closed after that (a "seen" flag per Exercise), and
+ * Escape closes it before it stops anything that sounds.
+ */
+export function useWhyDisclosure(exerciseId: string | null): [boolean, (open: boolean) => void] {
+  const [open, setOpen] = useState(() => !!exerciseId && !whySeen()[exerciseId]);
+  const [shownFor, setShownFor] = useState(exerciseId);
+  if (shownFor !== exerciseId) {
+    setShownFor(exerciseId);
+    setOpen(!!exerciseId && !whySeen()[exerciseId]);
+  }
+  useEffect(() => {
+    if (!exerciseId) return;
+    const seen = whySeen();
+    if (seen[exerciseId]) return;
+    try {
+      window.localStorage?.setItem(WHY_SEEN_KEY, JSON.stringify({ ...seen, [exerciseId]: Date.now() }));
+    } catch {
+      // A refused storage only means WHY opens again next time.
+    }
+  }, [exerciseId]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      setOpen(false);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [open]);
+  return [open, setOpen];
+}
+
 export function ReadyNote({
   session,
   step,
   stepNumber,
   watch,
   onTry,
+  whyOpen,
 }: {
   session: SessionRun;
   step: PlanStep;
@@ -433,6 +483,12 @@ export function ReadyNote({
   watch?: WatchControl;
   /** Opens the Exercise's How, at the cue's line when it names one. Absent where the How is already open. */
   onTry?: (more?: number) => void;
+  /**
+   * The compact note of the ready screen's bottom band (w3-attempt, card #188):
+   * the reasons go behind WHY, a strip over the band that never covers the
+   * board, open the first time an Exercise is met. Absent: the note as before.
+   */
+  whyOpen?: boolean;
 }) {
   const { t } = useTranslation();
   const onAsk = useContext(SessionAsk);
@@ -549,11 +605,21 @@ export function ReadyNote({
       cue={pick ? pick.trigger : undefined}
     >
       <CoachAnswerLine />
-      {quiet.map((line) => (
-        <NoteLine key={line.id} extra testId={line.id}>
-          {line.text}
-        </NoteLine>
-      ))}
+      {whyOpen === undefined ? (
+        quiet.map((line) => (
+          <NoteLine key={line.id} extra testId={line.id}>
+            {line.text}
+          </NoteLine>
+        ))
+      ) : (
+        <div className="session-why-pop" data-testid="session-why-pop" data-open={whyOpen ? "" : undefined}>
+          {quiet.map((line) => (
+            <NoteLine key={line.id} extra testId={line.id}>
+              {line.text}
+            </NoteLine>
+          ))}
+        </div>
+      )}
       <NoteChips chips={chips} />
     </CoachNote>
   );

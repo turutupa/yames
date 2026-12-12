@@ -302,9 +302,6 @@
       "timeUp": "Time's up",
       "pathStep": "{{path}}, step {{step}}",
       "bpm": "BPM",
-      "playTake": "Start take, {{bpm}} BPM",
-      "endTake": "End take",
-      "goAgain": "Go again, {{bpm}} BPM",
       "next": "Next: {{title}}",
       "finish": "Finish the Session",
       "done": "Done",
@@ -331,20 +328,17 @@
       "skip": "Skip this",
       "skipped": "Skipped",
       "honestTiming": "I'm listening for your timing, not the pitches. Pick direction I can't hear, so that one's yours to watch.",
-      "goAgainUp": "Go again, up to {{bpm}} BPM",
       "slowerFloor": "Already the slowest tempo this Exercise has",
       "fasterCeiling": "Already the fastest tempo this Exercise has",
       "tempoLocked": "A Test out is played at the pass tempo, so this one stays put",
       "previous": "Previous",
-      "previousFirst": "This is the first block, so there is nothing before it",
-      "playUngraded": "Start, {{bpm}} BPM"
+      "previousFirst": "This is the first block, so there is nothing before it"
     },
     "result": {
       "kick": "Take {{take}} · {{title}} · {{bpm}} BPM · {{bars}} bars",
       "barMet": "Pass mark met",
       "cleanFirst": "Clean tempo: {{bpm}} BPM.",
       "cleanMoved": "Clean tempo: {{from}} to {{bpm}} BPM.",
-      "moveOn": "Move on",
       "upTo": "Up to {{bpm}} BPM",
       "fairAsk": "Was this grade fair?",
       "fairYes": "Yes",
@@ -364,7 +358,9 @@
       "barHeld": "Bar {{n}}: held",
       "barSlipped": "Bar {{n}}: slipped",
       "barThin": "Bar {{n}}: too few notes to judge",
-      "barMeasured": "{{bar}}, measured"
+      "barMeasured": "{{bar}}, measured",
+      "decidedDone": "Passed · exercise done",
+      "decidedClean": "Clean at {{bpm}} BPM"
     },
     "edge": {
       "kick": "Find my edge",
@@ -438,7 +434,6 @@
         "finisher": "Play it over the band, on a loop.",
         "drill": "The click speeds up as you go."
       },
-      "skip": "Skip",
       "startKeys": "Enter, Space or the pedal starts it."
     },
     "pedal": {
@@ -503,7 +498,7 @@
       "notSaved": "My exercises couldn't be read or saved just now, so nothing changed.",
       "undoFull": "My exercises is full (50), so Undo can't put this one back.",
       "undoAlready": "That one is already back on My exercises.",
-      "cantBuild":"This one can't be built any more: this version of Yames no longer makes it. It stays here until you remove it.",
+      "cantBuild": "This one can't be built any more: this version of Yames no longer makes it. It stays here until you remove it.",
       "howTo": "Play it as written, with the click.",
       "addToday": "Add to today",
       "addTodayLabel": "Add {{what}} to today's Session",
@@ -810,7 +805,6 @@
       "bodyOff": "It counts toward your minutes and your Takes."
     },
     "ask": {
-      "graded": "Start take, {{bpm}} BPM · graded",
       "justPlay": "Just play",
       "remember": "Remember my choice",
       "line": "Graded, I listen through your mic or input. Or just play: the click and the picture, nothing graded."
@@ -982,6 +976,57 @@
       "lastBelow": "Last Take: under the pass mark at {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Start take",
+        "startGraded": "Start take · graded",
+        "stop": "Stop",
+        "goAgain": "Go again",
+        "scoring": "Scoring…"
+      },
+      "second": {
+        "next": "Next",
+        "nextTip": "Next: {{title}}",
+        "restart": "Restart"
+      },
+      "key": {
+        "space": "Space"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Tempo is locked while a Take runs."
+      },
+      "caption": {
+        "firstRung": "Passes at {{pass}} BPM · − for a learning tempo",
+        "floor": "Slowest tempo · passes at {{pass}} BPM",
+        "learning": "Learning tempo · passes at {{pass}} BPM",
+        "below": "Passes at {{pass}} BPM",
+        "belowClean": "Passes at {{pass}} BPM · clean so far {{clean}}",
+        "passTempo": "Pass tempo",
+        "passTempoClean": "Pass tempo · clean so far {{clean}}",
+        "remembered": "You set {{bpm}} last time · passes at {{pass}} BPM",
+        "suggested": "Suggested {{bpm}} · ",
+        "stay": "stay at {{bpm}}",
+        "timed": "Warm-up · not graded · any tempo",
+        "loop": "Loop tempo · not graded"
+      },
+      "note": {
+        "counts": "Counts when you play the whole bar. Stop any time: nothing is saved.",
+        "counts_other": "Counts when you play all {{count}} bars. Stop any time: nothing is saved.",
+        "tryLead": "Practice try",
+        "try": "stopped in bar {{n}} of {{of}} · {{pct}}% of notes heard · not counted",
+        "try_early": "stopped in bar {{n}} of {{of}} · {{pct}}% of notes heard · mostly early · not counted",
+        "try_late": "stopped in bar {{n}} of {{of}} · {{pct}}% of notes heard · mostly late · not counted",
+        "tryNoPct": "stopped in bar {{n}} of {{of}} · not counted",
+        "threeTries": "Three tries at {{bpm}}",
+        "tries": "{{count}} try at {{bpm}}",
+        "tries_other": "{{count}} tries at {{bpm}}",
+        "trySlower": "try {{bpm}}?",
+        "nextLink": "Next: {{title}} →"
+      },
+      "scoringOverlay": "Listening back…",
+      "why": "Why"
     }
   }
 }
