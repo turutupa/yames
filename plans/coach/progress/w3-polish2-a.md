@@ -131,3 +131,18 @@ the old subscribe strings in es/ja/ko/ru/zh used a second word (camino, パス, 
 | 288277f1 | the copy of items 1, 3, 4, 6, 8, 13 in 15 locales; learningWords.test; TodayView.test literal (note); help.test pin |
 | 2d14f8bd | session.css (S1, item 10 Paths half, extra 20, and the styles the items need) + the layout specs |
 | (this note) | docs |
+
+## Final panel fixes (2026-12-11)
+From `fw-shots/w3-polish2/FINAL-tech.md` and `FINAL-designer.md`. Tech #4 and designer #3 are left for the owner as follow-ups. Each unit test was checked to fail with its fix reverted locally. The two layout assertions were added but not run, because the queue is blocked; the queued gate jobs will run them.
+
+| fix | commit | test |
+|---|---|---|
+| tech #1: `removeMine` returns "unchanged" when the key is already gone, so there is no receipt and no Undo | 290877073e | `TodayView.mine.test.tsx` "a key already gone from today gives no receipt and no Undo" |
+| tech #3: a run leaving idle clears the receipt and its Undo (a small `useEffect` in TodayView; `useSessionRun.ts` and `src/session` not touched) | 290877073e | `TodayView.mine.test.tsx` "a run starting retires the receipt and its Undo" |
+| tech #2: the narrow list's 9.5px is scoped to `.session-swap-btn:not(.session-remove-btn) .session-swap-btn-word` | 8ba704190e | `tests/layout/w3-polish2-a.spec.ts` Today case: the Remove word is 10.5px (not run) |
+| tech #5: test for the list card's fallback (Open Step 1, no second line, opens the Step page) | db2c0f1880 | `PathsView.test.tsx` "the list card's fallback too" (fails if the fallback opens the Path) |
+| designer #2: `[data-badge="subscribed"]` uses the neutral tag style (quiet ink, line2 border, no fill), as the mock drew it. This is global, so the rare non-runnable Path page badge and the "later" rows match | cf23b13623 | `tests/layout/w3-polish2-a.spec.ts` new "Paths list" case on `phone-paths-mix` (not run) |
+| tech #6: `help.entry.screen.step` names each locale's `session.paths.testOut` label, in all 15 locales | 9456c6df3d | `learningWords.test.ts` "the Step's help names the button by its own words" (15 locales) |
+| tech #6 and #7: LOCALES-UNREAD row for the help text; ru «Подсказки» note under "Notes on other languages" | 5320a0f8ea | (docs) |
+
+Note for the queued `yames-w3-polish2-a-final` job: its step 4 swaps in the base `session.css` for a revert run, and `session.css` now also carries tech #2 and designer #2.
