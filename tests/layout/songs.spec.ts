@@ -1045,6 +1045,20 @@ test.describe("the empty state", () => {
 
   test.describe("on a phone", () => {
     test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+    // w3-polish2 item 14: a phone has no drag and drop, so the line under
+    // the title does not offer to "drop the file".
+    test("does not offer to drop a file", async ({ page }) => {
+      await openShot(page, "songs-empty", { width: 412, height: 915 });
+      const body = page.locator(".songs-empty-body");
+      await expect(body).toBeVisible();
+      if (IN_ENGLISH) {
+        await expect(body).toHaveText(
+          "Open a Guitar Pro or MusicXML file and Yames shows you the tab, keeps time, and follows where you are.",
+        );
+      }
+      await expect(body).not.toContainText(/drop/i);
+    });
+
     test("keeps \"Bring in a song you already have\"", async ({ page }) => {
       // "songs-empty" has one song in the library and none open (the phone
       // has no library rail to build "songs-library" from).
