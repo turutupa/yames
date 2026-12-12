@@ -51,6 +51,9 @@ test.describe("w3-polish2 A on a phone", () => {
         const remove = page.locator('[data-testid^="today-mine-remove-"]');
         await expect(remove).toHaveCount(1);
         expect(await remove.evaluate((el) => (el as HTMLElement).offsetHeight)).toBeGreaterThanOrEqual(44);
+        // Final panel (tech #2): the narrow list's 9.5px is Swap's word only; Remove keeps its 10.5px.
+        const removeWord = await remove.evaluate((el) => getComputedStyle(el.querySelector(".session-swap-btn-word")!).fontSize);
+        expect(removeWord, "Remove from today keeps its size").toBe("10.5px");
         await noSidewaysScroll(page, `Today ${at}`);
       });
 

@@ -6385,7 +6385,8 @@ button.session-input-chip:hover {
     min-height: 44px;
     padding: 4px 4px;
   }
-  .session-swap-btn-word {
+  /* Swap's word only: the two "Remove from today" keep their 10.5px (final panel, tech #2). */
+  .session-swap-btn:not(.session-remove-btn) .session-swap-btn-word {
     font-size: 9.5px;
     letter-spacing: 0.06em;
   }
