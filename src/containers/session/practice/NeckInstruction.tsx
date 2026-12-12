@@ -31,14 +31,14 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { useTranslation } from "react-i18next";
 import { useNeck } from "../../../stage3d/api";
 import { stripHeight } from "../../../stage3d/controller";
-import { markerExtent } from "../../../stage3d/neckTheme";
+import { REST_D, markerExtent } from "../../../stage3d/neckTheme";
 import type { NeckKind, NeckView } from "../../../stage3d/api";
 import { TICKS_PER_QUARTER } from "../../../songs/types";
 import type { TakePlan } from "../../../session/take";
 import { TAKE_COUNT_IN_BARS } from "../../../session/take";
 import type { TimingMark } from "../../songs/review/marks";
 import { kindOfMark, neckNotesOf, useNeckTake } from "../hooks/useNeck";
-import { nextOnsetIndex, runwayModel } from "../highway/runwayModel";
+import { chordOfOnset, nextOnsetIndex, runwayModel } from "../highway/runwayModel";
 import {
   barAt,
   barShapes,
@@ -56,14 +56,20 @@ import {
 } from "./practiceModel";
 import { usePracticeCursor } from "./usePracticeCursor";
 import { StrumGlyph } from "../tabstrip/TabStrip";
+import { isStrum } from "../tabstrip/tabStripModel";
+import { LegendMarker } from "./LegendMarker";
 import { WatchControls } from "./WatchControls";
 import type { WatchControl } from "./useWatch";
 
 /** The row under the neck for the beat counter and the key, kept out of the neck's frame. */
 const FOOT_PX = 34;
 
-/** The approach ring's room outside NOW's disc: a pixel of air and its 2 px line. */
-const RING_PAD = 3;
+/**
+ * The approach ring (w3-neck mocks, item 15): a solid thin accent line that
+ * starts at 0.57 string spacings and closes on NOW's 0.43, so it never reaches
+ * a 0.78 neighbour one string away (which begins at 0.61).
+ */
+const RING_START_SP = 0.57;
 
 const NO_LIGHTS: ReadonlyMap<number, TimingMark> = new Map();
 
@@ -122,6 +128,8 @@ export function NeckInstruction({
   const slot = useRef<HTMLDivElement>(null);
   const ring = useRef<HTMLElement>(null);
   const nowTag = useRef<HTMLSpanElement>(null);
+  /** The chord being played, by name, in the foot (w3-neck2 C1): written when NOW moves, never per frame. */
+  const chordNow = useRef<HTMLSpanElement>(null);
   const nextTag = useRef<HTMLSpanElement>(null);
   const dots = useRef<HTMLDivElement>(null);
   const foot = useRef<HTMLDivElement>(null);
@@ -159,6 +167,14 @@ export function NeckInstruction({
       fingers: by.bars.map((bar) => fingering(bar, position)),
     };
   }, [notes, model, take.exercise.bars, position]);
+  /** The chord a strum at onset `index` belongs to, by name, where the Exercise names its chords (one per bar). */
+  const chordNames = take.exercise.chords;
+  // The Runway's own reading (`chordOfOnset`), so the two views always name
+  // the same chord, a one-bar Exercise included (final panel T5).
+  const chordAt = useCallback(
+    (index: number): string | null => chordOfOnset(model, chordNames, take.exercise.bars, index),
+    [model, chordNames, take.exercise.bars],
+  );
   /** The quiet shape and its fingers while onset `index` is NOW. */
   const shapeAt = useCallback(
     (index: number) => {
@@ -196,8 +212,8 @@ export function NeckInstruction({
   }, [lights]);
   /** Watch: the demo or the silent preview, and the neck follows its position. */
   const showing = !running && !!watch?.showing;
-  const latest = useRef({ verdicts, model, shapeAt, theory, running, byOnset });
-  latest.current = { verdicts, model, shapeAt, theory, running, byOnset };
+  const latest = useRef({ verdicts, model, shapeAt, theory, running, byOnset, chordAt });
+  latest.current = { verdicts, model, shapeAt, theory, running, byOnset, chordAt };
 
   /**
    * "start here", before the start: a pill in the gap between two strings,
@@ -276,14 +292,17 @@ export function NeckInstruction({
         return pt ? { x: pt.x - box.left, y: pt.y - box.top, r: pt.r, fret: p.fret } : null;
       };
       const now = at(index);
-      const next = latest.current.running ? at(index + 1) : null;
       const r = ring.current;
       if (r) {
-        if (!now) hide(r);
+        // Single notes only: a strummed NOW is five discs, and one ring has no one place to close on (w3-neck mocks).
+        if (!now || isStrum(m.onsets[index]?.places)) hide(r);
         else {
-          // Hugging NOW's disc, so it rings the note without reaching the dot
-          // on the next string at the same fret (acceptance 4, P2-9).
-          const size = 2 * (now.r * markerExtent("now") + RING_PAD);
+          // Closing on NOW's disc from 0.57 string spacings, so it never
+          // reaches a dot on the next string (acceptance 4, P2-9; item 15).
+          const nowR = now.r * markerExtent("now");
+          const sp = (2 * now.r) / REST_D;
+          const size = 2 * nowR + 2;
+          const from = (RING_START_SP * sp) / (nowR + 1);
           r.style.visibility = "visible";
           r.style.left = `${now.x}px`;
           r.style.top = `${now.y}px`;
@@ -292,8 +311,8 @@ export function NeckInstruction({
           if (msToDue !== null && msToDue > 40 && typeof r.animate === "function" && !reducedMotion()) {
             r.animate(
               [
-                { transform: "translate(-50%, -50%) scale(1.4)", opacity: 0.15 },
-                { transform: "translate(-50%, -50%) scale(1)", opacity: 0.95 },
+                { transform: `translate(-50%, -50%) scale(${from.toFixed(3)})`, opacity: 0.3 },
+                { transform: "translate(-50%, -50%) scale(1)", opacity: 0.9 },
               ],
               { duration: msToDue, easing: "linear", fill: "forwards" },
             );
@@ -314,105 +333,68 @@ export function NeckInstruction({
       }
       const nt = nextTag.current;
       if (nt) {
-        const place = m.onsets[index + 1]?.places[0];
-        if (!next || !place) {
+        // A chord change only (w3-neck mocks, item 13): the next strum puts a
+        // finger where NOW has none. Single notes carry no word: NEXT is the
+        // ringed dot, and the key under the neck says so.
+        const nowKeys = new Set((m.onsets[index]?.places ?? []).map((p) => `${p.string}:${p.fret}`));
+        const nextPlaces = m.onsets[index + 1]?.places;
+        const changing = latest.current.running && isStrum(nextPlaces) ? (nextPlaces ?? []).filter((p) => !nowKeys.has(`${p.string}:${p.fret}`)) : [];
+        const place = [...changing].sort((p, q) => q.fret - p.fret || p.string - q.string)[0];
+        const anchor = place ? neck.project(place.string, place.fret) : null;
+        if (!place || !anchor) {
           hide(nt);
           nt.removeAttribute("data-clear");
         } else {
-          // "next" goes in the space between two strings, never on one, and
-          // never on a dot: not on NOW (with its ring), not on NEXT, and not
-          // on any other dot of the pattern (acceptance 4, P1-1: it lay on
-          // the "4" in Aurora). Beside NEXT's own string first, centred on
-          // it, then to either side; then a string further out. Nowhere clear
-          // (a crowded neck at a small size), it is not drawn: NEXT is the
-          // outlined dot, and the key under the neck says so.
-          const yAt = new Map<number, number>([[0, next.y]]);
-          for (const d of [-3, -2, -1, 1, 2, 3]) {
-            const sIdx = place.string + d;
-            if (sIdx < 1 || sIdx > 6) continue;
-            const pt = neck.project(sIdx, place.fret);
-            if (pt) yAt.set(d, pt.y - box.top);
-          }
-          nt.style.visibility = "hidden";
-          const w = nextW;
-          const h = nextH;
-          const H = box.height;
+          const px = anchor.x - box.left;
+          const py = anchor.y - box.top;
+          const sp = (2 * anchor.r) / REST_D;
+          const rN = anchor.r * markerExtent("next") * (place.fret <= 0 ? 0.74 : 1);
+          const fs = Math.max(13, sp * 0.24);
+          if (nt.style.getPropertyValue("--tag-fs") !== `${fs.toFixed(1)}px`) nt.style.setProperty("--tag-fs", `${fs.toFixed(1)}px`);
+          const w = Math.max(nextW, fs * 5.6);
+          const h = Math.max(nextH, fs * 1.44);
           const W = box.width;
-          // Every dot of the pattern, at the size it is drawn (NOW with its ring).
-          const nowKey = (() => {
-            const p = m.onsets[index]?.places[0];
-            return p ? `${p.string}:${p.fret}` : "";
-          })();
-          const nextKey = `${place.string}:${place.fret}`;
+          const H = box.height;
+          // Every dot on the neck at its drawn size: the tag never covers one.
           const blocks: { x: number; y: number; r: number }[] = [];
           for (const n of drawn.current) {
             const pt = neck.project(n.string, n.fret);
-            if (!pt) continue;
-            const k = `${n.string}:${n.fret}`;
-            const kind = k === nowKey ? "now" : k === nextKey ? "next" : "aim";
-            const extent = pt.r * markerExtent(kind) + (kind === "now" ? RING_PAD : 0);
-            blocks.push({ x: pt.x - box.left, y: pt.y - box.top, r: extent + 2 });
+            if (pt) blocks.push({ x: pt.x - box.left, y: pt.y - box.top, r: pt.r * markerExtent("now") + 2 });
           }
-          const nowBox = tag && tag.textContent ? tag.getBoundingClientRect() : null;
-          const marks = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
-          const noteXAt = new Map<number, number | null>();
-          const nx = (k: number) => {
-            if (!noteXAt.has(k)) {
-              const pt = neck.project(place.string, k);
-              noteXAt.set(k, pt ? pt.x - box.left : null);
-            }
-            return noteXAt.get(k)!;
-          };
-          // The inlays: a fret's dot is in the middle of its cell, between the
-          // 3rd and 4th strings, or for 12 and 24 between the 2nd and 3rd and
-          // the 4th and 5th (acceptance 2: "next" lay on the 7th fret's dot).
-          const inlaysIn = (a: number, x1: number, x2: number) => {
-            for (const k of marks) {
-              if (!(a === 3 && k !== 12 && k !== 24) && !((a === 2 || a === 4) && (k === 12 || k === 24))) continue;
-              const p0 = nx(k - 1);
-              const p1 = nx(k);
-              if (p0 === null || p1 === null || k - 1 < 1) continue;
-              const ix = (p0 + p1) / 2 + next.r * 1.4;
-              if (ix > x1 - next.r * 0.5 && ix < x2 + next.r * 0.5) return true;
-            }
-            return false;
-          };
-          const clear = (x1: number, x2: number, y1: number, y2: number) => {
+          for (const p of [...nowKeys, ...changing.map((p) => `${p.string}:${p.fret}`)]) {
+            const [s0, f0] = p.split(":").map(Number);
+            const pt = neck.project(s0, f0);
+            if (pt) blocks.push({ x: pt.x - box.left, y: pt.y - box.top, r: pt.r * markerExtent("now") + 2 });
+          }
+          const clear = (x1: number, y1: number) => {
+            const x2 = x1 + w;
+            const y2 = y1 + h;
             if (x1 < 2 || x2 > W - 2 || y1 < 2 || y2 > H - 2) return false;
             for (const b of blocks) {
               const cx = Math.max(x1, Math.min(b.x, x2));
               const cy = Math.max(y1, Math.min(b.y, y2));
               if (Math.hypot(b.x - cx, b.y - cy) < b.r) return false;
             }
-            if (nowBox && nowBox.width > 0) {
-              const l = nowBox.left - box.left;
-              const t2 = nowBox.top - box.top;
-              if (x1 < l + nowBox.width && x2 > l && y1 < t2 + nowBox.height && y2 > t2) return false;
-            }
             return true;
           };
-          const reach = next.r * markerExtent("next") + 4 + w / 2;
-          const offsets = [0, reach, -reach, reach + w * 0.6, -reach - w * 0.6];
-          let pick: { x: number; y: number; up: boolean } | null = null;
-          for (const lo of [-1, 0, -2, 1, -3, 2]) {
-            const y1 = yAt.get(lo);
-            const y2 = yAt.get(lo + 1);
-            if (y1 === undefined || y2 === undefined) continue;
-            if (Math.abs(y2 - y1) < h - 1) continue;
-            const centre = (y1 + y2) / 2;
-            for (const dx of offsets) {
-              const x = next.x + dx;
-              if (!clear(x - w / 2, x + w / 2, centre - h / 2, centre + h / 2)) continue;
-              if (inlaysIn(place.string + lo, x - w / 2, x + w / 2)) continue;
-              pick = { x, y: centre, up: centre < next.y };
-              break;
-            }
-            if (pick) break;
-          }
+          // Above-right of its marker, in the gap between two strings; flipped
+          // left at the board's end; below where above is taken.
+          const right = px + rN + 4;
+          const left = px - rN - 4 - w;
+          const tries = [
+            { x: right, y: py - sp * 0.5 - h / 2 },
+            { x: left, y: py - sp * 0.5 - h / 2 },
+            { x: right, y: py + sp * 0.5 - h / 2 },
+            { x: left, y: py + sp * 0.5 - h / 2 },
+          ];
+          const pick = tries.find((t2) => clear(t2.x, t2.y));
           // Said on the tag, so the layout gates can ask whether it found room.
           nt.toggleAttribute("data-clear", !!pick);
-          if (pick) {
-            nt.toggleAttribute("data-below", !pick.up);
+          nt.removeAttribute("data-below");
+          // No clear spot: no tag (as wave3), never one on a dot. The NEXT
+          // rings still show where the fingers go.
+          if (!pick) hide(nt);
+          else {
             nt.style.left = `${pick.x}px`;
             nt.style.top = `${pick.y}px`;
             nt.style.visibility = "visible";
@@ -429,7 +411,19 @@ export function NeckInstruction({
       const { model: m, verdicts: v, theory: th, byOnset: bo } = latest.current;
       const { sh, fg } = latest.current.shapeAt(index);
       drawn.current = sh;
-      neck.setNotes(nowNextNeck(sh, m.onsets, index, v, th, fg, bo), { fade: 0.12 });
+      neck.setNotes(nowNextNeck(sh, m.onsets, index, v, th, fg, bo, latest.current.shapeAt(index + 1).fg), { fade: 0.12 });
+      // The chord tag's words: "next: C" where the Exercise names its chords, "next" where it does not.
+      const label = nextTag.current?.firstElementChild;
+      if (label) {
+        const name = latest.current.chordAt(index + 1);
+        const text = name ? t("session.practice.nextChord", { chord: name }) : t("session.practice.next");
+        if (label.textContent !== text) label.textContent = text;
+      }
+      // The chord under the hand (w3-neck2 C1), by the same reading as the tag.
+      if (chordNow.current) {
+        const name = latest.current.chordAt(index) ?? "";
+        if (chordNow.current.textContent !== name) chordNow.current.textContent = name;
+      }
       // The finger is on the dot itself now; the tag under NOW says nothing.
       if (nowTag.current && nowTag.current.textContent) nowTag.current.textContent = "";
       const strum = m.onsets[index]?.strum;
@@ -438,7 +432,7 @@ export function NeckInstruction({
       const ms = tick !== null && due !== undefined ? ((due - tick) / perQuarter) * (60_000 / Math.max(1, take.bpm)) : null;
       placeOverlay(index, ms);
     },
-    [neck, placeOverlay, perQuarter, take.bpm],
+    [neck, placeOverlay, perQuarter, take.bpm, t],
   );
 
   // The slot: framed on arrival, hidden on the way out.
@@ -482,7 +476,7 @@ export function NeckInstruction({
     const { model: m, theory: th, byOnset: bo } = latest.current;
     const { sh, fg } = latest.current.shapeAt(0);
     drawn.current = sh;
-    neck.setNotes(nowNextNeck(sh, m.onsets, 0, null, th, fg, bo), { fade: 0.08 });
+    neck.setNotes(nowNextNeck(sh, m.onsets, 0, null, th, fg, bo, latest.current.shapeAt(1).fg), { fade: 0.08 });
     placeOverlay(0, null);
   }, [showing, neck, placeOverlay]);
   const onHeardTick = useCallback(
@@ -495,7 +489,7 @@ export function NeckInstruction({
         const at = Math.max(0, index);
         const { sh, fg } = latest.current.shapeAt(at);
         drawn.current = sh;
-        neck.setNotes(nowNextNeck(sh, m.onsets, at, null, th, fg, bo), { fade: 0.08 });
+        neck.setNotes(nowNextNeck(sh, m.onsets, at, null, th, fg, bo, latest.current.shapeAt(at + 1).fg), { fade: 0.08 });
         placeOverlay(at, null);
       }
       const b = beatInBar(m, tick, perQuarter);
@@ -530,7 +524,7 @@ export function NeckInstruction({
     if (!running || shown.current.index < 0) return;
     const { model: m, theory: th, byOnset: bo } = latest.current;
     const { sh, fg } = latest.current.shapeAt(shown.current.index);
-    neck.setNotes(nowNextNeck(sh, m.onsets, shown.current.index, verdicts, th, fg, bo), { fade: 0.12 });
+    neck.setNotes(nowNextNeck(sh, m.onsets, shown.current.index, verdicts, th, fg, bo, latest.current.shapeAt(shown.current.index + 1).fg), { fade: 0.12 });
   }, [verdicts, running, neck]);
 
   // The beat counter's row sits just over the overview strip, in the room the
@@ -538,7 +532,14 @@ export function NeckInstruction({
   const placeFoot = useCallback(() => {
     const h = slot.current?.getBoundingClientRect().height ?? 0;
     const s = stripHeight(h - FOOT_PX);
-    if (foot.current) foot.current.style.bottom = `${s ? s + 6 : 0}px`;
+    if (foot.current) {
+      foot.current.style.bottom = `${s ? s + 6 : 0}px`;
+      // The key's type follows the neck (w3-neck mocks: clamp(14, 0.22 sp, 22)); written on a resize only.
+      const sp = Math.max(0, h - FOOT_PX - (s ? s + 6 : 0)) / 7.12;
+      foot.current.style.setProperty("--legend-fs", `${Math.round(Math.max(14, Math.min(22, sp * 0.22)))}px`);
+      // The beat dots follow the spacing at D (w3-neck2 A1, session.css); the CSS clamps them.
+      foot.current.style.setProperty("--neck-sp", `${Math.round(sp * 10) / 10}px`);
+    }
   }, []);
   useLayoutEffect(placeFoot, [placeFoot]);
 
@@ -613,6 +614,14 @@ export function NeckInstruction({
         </span>
       </div>
       <div className="practice-neck-foot" ref={foot}>
+        {running && chordNames && chordNames.length > 0 && (
+          <span className="practice-chord" data-testid="practice-chord">
+            <span className="practice-chord-label" aria-hidden="true">
+              {t("session.practice.chordLabel")}
+            </span>
+            <b className="practice-chord-name" ref={chordNow} data-testid="practice-chord-name" />
+          </span>
+        )}
         <span className="practice-beats-label" aria-hidden="true">
           {t("session.practice.beatLabel")}
         </span>
@@ -643,19 +652,30 @@ export function NeckInstruction({
         <span className="practice-legend" aria-hidden="true">
           {running ? (
             <>
-              <span data-k="now">{t("session.practice.legendNow")}</span>
-              <span data-k="next">{t("session.practice.legendNext")}</span>
-              {pluck && <span data-k="played">{t("session.practice.legendPlayed")}</span>}
+              <span data-k="now"><LegendMarker kind="now" label="2" />{t("session.practice.legendNow")}</span>
+              <span data-k="next"><LegendMarker kind="next" label="3" />{t("session.practice.legendNext")}</span>
+              {pluck && (
+                <>
+                  <span data-k="played"><LegendMarker kind="tone" label="1" />{t("session.practice.legendPlayed")}</span>
+                  <span data-k="tens"><LegendMarker kind="tens" label="1" />{t("session.practice.legendEarlyLate")}</span>
+                  <span data-k="missed"><LegendMarker kind="clash" label="1" />{t("session.practice.legendMissed")}</span>
+                </>
+              )}
             </>
           ) : (
             showing && (
               <>
-                <span data-k="now">{t("session.practice.legendNow")}</span>
-                <span data-k="next">{t("session.practice.legendNext")}</span>
+                <span data-k="now"><LegendMarker kind="now" label="2" />{t("session.practice.legendNow")}</span>
+                <span data-k="next"><LegendMarker kind="next" label="3" />{t("session.practice.legendNext")}</span>
               </>
             )
           )}
-          {hasFingers && <span data-k="fingers">{t("session.practice.legendFingers")}</span>}
+          {hasFingers && (
+            <span data-k="fingers">
+              <span className="practice-legend-wide">{t("session.practice.legendFingersOpen")}</span>
+              <span className="practice-legend-narrow">{t("session.practice.legendFingers")}</span>
+            </span>
+          )}
           {hasFingers && fingers.shifts?.size ? <span data-k="shift">{t("session.practice.legendShift")}</span> : null}
         </span>
         </div>

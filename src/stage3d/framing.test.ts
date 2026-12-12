@@ -25,10 +25,9 @@ describe("framingFor", () => {
       const f = framingFor({ kind: "zoom", from: 3, to: 9, flat: true }, rect);
       // No sideways component: the neck runs left to right like the runway under it.
       expect(f.dir[0]).toBe(0);
-      // Tilted towards +z (the low-E side), so -z (string 1, high e) is the top of the picture.
-      expect(f.dir[2]).toBeGreaterThan(0);
+      // Straight on, no tilt (w3-neck mocks, item 9): the engine's camera keeps -z (high e) up.
+      expect(f.dir[2]).toBe(0);
       expect(f.dir[2]).toBe(FLAT_TILT);
-      expect(Math.atan2(f.dir[2], f.dir[1])).toBeLessThan(0.1);
       // A narrower lens than the hero zoom: less perspective, strings evenly spaced.
       expect(f.fov).toBeLessThan(22);
     }
@@ -38,5 +37,27 @@ describe("framingFor", () => {
     expect(isPortrait(TALL)).toBe(true);
     expect(isPortrait(WIDE)).toBe(false);
     expect(isPortrait({ width: 100, height: 108 })).toBe(false);
+  });
+});
+
+describe("the flat neck's fret numbers (w3-neck)", () => {
+  it("are 0.46 of the string spacing, never under 15 px", async () => {
+    const { fretNumberSize } = await import("./FallbackNeck");
+    // A 1280x800 Take: strings about 49 px apart.
+    // 0.46 of the string spacing, at least 15 px (w3-neck mocks): 29 px at 1440 (sp 63), 64 at 2560 (sp 139).
+    expect(fretNumberSize(63.2)).toBeCloseTo(29.1, 1);
+    expect(fretNumberSize(139)).toBeCloseTo(63.9, 1);
+    expect(fretNumberSize(20)).toBe(15);
+  });
+});
+
+describe("the 3D neck's gutter (w3-neck2 mocks, B)", () => {
+  it("is the flat neck's: 0.66 of a string spacing, at least 22 px", async () => {
+    const { gutterPx, insetForGutter } = await import("./framing");
+    expect(gutterPx(20)).toBe(22);
+    expect(gutterPx(100)).toBeCloseTo(66, 5);
+    expect(insetForGutter({ left: 10, top: 5, width: 1000, height: 400 }, 66)).toEqual({ left: 76, top: 5, width: 934, height: 400 });
+    // Never more than a quarter of a narrow slot.
+    expect(insetForGutter({ left: 0, top: 0, width: 80, height: 400 }, 66).width).toBe(60);
   });
 });

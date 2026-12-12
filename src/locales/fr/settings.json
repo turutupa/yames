@@ -19,16 +19,17 @@
       "viewAnimationsHint": "Animer les éléments lors du changement de vue",
       "animationStyle": "Style d'animation",
       "animationStyleHint": "Effet utilisé lors du changement de vue",
-      "neck3d": "Manche 3D",
-      "neck3dHint": "Auto affiche le manche en 3D si la carte graphique le permet ; Désactivé affiche toujours le manche plat",
+      "neck3d": "Manche réaliste",
+      "neck3dHint": "Dessine le manche en 3D. Le manche plat se lit plus facilement.",
       "neck3dModes": {
-        "auto": "Auto",
+        "on": "Activé",
         "off": "Désactivé"
       },
       "neck3dSlow": "Cet ordinateur dessinait le manche 3D trop lentement, Yames affiche donc le manche plat.",
       "neck3dRetry": "Réessayer la 3D",
       "zoom": "Zoom",
       "zoomHint": "Agrandit ou réduit tout le contenu de la fenêtre, sur cet ordinateur",
+      "zoomNeedsMacos11": "Le zoom nécessite macOS 11 ou une version ultérieure.",
       "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> ou <k>{{mod}}</k> + molette de la souris, partout dans Yames. <k>{{mod}} 0</k> revient à {{base}}.",
       "zoomToastBack": "<k>{{mod}} 0</k> pour revenir à {{base}}",
       "transitions": {

@@ -62,6 +62,7 @@ import { Runway } from "./highway/Runway";
 import { seedOf, type SessionRun } from "./hooks/useSessionRun";
 import { exerciseNeck, useNeck3d, useNeckSlot } from "./hooks/useNeck";
 import { PracticeViewSwitch } from "./practice/PracticeViewSwitch";
+import { shownPracticeView, takeHasRunway } from "./highway/runwayModel";
 import { NeckInstruction } from "./practice/NeckInstruction";
 import { useWatch } from "./practice/useWatch";
 import { WatchFooterRow, WatchRow } from "./practice/WatchControls";
@@ -71,7 +72,7 @@ import { HandLine, handOf } from "./practice/HandLine";
 import { WarmupOpeningNotes } from "./practice/WarmupOpeningNotes";
 import { warmupClockOf } from "./practice/practiceModel";
 import { useTimedPosition, type PracticeBeat } from "./practice/useTimedPosition";
-import { Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
+import { InSessionBar, Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
 import type { TimingMark } from "../songs/review/marks";
 import type { BeatPosition } from "../../songs/position";
 import type { NeckKind, NeckView } from "../../stage3d/api";
@@ -160,6 +161,8 @@ function SessionBar({
       <button className="session-exit" onClick={actions.requestExit} data-testid="session-exit">
         {t("session.run.exit")}
       </button>
+      {/* A phone's running Take puts its view switch here (w3-neck2 A3, `InSessionBar`). */}
+      <span className="session-bar-switch" data-testid="session-bar-switch" />
       {/* One step is no progress to show: its single pip, lit, read as a
           full bar over a clock counting up (acceptance pass 2). The empty row
           keeps the clock where it was. Each block is a button (owner,
@@ -613,6 +616,9 @@ function TakeScreen({
   const { run, take, exercise, live, lights, engineTrouble, actions } = session;
   const running = run.phase === "playing";
   const tabView = session.practiceView === "tab";
+  // A theory Take has no runway: the Neck is shown and the switch says so.
+  const noRunway = !takeHasRunway(session.paths, take?.pathId);
+  const shownView = shownPracticeView(session.practiceView, !noRunway);
   const step = currentStep(run);
   // On a phone held upright the input's state and its ways out ride in the
   // sticky footer, above Slower and Faster (acceptance 4, P1-3): under the
@@ -627,7 +633,7 @@ function TakeScreen({
     listen: session.listen,
     beat,
     isPlaying,
-    view: session.practiceView,
+    view: shownView,
   });
   const howRef = useRef<HTMLDetailsElement>(null);
   // The cue for this Take: the ready note's headline and the running order, one sentence.
@@ -695,12 +701,15 @@ function TakeScreen({
           )
         }
         aside={
-          <PracticeViewSwitch
-            view={session.practiceView}
-            onChange={session.setPracticeView}
-            locked={running}
-            keyLabel={viewKey}
-          />
+          <InSessionBar when={IS_MOBILE && running}>
+            <PracticeViewSwitch
+              view={shownView}
+              onChange={session.setPracticeView}
+              locked={running}
+              keyLabel={viewKey}
+              noRunway={noRunway}
+            />
+          </InSessionBar>
         }
         meta={
           <>
@@ -2206,6 +2215,8 @@ export function SessionView({
   const askedStep = asked === null ? null : run.plan?.steps[asked] ?? null;
   const last = run.outcomes[run.outcomes.length - 1];
   const neck3d = useNeck3d();
+  // A Take with no runway (theory) shows the neck where the runway was chosen.
+  const takeView = shownPracticeView(session.practiceView, takeHasRunway(session.paths, session.take?.pathId));
   // The Tab view draws no neck: the page keeps its own backdrop then.
   const step = currentStep(run);
   const tabShown =
@@ -2267,7 +2278,7 @@ export function SessionView({
           }}
         />
       )}
-      {(run.phase === "ready" || run.phase === "playing") && session.practiceView === "runway" && (
+      {(run.phase === "ready" || run.phase === "playing") && takeView === "runway" && (
         <RunwayTakeScreen
           session={session}
           beat={beat}
@@ -2279,7 +2290,7 @@ export function SessionView({
           onChooseInput={chooseInput}
         />
       )}
-      {(run.phase === "ready" || run.phase === "playing") && session.practiceView !== "runway" && (
+      {(run.phase === "ready" || run.phase === "playing") && takeView !== "runway" && (
         <TakeScreen
           session={session}
           beat={beat}

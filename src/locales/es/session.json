@@ -685,7 +685,8 @@
       "runway": "Pista",
       "between": "Cambia de vista entre tomas",
       "tab": "Tablatura",
-      "keyHint": "Cambiar de vista: {{key}}"
+      "keyHint": "Cambiar de vista: {{key}}",
+      "noRunway": "Este ejercicio no tiene pista"
     },
     "practice": {
       "warmupOpeningNotes": "Primeras notas · {{notes}}",
@@ -708,8 +709,14 @@
       "soundTitle": "Ver toca las notas en voz alta. Apagado: solo las ilumina.",
       "demoPlaying": "Te lo toco yo. Empieza la toma cuando estés listo.",
       "legendPlayed": "recién tocada",
+      "fretWord": "TRASTE",
+      "legendEarlyLate": "pronto / tarde",
+      "legendMissed": "fallada",
+      "legendFingersOpen": "1–4 en un punto = dedo · 0 = al aire",
+      "nextChord": "siguiente: {{chord}}",
       "beats": "Los pulsos del compás",
       "beatLabel": "pulso",
+      "chordLabel": "acorde",
       "hand": "Mano: índice en el traste {{fret}}, un dedo por traste.",
       "handShifts": "Mano: empieza con el índice en el traste {{fret}}; se desplaza por el mástil.",
       "handOpen": "Mano: posición abierta, índice sobre el traste 1.",

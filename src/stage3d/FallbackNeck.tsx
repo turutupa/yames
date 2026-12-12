@@ -15,10 +15,9 @@ import { useId, useLayoutEffect, useRef, useState } from "react";
 import { GUITAR_STANDARD_TUNING } from "../components/fretboard";
 import type { NeckKind, NeckNote, NeckView } from "./api";
 import type { StageSnapshot } from "./controller";
-import { MARKER_SCALE, noteLook, useNeckPalette, type NeckPalette } from "./neckTheme";
+import { useTranslation } from "react-i18next";
+import { HALO_K, MUTE_ARM, MUTE_STROKE, OPEN_K, REST_D, markerPx, noteLook, useNeckPalette, type NeckPalette } from "./neckTheme";
 
-/** An open string's token, as a share of a marker: the 3D neck's `OPEN_K` (engine/guitar.ts, not imported: it brings three.js). */
-const OPEN_K = 0.66;
 
 /** Stage string (1 = high E) to Fretboard's index (0 = lowest string). */
 export const stringIndex = (s: number) => 6 - s;
@@ -36,9 +35,47 @@ const MARK = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 const DOUBLE = (f: number) => f === 12 || f === 24;
 /** String widths as a fraction of the string spacing, high e to low E (the 3D neck's progression). */
 const STR_K = [0.04, 0.05, 0.064, 0.082, 0.1, 0.118];
-/** NOW and NEXT are larger, as on the 3D neck. */
-const SCALE: Partial<Record<NeckKind, number>> = MARKER_SCALE;
 const fx = (n: number) => 1 - Math.pow(2, -n / 12);
+/** The strings' names, string 1 (high e) first: the runway's lanes' (`runwayModel.STRING_NAMES`, not imported: a session module). */
+const STRING_NAMES = ["e", "B", "G", "D", "A", "E"] as const;
+
+/**
+ * The marked fret numbers' font size for a string spacing `sp` (w3-neck mocks:
+ * 0.46 sp, at least 15 px): they grow with the board, so a 32-inch screen's
+ * are not a laptop's few millimetres under a board twice the size.
+ */
+/**
+ * A Take's zoom: the string spacing. A wide slot keeps the board within 0.45 of its width (the laptop's
+ * picture, unchanged). A slot taller than 0.7 of its width (a phone held upright, w3-neck2 mocks A3) is
+ * no longer held to that: the board grows with the height until the note to play (0.86 sp) would take
+ * 80% of the narrowest fret on show (sp <= 0.93 x that cell), the gutter and the nut's stub counted
+ * (two passes: they grow with sp).
+ */
+export function zoomSpacing(W: number, H: number, a: number, b: number): number {
+  const byHeight = H / 7.12;
+  if (!(H > W * 0.7) || b <= a) return Math.max(6, Math.min(byHeight, (W * 0.45) / 6.3));
+  const share = (fx(b) - fx(b - 1)) / (fx(b) - fx(a));
+  const left = (sp: number) => Math.max(0.66 * sp, 22) + (a === 0 ? sp : 0);
+  let sp = Math.min(byHeight, 0.93 * share * W);
+  for (let i = 0; i < 2; i++) sp = Math.min(byHeight, 0.93 * share * Math.max(0, W - left(sp)));
+  // Never smaller than the wide slot's rule would draw it.
+  return Math.max(6, sp, Math.min(byHeight, (W * 0.45) / 6.3));
+}
+
+export function fretNumberSize(sp: number): number {
+  return Math.max(15, sp * 0.46);
+}
+
+/** A missed note's second cue: a small cross in a ring on its rim (missed only). */
+function Cross({ cx, cy, r, board, color }: { cx: number; cy: number; r: number; board: string; color: string }) {
+  const a = r * 0.42;
+  return (
+    <g className="neck-fallback-cross" data-testid="neck-cross">
+      <circle cx={cx} cy={cy} r={r} fill={board} stroke={color} strokeWidth={Math.max(1.5, r * 0.28)} />
+      <path d={`M${cx - a} ${cy - a}L${cx + a} ${cy + a}M${cx + a} ${cy - a}L${cx - a} ${cy + a}`} stroke={color} strokeWidth={Math.max(1.5, r * 0.3)} strokeLinecap="round" />
+    </g>
+  );
+}
 
 
 export function FallbackNeck({
@@ -54,6 +91,8 @@ export function FallbackNeck({
   palette?: NeckPalette;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const { t } = useTranslation();
+  const fretWord = t("session.practice.fretWord");
   const live = useNeckPalette();
   const P = palette ?? live;
   const uid = useId().replace(/:/g, "");
@@ -88,37 +127,51 @@ export function FallbackNeck({
   // happy-dom lays nothing out: draw at a nominal size there, the viewBox scales it.
   const W = size.w || 800;
   const H = size.h || 300;
-  const numH = Math.max(18, Math.min(46, H * 0.16));
-  const pad = 4;
-  const bh = Math.max(24, Math.min(H - numH - 2 * pad, W * (whole ? 0.115 : 0.45)));
-  const bT = pad + Math.max(0, (H - numH - 2 * pad - bh) / 2);
+  // Every size is a fraction of the string spacing (w3-neck mocks, ANNOTATIONS §2): a Take's zoom is
+  // 7.12 spacings tall (the board 6.3, the fret ruler under it); the whole neck keeps its picture's proportions.
+  const sp = whole ? Math.max(24, Math.min(H - 30, W * 0.115)) / 6.3 : zoomSpacing(W, H, a, b);
+  const bh = 6.3 * sp;
+  // A portrait slot's board sits at the slot's foot, by its beat row and map (w3-neck2 A3): the room it
+  // cannot use goes above it, between the header and the picture, not between the board and its foot.
+  const portraitZoom = !whole && H > W * 0.7 && H - 7.12 * sp > 4;
+  const bT = whole ? Math.max(4, (H - 0.85 * sp - bh) / 2) : portraitZoom ? Math.max(2, H - 7.12 * sp - 2) : Math.max(2, (H - 7.12 * sp) / 2);
   const bB = bT + bh;
-  // The outer strings sit far enough in that NOW's marker on them stays on
-  // the board, as the 3D neck's do (acceptance P1-3).
-  const sp = bh / 6.3;
-  const inset = sp * 0.65;
-  const S = (s: number) => bT + inset + (s - 1) * sp;
-  const R = sp * 0.46;
-  const mL = whole || a === 0 ? Math.max(14, R * 2.6) : 0;
+  const S = (s: number) => bT + 0.65 * sp + (s - 1) * sp;
+  const R = (REST_D / 2) * sp;
+  // The strings' names (e B G D A E, high e on top, as on the runway) in a gutter left of the board, a
+  // Take's zoom only: the whole neck on Today is a picture.
+  const names = !whole;
+  const nameFs = Math.max(13, sp * 0.4);
+  const gutter = names ? Math.max(0.66 * sp, 22) : 0;
+  const nutW = Math.max(3, sp * 0.16);
+  // An open string's token sits 0.48 spacings left of the nut, or further when the 13 px floor makes it
+  // bigger (a phone): the stub of board before the nut holds it clear of the string names.
+  const tokR = markerPx("now", sp, true, P.numFont).d / 2;
+  const tokOff = Math.max(0.48 * sp, tokR + 2);
+  const stub = a === 0 ? Math.max(1.0 * sp, nutW + tokOff + tokR + 3) : 0;
+  const mL = whole ? Math.max(14, sp * 1.2) : gutter + stub;
   const mR = whole ? 14 + W * 0.012 : 0;
   const X = (f: number) => mL + ((fx(f) - fx(a)) / (fx(b) - fx(a))) * (W - mL - mR);
-  // A stub of board before the nut, just room for an open string's token
-  // (the 3D neck's OPEN_K: two thirds of a marker, "0", by the nut; acceptance 2, P1-3).
-  const xL = a === 0 ? Math.max(0, X(0) - R * 2.3) : 0;
+  const xL = whole ? Math.max(0, X(0) - sp) : gutter;
   const xR = whole ? X(24) + (X(24) - X(23)) * 0.6 : W;
-  const fretW = Math.max(1, sp * 0.065);
-  const nutW = Math.max(3, sp * 0.16);
-  const noteX = (f: number) => (f <= 0 ? X(0) - nutW - R * 1.45 * OPEN_K - 2 : X(f) - Math.min(0.3 * (X(f) - X(f - 1)), R * 1.5));
-  const kOf = (f: number) => (f <= 0 ? OPEN_K : 1);
-  const fsMark = Math.max(12, Math.min(30, sp * 0.62));
-  const fsOther = fsMark * 0.68;
-  const numY = bB + numH * 0.62;
+  const fretW = Math.max(1.5, sp * 0.065);
+  // A marker sits 0.6 of the way along its fret's cell, toward the fret wire; an open string's token left of the nut.
+  const noteX = (f: number) => (f <= 0 ? X(0) - nutW - tokOff : X(f - 1) + 0.6 * (X(f) - X(f - 1)));
+  const fsMark = fretNumberSize(sp);
+  const fsOther = Math.max(12, sp * 0.34);
+  const numTop = bB + 0.16 * sp;
+  const base = numTop + fsMark * 0.7;
 
   const frets: number[] = [];
   for (let f = Math.max(1, a); f <= b; f++) frets.push(f);
   const cells: number[] = [];
   for (let f = Math.max(1, a + 1); f <= b; f++) cells.push(f);
   const shown = notes.filter((n) => n.string >= 1 && n.string <= 6 && n.fret >= Math.max(0, a) && n.fret <= b);
+  const marks = shown.filter((n) => n.kind !== "mute");
+  const mutes = shown.filter((n) => n.kind === "mute");
+  const sizeOf = (n: NeckNote) => markerPx(n.kind, sp, n.fret <= 0, P.numFont);
+  const order: NeckKind[] = ["dim", "box", "aim", "tone", "tens", "clash", "next", "now"];
+  const sorted = [...marks].sort((p, q) => order.indexOf(p.kind) - order.indexOf(q.kind));
 
   return (
     <div ref={ref} className="neck-fallback" data-testid="neck-fallback" data-view={view.kind}>
@@ -131,16 +184,17 @@ export function FallbackNeck({
         aria-label={whole ? "Fretboard, the whole neck" : `Fretboard, frets ${range.startFret} to ${range.startFret + range.frets}`}
         // Where any place would be, for the controller's `project` when no dot
         // stands there (a NEXT tag looks for the strings either side of its note).
-        data-geom={JSON.stringify({ a, top: bT + inset, sp, r: R, xs: Array.from({ length: b - a + 1 }, (_u, i) => Math.round(noteX(a + i) * 10) / 10) })}
+        data-geom={JSON.stringify({ a, top: bT + 0.65 * sp, sp, r: R, xs: Array.from({ length: b - a + 1 }, (_u, i) => Math.round(noteX(a + i) * 10) / 10) })}
+        data-sp={Math.round(sp * 100) / 100}
       >
         <defs>
           {P.shadowA > 0 && (
             <filter id={`${uid}sh`} x="-10%" y="-40%" width="120%" height="180%">
-              <feDropShadow dx="0" dy={bh * 0.055} stdDeviation={bh * 0.06} floodColor="#000" floodOpacity={P.shadowA} />
+              <feDropShadow dx="0" dy={bh * 0.04} stdDeviation={0} floodColor="#000" floodOpacity={P.shadowA * 0.6} />
             </filter>
           )}
           <radialGradient id={`${uid}glow`}>
-            <stop offset="0" stopColor={P.accent} stopOpacity={P.glowA} />
+            <stop offset="0.5" stopColor={P.accent} stopOpacity={P.glowA} />
             <stop offset="1" stopColor={P.accent} stopOpacity={0} />
           </radialGradient>
         </defs>
@@ -153,96 +207,155 @@ export function FallbackNeck({
           .map((f) => {
             const c = (X(f) + X(f - 1)) / 2;
             const ys = DOUBLE(f) ? [(S(2) + S(3)) / 2, (S(4) + S(5)) / 2] : [(S(3) + S(4)) / 2];
-            // Small, and not drawn where a note stands on or beside it, as on
-            // the 3D neck: an inlay is a landmark, never a second dot.
+            // Small, and not drawn where a note stands on or beside it: an inlay is a landmark, never a second dot.
             const ri = sp * 0.17;
             return ys
-              .filter((y) => !shown.some((n) => Math.hypot(noteX(n.fret) - c, S(n.string) - y) < R * 1.45 + ri + 3))
+              .filter((y) => !marks.some((n) => Math.hypot(noteX(n.fret) - c, S(n.string) - y) < sp * 0.75))
               .map((y) => <circle key={`${f}:${y}`} data-testid="neck-inlay" cx={c} cy={y} r={ri} fill={P.inlay} />);
           })}
         {frets.map((f) => (
           <rect key={f} x={X(f) - fretW / 2} y={bT} width={fretW} height={bh} fill={P.fret} />
         ))}
         {a === 0 && <rect x={X(0) - nutW} y={bT} width={nutW} height={bh} fill={P.nut} />}
-        {/* Strings. */}
+        {/* Strings: heavier toward low E, the wound ones warmed toward the accent; never recoloured. */}
         {[1, 2, 3, 4, 5, 6].map((s) => {
-          const w = Math.max(0.8, sp * STR_K[s - 1]);
+          const w = Math.max(1, sp * STR_K[s - 1]);
           return <rect key={s} x={xL} y={S(s) - w / 2} width={xR - xL} height={w} fill={s >= 4 ? P.wound : P.string} />;
         })}
-        {/* Fret numbers: the marker frets bold in the ink with an accent dot, the rest quiet. */}
+        {names &&
+          [1, 2, 3, 4, 5, 6].map((s) => (
+            <text
+              key={`name${s}`}
+              className="neck-fallback-string"
+              data-string={s}
+              x={xL - sp * 0.16}
+              y={S(s) + nameFs * 0.35}
+              textAnchor="end"
+              fontFamily={P.numFont}
+              fontWeight={600}
+              fontSize={nameFs}
+              fill={P.stringName}
+            >
+              {STRING_NAMES[s - 1]}
+            </text>
+          ))}
+        {/* The fret ruler, right under the board: the marker frets bold in the ink with a quiet dot, the rest quiet;
+            "FRET" at its start, so a 4 under the neck is never read as a finger. */}
         {cells.map((f) => {
           const m = MARK.includes(f);
           if (whole && !m && f > 12) return null;
           const c = (X(f) + X(f - 1)) / 2;
           return (
             <g key={f} className="neck-fallback-num">
-              <text x={c} y={numY} textAnchor="middle" fontFamily={P.numFont} fontWeight={m ? 700 : 500} fontSize={m ? fsMark : fsOther} fill={m ? P.num : P.numFaint} opacity={m ? 1 : 0.8}>
+              <text x={c} y={base} textAnchor="middle" fontFamily={P.numFont} fontWeight={m ? 700 : 500} fontSize={m ? fsMark : fsOther} fill={m ? P.num : P.numFaint}>
                 {f}
               </text>
-              {m && <circle cx={c} cy={numY + fsMark * 0.32} r={Math.max(1.6, fsMark * 0.085)} fill={P.accent} />}
+              {m && <circle cx={c} cy={base + sp * 0.15} r={Math.max(1.8, sp * 0.045)} fill={P.numFaint} />}
             </g>
           );
         })}
-        {/* NOW's glow, under the markers. */}
-        {shown
-          .filter((n) => n.kind === "now")
-          .map((n) => (
-            <circle key={`g${n.string}:${n.fret}`} cx={noteX(n.fret)} cy={S(n.string)} r={R * kOf(n.fret) * 1.45 * 2.4} fill={`url(#${uid}glow)`} pointerEvents="none" />
-          ))}
-        {/* The markers. */}
-        {shown.map((n) => {
-          const look = noteLook(n.kind, P);
-          const r = R * kOf(n.fret) * (SCALE[n.kind] ?? 1) * look.size;
-          const lw = look.stroke ? r * look.strokeW : 0;
+        {names && (
+          <text
+            className="neck-fallback-fretword"
+            x={xL - sp * 0.16}
+            y={base}
+            textAnchor="end"
+            fontFamily={P.numFont}
+            fontWeight={600}
+            letterSpacing="0.08em"
+            fontSize={Math.max(11, sp * 0.2)}
+            fill={P.numFaint}
+          >
+            {fretWord}
+          </text>
+        )}
+        {/* A strummed NOW's muted strings: a quiet cross where the open string's token would be. */}
+        {mutes.map((n) => {
+          const cx = noteX(0);
+          const cy = S(n.string);
+          const m = sp * MUTE_ARM;
           return (
-            <circle
-              key={`${n.string}:${n.fret}`}
-              data-testid="fret-dot"
+            <path
+              key={`mute${n.string}`}
+              className="neck-fallback-mute"
+              data-testid="neck-mute"
               data-string={stringIndex(n.string)}
-              data-fret={Math.round(n.fret)}
-              data-kind={n.kind}
-              // The resting marker's radius here, which `project` reports as
-              // the 3D neck does (not this kind's drawn size).
-              data-r={R * kOf(n.fret)}
-              className="neck-fallback-dot"
-              cx={noteX(n.fret)}
-              cy={S(n.string)}
-              r={r - lw / 2}
-              fill={look.fill}
-              stroke={look.stroke ?? "none"}
-              strokeWidth={lw}
+              d={`M${cx - m} ${cy - m}L${cx + m} ${cy + m}M${cx + m} ${cy - m}L${cx - m} ${cy + m}`}
+              stroke={P.mute}
+              strokeWidth={Math.max(2, sp * MUTE_STROKE)}
+              strokeLinecap="round"
+              fill="none"
             />
           );
         })}
+        {/* NOW's halo (dark themes): static, under every marker. */}
+        {P.glowA > 0 &&
+          marks
+            .filter((n) => n.kind === "now")
+            .map((n) => (
+              <circle key={`g${n.string}:${n.fret}`} cx={noteX(n.fret)} cy={S(n.string)} r={(sizeOf(n).d / 2) * HALO_K} fill={`url(#${uid}glow)`} pointerEvents="none" />
+            ))}
+        {/* The markers. */}
+        {sorted.map((n) => {
+          const look = noteLook(n.kind, P, n.fret <= 0);
+          const { d } = sizeOf(n);
+          const r = d / 2;
+          const lw = look.stroke ? Math.max(look.ringMin, look.ringW * d) : 0;
+          const cx = noteX(n.fret);
+          const cy = S(n.string);
+          return (
+            <g key={`${n.string}:${n.fret}`}>
+              {look.hairline && <circle cx={cx} cy={cy} r={r + 1.6} fill="none" stroke={P.accent} strokeWidth={1.8} />}
+              <circle
+                data-testid="fret-dot"
+                data-string={stringIndex(n.string)}
+                data-fret={Math.round(n.fret)}
+                data-kind={n.kind}
+                // The resting marker's radius here, which `project` reports as
+                // the 3D neck does (not this kind's drawn size).
+                data-r={R * (n.fret <= 0 ? OPEN_K : 1)}
+                className="neck-fallback-dot"
+                cx={cx}
+                cy={cy}
+                r={r - lw / 2}
+                fill={look.fill}
+                stroke={look.stroke ?? "none"}
+                strokeWidth={lw}
+                strokeDasharray={look.dashed ? `${(d * 0.16).toFixed(1)} ${(d * 0.1).toFixed(1)}` : undefined}
+              />
+              {look.cross && <Cross cx={cx + r * 0.87} cy={cy - r * 0.5} r={Math.max(5, d * 0.19)} board={P.board} color={P.miss} />}
+            </g>
+          );
+        })}
         <g data-neck-labels="" pointerEvents="none">
-          {shown
+          {sorted
             .filter((n) => n.label)
             .map((n) => {
-              const look = noteLook(n.kind, P);
-              const r = R * kOf(n.fret) * (SCALE[n.kind] ?? 1);
+              const look = noteLook(n.kind, P, n.fret <= 0);
+              const { digit } = sizeOf(n);
               return (
                 <text
                   key={`${n.string}:${n.fret}`}
                   className="neck-fallback-label"
                   data-kind={n.kind}
                   x={noteX(n.fret)}
-                  y={S(n.string)}
-                  fontSize={r * 1.25}
+                  y={S(n.string) + digit * 0.35}
+                  fontSize={digit}
                   fontFamily={P.numFont}
+                  fontWeight={look.weight}
                   textAnchor="middle"
-                  dominantBaseline="central"
                   fill={look.ink}
                 >
                   {n.label}
                 </text>
               );
             })}
-          {shown
+          {sorted
             .filter((n) => n.label && n.shift)
             .map((n) => {
-              const look = noteLook(n.kind, P);
-              const r = R * kOf(n.fret) * (SCALE[n.kind] ?? 1);
-              // The shift mark, as on the 3D neck: a short bar under the number.
+              const look = noteLook(n.kind, P, n.fret <= 0);
+              const r = sizeOf(n).d / 2;
+              // The shift mark: a short bar under the number.
               return (
                 <line
                   key={`shift-${n.string}:${n.fret}`}
@@ -256,8 +369,28 @@ export function FallbackNeck({
                 />
               );
             })}
+          {/* NEXT on a place NOW holds, with another finger: "→n" on a tab beside NOW's disc. */}
+          {sorted
+            .filter((n) => n.badge)
+            .map((n) => {
+              const r = sizeOf(n).d / 2;
+              const bh2 = Math.max(14, r * 2 * 0.46);
+              const bw = bh2 * 1.45;
+              const bx = noteX(n.fret) + r + 3;
+              const by = S(n.string) - bh2 / 2;
+              const bf = bh2 * 0.72;
+              return (
+                <g key={`badge-${n.string}:${n.fret}`} className="neck-fallback-badge" data-testid="neck-badge">
+                  <rect x={bx} y={by} width={bw} height={bh2} rx={bh2 / 2} fill={P.board} stroke={P.accent} strokeWidth={Math.max(2, bh2 * 0.12)} />
+                  <text x={bx + bw / 2} y={by + bh2 / 2 + bf * 0.35} textAnchor="middle" fontFamily={P.numFont} fontWeight={700} fontSize={bf} fill={P.accent}>
+                    →{n.badge}
+                  </text>
+                </g>
+              );
+            })}
         </g>
       </svg>
     </div>
   );
+
 }

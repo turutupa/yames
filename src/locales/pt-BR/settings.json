@@ -19,16 +19,17 @@
       "viewAnimationsHint": "Anima os elementos ao trocar de tela",
       "animationStyle": "Estilo de animação",
       "animationStyleHint": "Efeito usado ao trocar de tela",
-      "neck3d": "Braço 3D",
-      "neck3dHint": "Auto desenha o braço em 3D quando o vídeo do computador aguenta; Desligado sempre desenha o plano",
+      "neck3d": "Braço realista",
+      "neck3dHint": "Desenha o braço em 3D. O braço plano é mais fácil de ler.",
       "neck3dModes": {
-        "auto": "Auto",
+        "on": "Ligado",
         "off": "Desligado"
       },
       "neck3dSlow": "Este computador desenhou o braço 3D devagar demais, então o Yames mostra o plano.",
       "neck3dRetry": "Tentar 3D de novo",
       "zoom": "Zoom",
       "zoomHint": "Aumenta ou diminui tudo na janela, neste computador",
+      "zoomNeedsMacos11": "O zoom requer o macOS 11 ou posterior.",
       "zoomKeys": "<k>{{mod}} +</k> / <k>{{mod}} −</k> ou <k>{{mod}}</k> + roda do mouse, em qualquer lugar do Yames. <k>{{mod}} 0</k> volta para {{base}}.",
       "zoomToastBack": "<k>{{mod}} 0</k> volta para {{base}}",
       "transitions": {

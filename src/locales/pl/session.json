@@ -714,7 +714,8 @@
       "runway": "Pas",
       "between": "Zmieniaj widok między podejściami",
       "tab": "Tabulatura",
-      "keyHint": "Zmień widok: {{key}}"
+      "keyHint": "Zmień widok: {{key}}",
+      "noRunway": "To ćwiczenie nie ma pasa"
     },
     "practice": {
       "warmupOpeningNotes": "Pierwsze nuty · {{notes}}",
@@ -737,8 +738,14 @@
       "soundTitle": "Pokaż gra nuty na głos. Wyłączone: tylko je podświetla.",
       "demoPlaying": "Gram to dla ciebie. Zacznij podejście, gdy będziesz gotowy.",
       "legendPlayed": "właśnie zagrana",
+      "fretWord": "PRÓG",
+      "legendEarlyLate": "za wcześnie / za późno",
+      "legendMissed": "pominięta",
+      "legendFingersOpen": "1–4 na kropce = palec · 0 = pusta struna",
+      "nextChord": "następny: {{chord}}",
       "beats": "Miary taktu",
       "beatLabel": "miara",
+      "chordLabel": "akord",
       "hand": "Ręka: palec wskazujący na progu {{fret}}, jeden palec na próg.",
       "handShifts": "Ręka: zacznij palcem wskazującym na progu {{fret}}; przesuwa się wzdłuż gryfu.",
       "handOpen": "Ręka: pozycja otwarta, palec wskazujący nad progiem 1.",

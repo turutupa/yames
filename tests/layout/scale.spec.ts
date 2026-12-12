@@ -15,7 +15,7 @@
  * The library pages fall back to L with Ask docked (checked at 2560).
  */
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, noSidewaysScroll, settleAnimations } from "./fits";
+import { openShot, noSidewaysScroll, settleAnimations, optInNeck3d } from "./fits";
 
 const LAPTOP = { width: 1280, height: 800 };
 const LAPTOP_L = { width: 1440, height: 900 };
@@ -292,11 +292,12 @@ test.describe("a large window shows more, not bigger", () => {
     // The camera lands on the page's own timer after a resize.
     await page.waitForTimeout(1800);
     return page.evaluate(() => {
-      const c = (window as unknown as { __NECK__: { current: { getSnapshot(): { notes: Array<{ string: number; fret: number }> }; project(s: number, f: number): { r: number } | null } } }).__NECK__.current;
+      const c = (window as unknown as { __NECK__: { current: { getSnapshot(): { notes: Array<{ string: number; fret: number }> }; project(s: number, f: number): { r: number; d?: number } | null } } }).__NECK__.current;
       const slot = document.querySelector(".session-body > .practice-neck")!.getBoundingClientRect();
-      const rs = c.getSnapshot().notes.map((n) => c.project(n.string, n.fret)?.r ?? 0).filter((r) => r > 0);
-      // A resting dot is drawn 0.94 of its radius (neck.spec.ts EXTENT).
-      return { slot: slot.height, width: slot.width, dot: rs.length ? 2 * Math.max(...rs) * 0.94 : 0 };
+      // The drawn diameter (`d`, w3-neck's marker scale) where the engine gives
+      // it; else a resting dot is drawn 0.94 of its radius (wave3's EXTENT).
+      const ds = c.getSnapshot().notes.map((n) => { const p = c.project(n.string, n.fret); return p ? (p.d ?? 2 * p.r * 0.94) : 0; }).filter((d) => d > 0);
+      return { slot: slot.height, width: slot.width, dot: ds.length ? Math.max(...ds) : 0 };
     });
   }
   /** The same with the slot's cap taken off: what wave3 drew. */
@@ -312,19 +313,24 @@ test.describe("a large window shows more, not bigger", () => {
   // Measured on the ready screen: the slot and the camera are the same as in
   // a running Take (fw-shots/w3-scale/proof/measure-1.jsonl), and a Take in
   // the harness ends before the window has been through every size.
-  test("a Session at D: the neck's slot is held to 720 px, its dots 64-80 px at 2560 and 3820, nothing smaller at 1920x1080", async ({ page }) => {
+  // w3-neck2 (A1): the held slot grows with the window's height, clamp(720, 100vh - 540, 900): 720 at
+  // 1920x1080, 900 from 1440 tall (the ready screen's own content may leave it less), so the dots are
+  // 76-100 px at 2560 and 3820 (the guitarist's 46-110 range), where 720 drew 64-80.
+  test("a Session at D: the neck's slot is held to 720-900 px, its dots 64-100 px at 2560 and 3820, nothing smaller at 1920x1080", async ({ page }) => {
+    // The flat neck is the default (w3-neck); these read the 3D camera.
+    await optInNeck3d(page);
     await openShot(page, "session-ready", HD);
     for (const size of [{ width: 1920, height: 1080 }, QHD, ZOOM67]) {
       await at(page, size);
       const where = `session-ready at ${name(size)}`;
       const m = await neckNow(page);
       const was = await uncapped(page);
-      expect(m.slot, `${where}: the slot's height`).toBeLessThanOrEqual(720.5);
+      expect(m.slot, `${where}: the slot's height`).toBeLessThanOrEqual(Math.min(900, Math.max(720, size.height - 540)) + 0.5);
       expect(m.slot, `${where}: no smaller than wave3 drew it`).toBeGreaterThanOrEqual(Math.min(was.slot, 720) - 1);
       expect(m.width, `${where}: the neck still runs the window's width`).toBeGreaterThanOrEqual(size.width - 80);
       if (size.width >= 2400) {
         expect(m.dot, `${where}: a dot's diameter`).toBeGreaterThanOrEqual(64);
-        expect(m.dot, `${where}: a dot's diameter`).toBeLessThanOrEqual(80);
+        expect(m.dot, `${where}: a dot's diameter`).toBeLessThanOrEqual(100);
       } else {
         expect(m.dot, `${where}: a dot no smaller than wave3's`).toBeGreaterThanOrEqual(was.dot - 1);
       }
@@ -334,6 +340,8 @@ test.describe("a large window shows more, not bigger", () => {
   });
 
   test("a Session below D: 1700x900 and 2000x900 draw the neck as wave3 did", async ({ page }) => {
+    // The flat neck is the default (w3-neck); these read the 3D camera.
+    await optInNeck3d(page);
     await openShot(page, "session-ready", MID);
     for (const size of [MID, WIDE_SHORT, LAPTOP_L]) {
       await at(page, size);
@@ -347,6 +355,8 @@ test.describe("a large window shows more, not bigger", () => {
   });
 
   test("a Session: the neck is drawn in its slot at 1440x900 and 2560x1440, not left empty", async ({ page }) => {
+    // The flat neck is the default (w3-neck); these read the 3D camera.
+    await optInNeck3d(page);
     await openShot(page, "session-ready", LAPTOP_L);
     for (const size of [LAPTOP_L, QHD]) {
       await at(page, size);

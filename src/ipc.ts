@@ -40,6 +40,16 @@ export async function setWebviewZoom(factor: number): Promise<void> {
   await invoke("plugin:webview|set_webview_zoom", { label: "main", value: factor });
 }
 
+/**
+ * Whether this computer's webview can be zoomed (`src-tauri/src/ui_zoom.rs`):
+ * no on a Mac older than macOS 11, where the webview's zoom call would crash
+ * the app (card #178). Anything but a plain "yes" is no. A phone: no.
+ */
+export async function uiZoomSupported(): Promise<boolean> {
+  if (IS_MOBILE) return false;
+  return (await invoke<boolean>("ui_zoom_supported")) === true;
+}
+
 export async function openUrl(url: string): Promise<void> {
   // The desktop `open_url` command spawns `open` / `start` / `xdg-open`, and
   // there is no process to spawn on a phone, so a phone routes links through

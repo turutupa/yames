@@ -654,7 +654,8 @@
       "runway": "런웨이",
       "between": "테이크 사이에 보기를 바꾸세요",
       "tab": "타브",
-      "keyHint": "보기 전환: {{key}}"
+      "keyHint": "보기 전환: {{key}}",
+      "noRunway": "이 연습에는 런웨이가 없어요"
     },
     "practice": {
       "warmupOpeningNotes": "첫 음들 · {{notes}}",
@@ -677,8 +678,14 @@
       "soundTitle": "보기에서 음을 소리로 들려줍니다. 끄면 불만 켜집니다.",
       "demoPlaying": "들려드리는 중이에요. 준비되면 테이크를 시작하세요.",
       "legendPlayed": "방금 연주함",
+      "fretWord": "프렛",
+      "legendEarlyLate": "빠름 / 늦음",
+      "legendMissed": "놓침",
+      "legendFingersOpen": "점 위 1–4 = 손가락 · 0 = 개방현",
+      "nextChord": "다음: {{chord}}",
       "beats": "마디의 박",
       "beatLabel": "박",
+      "chordLabel": "코드",
       "hand": "손: 검지를 {{fret}}프렛에, 한 프렛에 한 손가락.",
       "handShifts": "손: 검지를 {{fret}}프렛에서 시작해 넥을 따라 이동합니다.",
       "handOpen": "손: 개방 포지션, 검지는 1프렛 위.",

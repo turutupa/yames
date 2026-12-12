@@ -87,6 +87,17 @@ apart, or counting on a wall clock. The patterns this suite uses instead:
   300 ms beat, so its stops are judged inside `toPass`: a spotlight that never
   lands still fails.
 
+## The 3D neck is an opt-in
+
+Since wave 3 (w3-neck, 2026-12-09) the neck is the flat SVG one unless the
+player switches on "Realistic neck" (`stage.neck3d`, `src/stage3d/prefs.ts`),
+and a player who never chose a view gets the Runway. The harness draws what
+a new player sees. A spec about the 3D engine opts in for every page it opens
+with `test.beforeEach(({ page }) => optInNeck3d(page))` (`fits.ts`), or one
+scene with `?neck3d=on`; `neck-default.spec.ts` holds the default itself. The
+Take scenes written while the neck was the default pin it (`deskView: "neck"`
+in `scenarios.ts`), so their specs measure the screen they were written for.
+
 ## Smoothness
 
 `smooth.spec.ts` is the gate: during a running Take (neck, runway, tab; desktop

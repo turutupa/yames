@@ -21,12 +21,12 @@
 import * as THREE from "three";
 import type { NeckKind, NeckNote } from "../api";
 import { isHardwareDirect3D } from "../webgl";
-import type { EngineOptions, SlotRect, StageEngine, VisibleView } from "../engineTypes";
-import { framingFor } from "../framing";
+import type { EngineOptions, NeckGutter, SlotRect, StageEngine, VisibleView } from "../engineTypes";
+import { framingFor, gutterPx, insetForGutter } from "../framing";
 import { warmFrame } from "./warm";
 import { pickTier, tierSettings, type QualityStep, type Tier } from "../quality";
-import { neckPalette, type NeckPalette } from "../neckTheme";
-import { NOTE_R, OPEN_K, createGuitar, type Guitar } from "./guitar";
+import { MIN_DIGIT_PX, digitShare, neckPalette, type NeckPalette } from "../neckTheme";
+import { HEAD, NOTE_R, OPEN_K, SP, XEND, boardW, createGuitar, fretX, type Guitar } from "./guitar";
 import * as T from "./textures";
 import { cloneRig, createRigFlight, type Rig } from "./rig";
 
@@ -48,6 +48,7 @@ type Shot = {
 function shotFor(view: VisibleView, rect: SlotRect, guitar: Guitar): Shot {
   const f = framingFor(view, rect);
   if (view.kind === "whole") {
+    guitar.setStretch(1);
     return {
       points: () => guitar.windowPoints(0, 24),
       dir: f.dir,
@@ -60,6 +61,11 @@ function shotFor(view: VisibleView, rect: SlotRect, guitar: Guitar): Shot {
   }
   const lo = Math.max(0, Math.min(24, Math.round(Math.min(view.from, view.to))));
   const hi = Math.max(lo + 1, Math.min(24, Math.round(Math.max(view.from, view.to))));
+  // The frets framed fill the slot's width, as on the flat neck (w3-neck mocks, item 4): the neck is
+  // drawn wider along its length when the slot is wider than those frets are at the board's height.
+  const along = (hi >= 24 ? XEND + 0.02 : fretX(hi)) - (lo <= 1 ? HEAD - 0.02 : fretX(lo - 1));
+  const across = boardW(fretX(hi)) + 0.11;
+  guitar.setStretch(rect.height > 0 ? Math.max(1, Math.min(3, ((rect.width / rect.height) * across) / along)) : 1);
   return {
     points: () => guitar.windowPoints(lo, hi),
     dir: f.dir,
@@ -104,6 +110,9 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
   const scene = new THREE.Scene();
   const overlay = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, W / H, 0.1, 120);
+  // Straight on (w3-neck mocks, item 9): looking down the y axis, so "up" on screen is -z, the high-e side.
+  const UP = new THREE.Vector3(0, 0, -1);
+  camera.up.copy(UP);
   let palette: NeckPalette = neckPalette();
 
   // The fonts the fret numbers and note letters are drawn in. Not worth waiting long for.
@@ -167,6 +176,7 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
   const R = rig.shown;
   let current: { view: VisibleView; rect: SlotRect } | null = null;
   const solverCam = new THREE.PerspectiveCamera();
+  solverCam.up.copy(UP);
   const v3 = V();
 
   function bbox(cam: THREE.PerspectiveCamera, pts: THREE.Vector3[], w: number, h: number) {
@@ -235,11 +245,76 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     return s;
   }
 
+  /** Screen pixels per world unit across the board, where a rig looks (the scale the fret numbers are sized at). */
+  const numCam = new THREE.PerspectiveCamera();
+  numCam.up.copy(UP);
+  function pxPerWorld(r: Rig): number {
+    numCam.position.copy(r.pos);
+    numCam.fov = r.fov;
+    numCam.aspect = W / H;
+    numCam.near = camera.near;
+    numCam.far = camera.far;
+    numCam.lookAt(r.tgt);
+    numCam.setViewOffset(W, H, -r.ox, -r.oy, W, H);
+    numCam.updateProjectionMatrix();
+    numCam.updateMatrixWorld(true);
+    v3.copy(r.tgt).project(numCam);
+    const ay = v3.y;
+    v3.copy(r.tgt).add(V(0, 0, 0.1)).project(numCam);
+    return (Math.abs(v3.y - ay) * 0.5 * H) / 0.1;
+  }
+
+  /**
+   * The fret numbers and the smallest disc for a shot (w3-neck mocks): in a
+   * Take's zoom the flat neck's ruler (marker frets 0.46 string spacings, at
+   * least 15 px; the others 0.34, at least 12 px; 0.16 under the board) on
+   * every fret, and every marker big enough to hold a 13 px digit. Worked out
+   * when the view or the window changes, never per frame.
+   */
+  function numbersFor(view: VisibleView, shot: Shot, r: Rig) {
+    const ppw = pxPerWorld(r);
+    const zoom = view.kind === "zoom";
+    if (zoom && ppw > 0 && Number.isFinite(ppw)) {
+      const spPx = SP * ppw;
+      guitar.setNumbers(Math.max(15, 0.46 * spPx) / ppw, Math.max(12, 0.34 * spPx) / ppw, 0.16 * SP, true);
+      guitar.setMinDisc(MIN_DIGIT_PX / digitShare(palette.numFont) / ppw);
+    } else {
+      const em = (0.122 * shot.numScale * 118) / 192;
+      guitar.setNumbers(em, (em * 0.084) / 0.122, 0.01, false);
+      guitar.setMinDisc(0);
+    }
+  }
+
+  /**
+   * The gutter of a Take's zoom (w3-neck2 B, card #182): the frets are framed into the slot less
+   * `gutterPx(sp)` on its left, where the page shows the string names. A first solve gives the string
+   * spacing (the fit is bound by the slot's height, so the second one keeps it), the second frames the
+   * frets into the narrower rect. On a view change or a resize only, never per frame.
+   */
+  let gutter: { rect: SlotRect; g: number; lo: number; spPx: number } | null = null;
+  function fit(view: VisibleView, rect: SlotRect): { shot: Shot; to: Rig } {
+    let shot = shotFor(view, rect, guitar);
+    let to = target(shot, rect);
+    gutter = null;
+    if (view.kind === "zoom") {
+      const ppw = pxPerWorld(to);
+      if (ppw > 0 && Number.isFinite(ppw)) {
+        const g = gutterPx(SP * ppw);
+        const inner = insetForGutter(rect, g);
+        shot = shotFor(view, inner, guitar);
+        to = target(shot, inner);
+        const lo = Math.max(0, Math.min(24, Math.round(Math.min(view.from, view.to))));
+        gutter = { rect, g: inner.left - rect.left, lo, spPx: SP * pxPerWorld(to) };
+      }
+    }
+    numbersFor(view, shot, to);
+    return { shot, to };
+  }
+
   function go(view: VisibleView, rect: SlotRect, instant: boolean) {
     current = { view, rect };
-    const shot = shotFor(view, rect, guitar);
-    guitar.setNumberScale(shot.numScale);
-    rig.fly(target(shot, rect), shot.dur, shot.lift, instant || reduced);
+    const { shot, to } = fit(view, rect);
+    rig.fly(to, shot.dur, shot.lift, instant || reduced);
   }
 
   function applyRig() {
@@ -275,7 +350,7 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     renderer.setPixelRatio(dpr());
     renderer.setSize(W, H, false);
     if (current) {
-      rig.retarget(target(shotFor(current.view, current.rect, guitar), current.rect));
+      rig.retarget(fit(current.view, current.rect).to);
     }
   }
 
@@ -289,22 +364,36 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
     /* compiled on first use instead */
   }
 
-  const KINDS: ReadonlySet<string> = new Set(["aim", "tone", "tens", "clash", "box", "dim", "now", "next"]);
+  const KINDS: ReadonlySet<string> = new Set(["aim", "tone", "tens", "clash", "box", "dim", "now", "next", "mute"]);
   const projCam = new THREE.PerspectiveCamera();
+  projCam.up.copy(UP);
   const pv = V();
+  /** `projCam` where the rig is going (`rig.to`), so an overlay placed now is where the neck lands. */
+  function aimProjCam() {
+    const at0 = rig.to;
+    projCam.position.copy(at0.pos);
+    projCam.fov = at0.fov;
+    projCam.aspect = W / H;
+    projCam.near = camera.near;
+    projCam.far = camera.far;
+    projCam.lookAt(at0.tgt);
+    projCam.setViewOffset(W, H, -at0.ox, -at0.oy, W, H);
+    projCam.updateProjectionMatrix();
+    projCam.updateMatrixWorld(true);
+  }
   const engine: StageEngine = {
     tier,
     setView: go,
     refit(rect: SlotRect) {
       if (!current) return;
       current = { view: current.view, rect };
-      rig.retarget(target(shotFor(current.view, rect, guitar), rect));
+      rig.retarget(fit(current.view, rect).to);
     },
     setNotes(notes: NeckNote[], fade: number) {
       guitar.setNotes(
         notes
           .filter((n) => n.string >= 1 && n.string <= 6 && n.fret >= 0 && n.fret <= 24)
-          .map((n) => ({ s: n.string, f: Math.round(n.fret), kind: KINDS.has(n.kind) ? n.kind : "box", t: n.label ?? "", sh: !!n.shift && !!n.label })),
+          .map((n) => ({ s: n.string, f: Math.round(n.fret), kind: KINDS.has(n.kind) ? n.kind : "box", t: n.label ?? "", sh: !!n.shift && !!n.label, b: n.badge })),
         Math.max(0, fade),
       );
     },
@@ -319,25 +408,37 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       if (s < 1 || s > 6 || f < 0 || f > 24) return null;
       // Through the rig the camera is going to, so an overlay placed now is
       // where the note will be when a flight lands.
-      const at0 = rig.to;
-      projCam.position.copy(at0.pos);
-      projCam.fov = at0.fov;
-      projCam.aspect = W / H;
-      projCam.near = camera.near;
-      projCam.far = camera.far;
-      projCam.lookAt(at0.tgt);
-      projCam.setViewOffset(W, H, -at0.ox, -at0.oy, W, H);
-      projCam.updateProjectionMatrix();
-      projCam.updateMatrixWorld(true);
+      aimProjCam();
       const at = guitar.notePoint(s, Math.round(f));
       pv.copy(at).project(projCam);
       if (pv.z > 1) return null;
       const x = (pv.x * 0.5 + 0.5) * W;
       const y = (-pv.y * 0.5 + 0.5) * H;
       // The marker's radius on screen: one radius along the string axis, projected.
-      pv.copy(at).add(V(0, 0, NOTE_R * (f <= 0 ? OPEN_K : 1))).project(projCam);
+      const unit = NOTE_R * (f <= 0 ? OPEN_K : 1);
+      pv.copy(at).add(V(0, 0, unit)).project(projCam);
       const r = Math.hypot((pv.x * 0.5 + 0.5) * W - x, (-pv.y * 0.5 + 0.5) * H - y);
-      return { x, y, r };
+      // The diameter the marker there is drawn at (grown to hold its digit), for the layout gates.
+      const drawn = guitar.drawnD(s, Math.round(f));
+      return drawn ? { x, y, r, d: (r / unit) * drawn } : { x, y, r };
+    },
+    gutter(): NeckGutter | null {
+      if (!gutter) return null;
+      const { rect, g, lo, spPx } = gutter;
+      // The strings' rows and the fret ruler's top, through the rig the camera is going to (as `project`).
+      const ys: number[] = [];
+      for (let s = 1; s <= 6; s++) {
+        const p = engine.project(s, Math.max(1, lo));
+        if (!p) return null;
+        ys.push(p.y - rect.top);
+      }
+      // The ruler hangs from the board's low-E edge, 0.16 spacings under it (`numbersFor`): its digits' top.
+      aimProjCam();
+      const at = guitar.notePoint(6, Math.max(1, lo));
+      at.set(at.x, guitar.root.position.y + 0.001, guitar.root.position.z + boardW(fretX(Math.max(1, lo))) / 2 + 0.16 * SP);
+      pv.copy(at).project(projCam);
+      const numTop = (-pv.y * 0.5 + 0.5) * H - rect.top;
+      return { x: g, sp: spPx, ys, numTop, numPx: Math.max(15, 0.46 * spPx) };
     },
     resize,
     setPalette(p: NeckPalette) {
@@ -355,6 +456,10 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       // A clipped view draws inside its slot only (acceptance P1-2). The canvas
       // still clears whole, so nothing is left behind outside it.
       const clip = current && current.view.kind === "zoom" && current.view.clip ? current.rect : null;
+      // A zoom's gutter is the page's (w3-neck2 B): the wood starts at its edge, as the flat neck's board
+      // does. The frame is drawn as ever; then the gutter alone is cleared and given the accent's pool
+      // back (the one full-screen quad, the neck hidden), so the pool runs on under the names with no
+      // seam; the overlay is held to the board's side. Nothing else is drawn twice.
       if (clip) {
         renderer.setScissorTest(false);
         renderer.clear();
@@ -363,6 +468,22 @@ export async function createEngine(o: EngineOptions): Promise<StageEngine> {
       } else renderer.setScissorTest(false);
       renderer.autoClear = true;
       renderer.render(scene, camera);
+      const gut = gutter && current ? gutter : null;
+      if (gut) {
+        const r = clip ?? { left: 0, top: 0, width: W, height: H };
+        const edge = Math.max(r.left, gut.rect.left + gut.g);
+        if (edge > r.left) {
+          renderer.setScissor(r.left, H - r.top - r.height, edge - r.left, r.height);
+          renderer.setScissorTest(true);
+          renderer.clear();
+          renderer.autoClear = false;
+          guitar.root.visible = false;
+          renderer.render(scene, camera);
+          guitar.root.visible = true;
+        }
+        renderer.setScissor(edge, H - r.top - r.height, Math.max(0, r.left + r.width - edge), r.height);
+        renderer.setScissorTest(true);
+      }
       renderer.autoClear = false;
       renderer.clearDepth();
       renderer.render(overlay, camera);

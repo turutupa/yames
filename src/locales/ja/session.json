@@ -654,7 +654,8 @@
       "runway": "ランウェイ",
       "between": "表示はテイクの合間に切り替えられます",
       "tab": "タブ譜",
-      "keyHint": "表示の切り替え: {{key}}"
+      "keyHint": "表示の切り替え: {{key}}",
+      "noRunway": "この練習にはランウェイがありません"
     },
     "practice": {
       "warmupOpeningNotes": "最初の音 · {{notes}}",
@@ -677,8 +678,14 @@
       "soundTitle": "「見る」で音も鳴らします。オフ：光るだけ。",
       "demoPlaying": "お手本を演奏中。準備ができたらテイクを開始してください。",
       "legendPlayed": "弾いた音",
+      "fretWord": "フレット",
+      "legendEarlyLate": "早い / 遅い",
+      "legendMissed": "ミス",
+      "legendFingersOpen": "点の1–4 = 指 · 0 = 開放弦",
+      "nextChord": "次: {{chord}}",
       "beats": "小節の拍",
       "beatLabel": "拍",
+      "chordLabel": "コード",
       "hand": "手: 人差し指を{{fret}}フレットに、1フレット1本の指で。",
       "handShifts": "手: 人差し指を{{fret}}フレットから。ネックに沿って移動します。",
       "handOpen": "手: 開放ポジション、人差し指は1フレットの上。",

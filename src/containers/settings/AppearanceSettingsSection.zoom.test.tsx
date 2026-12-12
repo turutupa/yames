@@ -7,9 +7,15 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import "../../i18n";
-import { mockInvoke } from "../../test/mocks";
+import { mockInvoke, setInvokeResponse } from "../../test/mocks";
 import { installSettings, type FakeStore } from "../../test/parity/store";
-import { getUiZoom, resetUiZoomForTest, subscribeZoomToast, UI_ZOOM_KEY } from "../../settings/uiZoom";
+import {
+  getUiZoom,
+  resetUiZoomForTest,
+  resetUiZoomSupportForTest,
+  subscribeZoomToast,
+  UI_ZOOM_KEY,
+} from "../../settings/uiZoom";
 import * as anchor from "../../settings/zoomAnchor";
 import { AppearanceSettingsSection } from "./AppearanceSettingsSection";
 
@@ -153,5 +159,20 @@ describe("the Zoom row", () => {
     document.removeEventListener("keydown", onDoc);
     window.removeEventListener("keydown", onDoc);
     expect(seen).toEqual(["a", "a"]);
+  });
+});
+
+describe("on a Mac older than macOS 11 (card #178)", () => {
+  it("says the zoom needs macOS 11 instead of offering the control", async () => {
+    resetUiZoomSupportForTest();
+    setInvokeResponse("ui_zoom_supported", false);
+    const row = mount();
+    await act(async () => {});
+    expect(within(screen.getByTestId("setting-zoom")).getByTestId("zoom-unsupported").textContent).toBe(
+      "Zoom needs macOS 11 or later.",
+    );
+    expect(screen.queryByRole("radiogroup", { name: "Zoom" })).toBeNull();
+    expect(row).toBeTruthy();
+    resetUiZoomSupportForTest();
   });
 });
