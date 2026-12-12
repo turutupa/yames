@@ -474,6 +474,8 @@ export interface Shot {
       | "input"
       | "inputSilent"
       | "inputNone"
+      /** W6 "Hear it work", before its Take: the input heard, then Next (w3-setup D). */
+      | "hearItWork"
       /** W3, reached by skipping the steps before it. */
       | "handsFree"
       /** W4, the coach's one question (leg c6a): reached by answering W5's question "No". */
@@ -958,7 +960,7 @@ export const SHOTS: Shot[] = [
     settleMs: 300,
   },
   // The first run (MVP). Not on the site: the layout suite opens them.
-  ...(["welcome", "instrument", "start", "startPath", "startLevel", "inputAsk", "input", "inputSilent", "inputNone", "handsFree", "coach", "ready"] as const).map(
+  ...(["welcome", "instrument", "start", "startPath", "startLevel", "inputAsk", "input", "inputSilent", "inputNone", "hearItWork", "handsFree", "coach", "ready"] as const).map(
     (stop): Shot => ({
       id: `firstrun-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,
       suffix: `firstrun-${stop.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)}`,

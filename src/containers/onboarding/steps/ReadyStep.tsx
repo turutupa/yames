@@ -123,7 +123,7 @@ export function ReadyStep(_props: WizardStepProps) {
         <button
           type="button"
           className="onboarding-btn onboarding-btn-primary"
-          onClick={finish}
+          onClick={() => finish()}
         >
           {/* Named by where it goes (w3-polish, 2026-12-09; one label since
               the mocks' panel, 2026-12-10): "Go to my Session" closes the

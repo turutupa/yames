@@ -1,6 +1,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { MOBILE_URL, openShot } from "./fits";
+import { withModels } from "./wizard-models";
 
 /**
  * The built wizard at the approved mocks' sizes and themes (w3-polish,
@@ -22,49 +23,6 @@ const DESKTOP = [
   { width: 1440, height: 900 },
   { width: 2560, height: 1440 },
 ];
-
-/**
- * "models": a build that can run a model on a machine with room for both.
- * The shot harness has no such first-run scene, so the page's mocked Tauri
- * transport is wrapped before the harness installs it, and answers
- * `get_coach_capabilities` as a coach-llm build does. Nothing is on disk.
- */
-async function withModels(page: Page) {
-  await page.addInitScript(() => {
-    let inner: Record<string, unknown> | undefined;
-    Object.defineProperty(window, "__TAURI_INTERNALS__", {
-      configurable: true,
-      get: () => inner,
-      set(v: Record<string, unknown>) {
-        inner = v;
-        let real = v.invoke as ((cmd: string, args?: unknown, opts?: unknown) => Promise<unknown>) | undefined;
-        Object.defineProperty(v, "invoke", {
-          configurable: true,
-          get: () =>
-            real &&
-            ((cmd: string, args?: unknown, opts?: unknown) =>
-              cmd === "get_coach_capabilities"
-                ? Promise.resolve({
-                    llmCompiled: true,
-                    modelResident: false,
-                    loading: false,
-                    backend: "vulkan",
-                    modelName: null,
-                    loadError: null,
-                    brainDownloaded: false,
-                    studioRecommended: true,
-                    standardRecommended: true,
-                    brainUpdateRecommended: false,
-                  })
-                : real!(cmd, args, opts)),
-          set(f) {
-            real = f;
-          },
-        });
-      },
-    });
-  });
-}
 
 async function calm(page: Page) {
   await page.locator(".onboarding-card").focus();

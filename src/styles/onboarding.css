@@ -1432,3 +1432,49 @@
   font: 600 17px/1.2 var(--l-display, inherit);
   color: var(--text-primary);
 }
+
+/* ===================== The desktop frame (w3-setup D, 2026-12-11) =====================
+ *
+ * Next moved on every step (y = 617 to 818 at 1440x900): the card was as tall
+ * as its step. On a computer the card is now one height on every step but
+ * Welcome, min(800 px, the window less its 20 px gutters), and the footer sits
+ * at its foot. A body shorter than its slot is top-aligned (the titles line
+ * up); a step whose body is one focal object centres it in a stage (Hear it
+ * work, Ready, Coach without a model). A body taller than its slot scrolls
+ * inside the card, with a fade at its foot while there is more below. The
+ * phone (`data-mobile`) keeps its own layout: wizard-fit.spec.ts holds it.
+ */
+.onboarding-overlay:not([data-mobile]) .onboarding-card:not([data-step="welcome"]) {
+  height: min(800px, 100%);
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-body {
+  display: flex;
+  flex-direction: column;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-body > .onboarding-step {
+  flex: 1 0 auto;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-body.overflows {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+/* The right-hand slot: one box for Next and Skip. */
+.onboarding-overlay:not([data-mobile]) .onboarding-footer-slot {
+  min-width: 84px;
+}
+/* A disabled Next reads as off: no fill, a hairline, a faint label (the
+   panel, 2026-12-11; it looked like a second Skip in both themes). */
+.onboarding-overlay:not([data-mobile]) .onboarding-footer .onboarding-btn-primary:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: color-mix(in srgb, var(--text-muted, var(--text-tertiary)) 65%, transparent);
+}
+/* The focal stage: the one thing on the step, centred in what is left. */
+.onboarding-overlay:not([data-mobile]) .onboarding-focal {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 24px;
+}
+

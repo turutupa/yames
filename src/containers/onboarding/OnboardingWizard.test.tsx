@@ -328,6 +328,85 @@ describe("wizard shell", () => {
   });
 });
 
+/**
+ * The footer's look (w3-setup D, 2026-12-11): a step says what the right-hand
+ * slot is (Next, or a tonal Skip in the same box) and what sits beside it;
+ * Enter and → follow the slot, and the look resets when the step changes.
+ */
+function FooterStep({ look }: { look: Parameters<ReturnType<typeof useWizardEnv>["setFooter"]>[0] }) {
+  const { setFooter } = useWizardEnv();
+  useEffect(() => {
+    setFooter(look);
+  }, [look, setFooter]);
+  return (
+    <div className="onboarding-step">
+      <p>footer step</p>
+    </div>
+  );
+}
+function withFooter(look: Parameters<ReturnType<typeof useWizardEnv>["setFooter"]>[0]) {
+  return ONBOARDING_STEPS.map((s) =>
+    s.id === "instrument" ? { ...s, Component: () => <FooterStep look={look} /> } : s,
+  );
+}
+const SKIP_SLOT = { right: "skip" as const, skip: null };
+const OWN_SKIP = { skip: { label: "Skip, I'll set this up later", testId: "own-skip" } };
+
+describe("wizard shell — the footer's look", () => {
+  it("a right slot set to Skip shows one tonal Skip and no Next, and it skips", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(SKIP_SLOT) });
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    const right = screen.getByTestId("onboarding-footer-right");
+    expect(right).toHaveTextContent("Skip");
+    expect(right).toHaveClass("onboarding-btn-ghost");
+    expect(screen.getAllByRole("button", { name: "Skip" })).toHaveLength(1);
+    fireEvent.click(right);
+    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+    expect(dispatch).not.toHaveBeenCalledWith({ type: "NEXT" });
+  });
+
+  it("Enter and → follow the slot: they skip while it reads Skip", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(SKIP_SLOT) });
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(dispatch.mock.calls).toEqual([[{ type: "SKIP_STEP" }], [{ type: "SKIP_STEP" }]]);
+  });
+
+  it("Enter and → go Next on the default footer", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(null) });
+    fireEvent.keyDown(document.body, { key: "Enter" });
+    fireEvent.keyDown(document.body, { key: "ArrowRight" });
+    expect(dispatch.mock.calls).toEqual([[{ type: "NEXT" }], [{ type: "NEXT" }]]);
+  });
+
+  it("a step's own Skip label replaces the plain Skip beside Next, with its test id", () => {
+    const { dispatch } = setup({ state: stateAt("instrument"), steps: withFooter(OWN_SKIP) });
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    const own = screen.getByTestId("own-skip");
+    expect(own).toHaveTextContent("Skip, I'll set this up later");
+    expect(own.closest(".onboarding-footer")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+    fireEvent.click(own);
+    expect(dispatch).toHaveBeenCalledWith({ type: "SKIP_STEP" });
+  });
+
+  it("skip: null leaves Back and Next only", () => {
+    setup({ state: stateAt("instrument"), steps: withFooter({ skip: null }) });
+    expect(screen.queryByRole("button", { name: "Skip" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+  });
+
+  it("the look resets when the step changes", () => {
+    const steps = withFooter(SKIP_SLOT);
+    const { rerender, props } = setup({ state: stateAt("instrument"), steps });
+    expect(screen.queryByRole("button", { name: "Next" })).toBeNull();
+    // The next step (hands-free, a real step that sets no look) gets the default.
+    rerender(<OnboardingWizard {...props} steps={steps} state={stateAt("hands-free")} />);
+    expect(screen.getByRole("button", { name: "Next" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Skip" })).toBeInTheDocument();
+  });
+});
+
 describe("W0 — welcome", () => {
   it("shows the product line, both paths and the version footer", () => {
     setup({ appVersion: "9.9.9" });
