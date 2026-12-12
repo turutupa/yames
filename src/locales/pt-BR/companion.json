@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Sua semana, do coach",
       "kick": "Sua semana · de {{from}} a {{to}}",
+      "allTime": "Desde o início",
       "say": {
         "ungraded": "Nessa semana: {{sessions}} sessões, {{minutes}} minutos tocando, exercícios tocados: {{exercises}}.",
         "ungradedLeftOut": "Nessa semana, sem contar seus próprios exercícios e as tomadas marcadas como não justas: {{sessions}} sessões, {{minutes}} minutos tocando, exercícios tocados: {{exercises}}.",
-        "held": "Nenhum andamento limpo se moveu nessa semana, em {{sessions}} sessões.",
+        "held": "Nenhum andamento limpo se moveu nessa semana.",
         "benchOnly": "Nenhum andamento limpo se moveu nessa semana, e a tomada de referência está mais uniforme do que no dia {{fromDay}}.",
         "one": "Um andamento limpo se moveu nessa semana.",
         "oneAndBench": "Um andamento limpo se moveu nessa semana, e a tomada de referência está mais uniforme do que no dia {{fromDay}}.",
@@ -66,7 +67,7 @@
       "chip": "Sugerir uma trilha",
       "next": "Das trilhas que você ainda não começou, {{path}} é a primeira, na ordem do currículo, em que não falta nada do que ela usa como base.",
       "readyGoal": "{{path}} combina com o que você disse que quer alcançar, e não falta nada do que ela usa como base.",
-      "buildsOn":"{{path}} se apoia em {{on}}, que você já começou.",
+      "buildsOn": "{{path}} se apoia em {{on}}, que você já começou.",
       "buildsOnLevel": "{{path}} se apoia em {{on}}, e lá você já passou de {{level}}.",
       "goal": "Você disse que está trabalhando em direção a: “{{goal}}”",
       "open": "Abrir {{path}}",

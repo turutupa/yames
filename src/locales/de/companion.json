@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Deine Woche, vom Coach",
       "kick": "Deine Woche · {{from}} bis {{to}}",
+      "allTime": "Insgesamt",
       "say": {
         "ungraded": "Diese Woche: {{sessions}} Sessions, {{minutes}} Minuten Spielzeit, gespielte Übungen: {{exercises}}.",
         "ungradedLeftOut": "Diese Woche, ohne deine eigenen Übungen und als nicht fair markierte Takes: {{sessions}} Sessions, {{minutes}} Minuten Spielzeit, gespielte Übungen: {{exercises}}.",
-        "held": "Diese Woche hat sich kein sauberes Tempo bewegt, über {{sessions}} Sessions.",
+        "held": "Diese Woche hat sich kein sauberes Tempo bewegt.",
         "benchOnly": "Diese Woche hat sich kein sauberes Tempo bewegt, und der Benchmark-Take ist gleichmäßiger als an Tag {{fromDay}}.",
         "one": "Ein sauberes Tempo hat sich diese Woche bewegt.",
         "oneAndBench": "Ein sauberes Tempo hat sich diese Woche bewegt, und der Benchmark-Take ist gleichmäßiger als an Tag {{fromDay}}.",
@@ -66,7 +67,7 @@
       "chip": "Pfad vorschlagen",
       "next": "Von den Pfaden, die du noch nicht begonnen hast, ist {{path}} der erste in der Reihenfolge des Lehrplans, bei dem alles, worauf er aufbaut, vorhanden ist.",
       "readyGoal": "{{path}} passt zu dem, worauf du nach eigener Aussage hinarbeitest, und nichts, worauf er aufbaut, fehlt.",
-      "buildsOn":"{{path}} baut auf {{on}} auf, den du begonnen hast.",
+      "buildsOn": "{{path}} baut auf {{on}} auf, den du begonnen hast.",
       "buildsOnLevel": "{{path}} baut auf {{on}} auf, und du bist dort durch {{level}}.",
       "goal": "Du hast gesagt, du arbeitest hin auf: „{{goal}}“",
       "open": "{{path}} öffnen",
