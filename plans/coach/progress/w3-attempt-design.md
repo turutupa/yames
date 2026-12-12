@@ -116,3 +116,33 @@ Kept from v1: "to the end" as the line (both agreed); cluster bottom right in th
 10. Kept as is, on purpose: the headline "80 BPM" on the ready screen and the full result for a whole
     Take (brief: keep the full result). Left for the owner as ideas: a compact result after a miss,
     "Just play" in the cluster, continuous reps, a 1-bar count-in on a restart, 1-BPM steps.
+
+## v3: the mocks are the design (designer-first rule, 2026-12-09)
+
+The approved mocks and their SPEC are in `~/projects/fw-shots/w3-attempt/mocks/` (SPEC.md, pass 4). Where they
+differ from v1/v2 above, the mocks win. Panel on the mocks: designer (4 self-critique passes), guitarist
+APPROVE WITH CHANGES, tech APPROVE WITH CHANGES. The changes they made binding for the build:
+
+1. Result header: a pass below the pass tempo must not read like passing the exercise. Exercise passed:
+   "PASSED · EXERCISE DONE · …"; a pass below the pass tempo: "CLEAN AT 80 BPM · …" (when it set a clean
+   tempo; otherwise the wording the app has).
+2. While a Take runs or is being scored the caption drops "· − for a learning tempo" (− is locked then).
+3. Test ids: `session-big` on whatever Space does (the accented button; Next on a passed exercise and on a
+   played-out timed step); un-accented Go again `session-again`; tonal Next on a result `session-move-on`;
+   timed `session-pause` / `session-resume` on the play slot and `session-restart` on the second slot;
+   stepper `session-slower` / `session-faster`; `session-tonal` stays on the result's secondaries; wrappers
+   `session-play-slot`, `session-second`, `session-tempo-stepper`; warm-up Next link `session-next-link`.
+4. SPEC corrections: at D the cluster is bottom-anchored and "Just play" (AskStart) sits above the play slot at
+   every desktop width; the stage follows the neck2 leg's A1 clamp, not a 500 px cap.
+5. Same box: the neck2 leg's `margin-block: auto` centring applies to ready, practice try, scoring and looping
+   as well as playing. `SessionView.zoomContract.test.ts`'s literal stays verbatim.
+6. `scale.spec.ts`'s ready-neck pins (250 at 1280x800, 309 at 1440x900, "as wave3" at 1700x900 / 2000x900) are
+   re-baselined on purpose by the same-box change (card #188); `w3-neck2.spec.ts` 'the same box' is un-fixme'd.
+7. Caption kinds for the first rung and the floor come from the runner (`nudges.slowerWhy === "floor"`, first
+   rung), not from a third rule in the UI.
+8. WHY is open the first time an exercise is met (a stored per-exercise "seen" flag); Esc closes it before it
+   stops what sounds; Space / Start close it and act in the same press. The 600 ms guard is a UI timer with
+   aria-disabled; N stays live.
+9. `TransportCluster` is `memo` with primitive props; `smooth.spec` checks it does not render during a Take or a loop.
+10. Deck proposal from the scale leg (card #174): not built here; the cluster stays bottom-anchored so its rect
+    cannot depend on the content.
