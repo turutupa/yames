@@ -129,4 +129,28 @@ describe("Remove from today on the YOUR EXERCISE row", () => {
     render(<TodayView session={run({ chosenPending: true })} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
     expect(screen.getByTestId("today-mine-remove-1")).toBeDisabled();
   });
+  it("a key already gone from today gives no receipt and no Undo (final panel, tech #1)", async () => {
+    // The row is stale: key-b was taken off by another write before the plan rebuilt.
+    await stored(["key-a"]);
+    render(<TodayView session={run()} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("today-mine-remove-1"));
+    });
+    expect(keysNow()).toEqual(["key-a"]);
+    expect(screen.queryByTestId("today-mine-removed")).toBeNull();
+    expect(screen.queryByTestId("today-mine-undo")).toBeNull();
+  });
+
+  it("a run starting retires the receipt and its Undo (final panel, tech #3)", async () => {
+    await stored(["key-b"]);
+    const { rerender } = render(<TodayView session={run()} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("today-mine-remove-1"));
+    });
+    expect(screen.getByTestId("today-mine-undo")).toBeInTheDocument();
+    rerender(<TodayView session={run({ run: { phase: "playing" } })} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    rerender(<TodayView session={run({ run: { phase: "idle" } })} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
+    expect(screen.queryByTestId("today-mine-removed")).toBeNull();
+    expect(screen.queryByTestId("today-mine-undo")).toBeNull();
+  });
 });

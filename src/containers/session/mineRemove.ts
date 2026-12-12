@@ -23,15 +23,21 @@ export function mineKeyOf(step: PlanStep, parts: readonly ChosenPart[] | undefin
   return (parts ?? []).find((p) => p.exercise.id === step.exerciseId)?.key ?? null;
 }
 
-/** Take `key` off today. "failed": the store could not be read or written, nothing changed. */
-export async function removeMine(key: string, now: number): Promise<MineRemoved | "failed"> {
+/**
+ * Take `key` off today. "failed": the store could not be read or written,
+ * nothing changed. "unchanged": the key was already gone (a stale row, taken
+ * off by another write first), so there is nothing to receipt or undo.
+ */
+export async function removeMine(key: string, now: number): Promise<MineRemoved | "failed" | "unchanged"> {
   let at = -1;
   const result = await updateChosenToday((keys) => {
     at = keys.indexOf(key);
     return withoutKey(keys, key);
   }, now);
-  if (result === "saved" || result === "unchanged") return { key, at: Math.max(0, at), day: dayKey(now) };
-  return "failed";
+  if (result !== "saved" && result !== "unchanged") return "failed";
+  // Final panel (tech #1): never offer an Undo that would add a key today never had.
+  if (at === -1) return "unchanged";
+  return { key, at, day: dayKey(now) };
 }
 
 /**

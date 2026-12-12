@@ -494,7 +494,7 @@ export function TodayView({
     try {
       const done = await removeMine(key, clockNow());
       setMineFailed(done === "failed");
-      setMineRemoved(done === "failed" ? null : done);
+      setMineRemoved(done === "failed" || done === "unchanged" ? null : done);
     } finally {
       mineBusy.current = false;
     }
@@ -513,6 +513,12 @@ export function TodayView({
   useEffect(() => {
     if (mineRemoved) mineUndoRef.current?.focus();
   }, [mineRemoved]);
+  // Final panel (tech #3): a run starting retires the receipt and its Undo.
+  useEffect(() => {
+    if (runPhase === "idle") return;
+    setMineRemoved(null);
+    setMineFailed(false);
+  }, [runPhase]);
 
   return (
     <div className="session-page session-today-page" data-testid="today" data-neck3d={neck3d}>
