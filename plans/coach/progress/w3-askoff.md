@@ -58,6 +58,14 @@ Branch `w3-askoff`. The design is `fw-shots/w3-askoff/DECISIONS.md` (rounds 1 an
     moves, when another line is typed, or after `START_WAIT_MS` (15 s). A Take started later by hand is never
     recorded as the typed one.
 
+- **After the merge (w3-askoff-fix):** 5 tests outside the earlier 33-file run pinned the old bare "Nothing…"
+  line or the outcome "asked" where the model-off answer now speaks: askAdvice, askAdvice.phone (×2),
+  askProseTurn (de) and askModelTurn (tier Off). Only their expected text or outcome changed; no code changed.
+  The no-model-call assertions were kept, and askAdvice's model-Off case gained an explicit one. Advice-card
+  and prose rules are unchanged.
+- Full vitest on the merged state: 620 files passed, 2 failed (tokens.test and mobileComposition). Both also
+  fail on wave3 before w3-askoff (they came in with w3-setup) and were not fixed here.
+
 ## Decisions taken in the build
 
 - `{{topic}}` uses the Paths screen's order (`pathTracks`), so it is "Rhythm Foundations" for the reviewers'
