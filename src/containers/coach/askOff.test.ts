@@ -172,7 +172,7 @@ describe("a typed \"start\": the Take plays, and its record is written only once
     setAskTakeGate(() => running);
     const before = turns().length;
     expect(answerTyped("start", "en")).toBe("off");
-    expect(changed()).toEqual(["startTake"]);
+    expect(changed()).toEqual(["pressStart"]);
     expect(turns().length).toBe(before);
     // The Take starts (the host's `noteAskTake`): still nothing of Ask commits while it runs.
     running = true;
@@ -196,7 +196,7 @@ describe("a typed \"start\": the Take plays, and its record is written only once
   it("\"start?\" asks: it never plays the Take", () => {
     at("sessionReady");
     answerTyped("start?", "en");
-    expect(changed()).not.toContain("startTake");
+    expect(changed()).not.toContain("pressStart");
   });
 
   it("a start whose count-in was cancelled is forgotten: a Take started by hand later is not recorded as it", () => {
@@ -223,7 +223,7 @@ describe("a typed \"start\": the Take plays, and its record is written only once
   it("only on the ready screen: on a result \"start\" is not a Take start", () => {
     at("sessionResult");
     answerTyped("start", "en");
-    expect(changed()).not.toContain("startTake");
+    expect(changed()).not.toContain("pressStart");
   });
 });
 

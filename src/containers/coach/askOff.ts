@@ -187,7 +187,7 @@ export function __resetAskOffForTests(): void {
   topicCache.clear();
 }
 
-function startTake(said: string, ctx: CoachContext): boolean {
+function askedToStart(said: string, ctx: CoachContext): boolean {
   const host = askToolHost();
   const exercise = ctx.exercise;
   if (!host || !exercise || !ctx.run) return false;
@@ -219,7 +219,7 @@ function startTake(said: string, ctx: CoachContext): boolean {
   };
   let done: string;
   try {
-    done = host.startTake();
+    done = host.pressStart();
   } catch {
     done = "failed";
   }
@@ -254,7 +254,7 @@ export function answerOffRule(said: string, language: string): boolean {
       return true;
     case "start":
       // Only the bare word, only on a Take's ready screen ("go to X" was the router's).
-      return facts.place === "sessionReady" && startTake(said.trim(), ctx);
+      return facts.place === "sessionReady" && askedToStart(said.trim(), ctx);
     case "next":
       if (facts.place === "sessionReady" || facts.place === "sessionResult") {
         askCard({ tool: "plan_next", args: {} }, said);

@@ -97,7 +97,7 @@ export function pointerOf(turn: AskTurn): { pathId: string; stepOrder?: number }
  */
 function hostCallOf(change: HostCall): ToolCall | null {
   switch (change.member) {
-    case "startTake":
+    case "pressStart":
       return { tool: "start_take", args: {} };
     case "setRung":
       return { tool: "set_tempo", args: { bpm: change.args[0] as number } };

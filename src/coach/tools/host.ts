@@ -195,7 +195,7 @@ export type CoachToolHost = {
    * Take" (`actions.go`); anything else is not wired. Ask calls it for a typed
    * "start"; the Take's own start is what Ask records.
    */
-  startTake: () => HostOutcome;
+  pressStart: () => HostOutcome;
   /** `actions.findEdge`. */
   findEdge: (pathId: string, exerciseId: string) => HostOutcome;
   /** `actions.testOut`. */
@@ -339,7 +339,7 @@ export const HOST_MEMBERS = [
   "nudgeTempo",
   "nudges",
   "setRung",
-  "startTake",
+  "pressStart",
   "findEdge",
   "testOut",
   "swapOptions",
@@ -429,7 +429,7 @@ export function notWiredHost(): CoachToolHost {
     nudgeTempo: nothing,
     nudges: nothing,
     setRung: nothing,
-    startTake: nothing,
+    pressStart: nothing,
     findEdge: nothing,
     testOut: nothing,
     swapOptions: nothing,

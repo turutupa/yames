@@ -240,7 +240,7 @@ export function offWorld(situation: OffSituation, paths: readonly PathDoc[]): Of
           for (let i = 0; i < rungs.length && run.bpm !== bpm; i += 1) run = runReducer(run, { type: way, exercise: played.exercise, now: OFF_NOW });
           return "done";
         },
-        startTake: () => (run && run.phase === "ready" && bigAction(run, played?.exercise ?? null).kind === "playTake" ? "done" : "notWiredYet"),
+        pressStart: () => (run && run.phase === "ready" && bigAction(run, played?.exercise ?? null).kind === "playTake" ? "done" : "notWiredYet"),
         loopAsk: (fromBar, toBar) => {
           const asked = loopAsked(state(), played?.exercise ?? null, fromBar, toBar);
           if ("refused" in asked) return { refused: asked.refused };

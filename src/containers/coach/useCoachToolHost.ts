@@ -252,7 +252,7 @@ export function buildCoachToolHost(latest: { readonly current: CoachToolHostInpu
       return presses > 0 ? "done" : "notWiredYet";
     },
     // Leg w3-askoff: the big button, only while it plays the Take (a typed "start" on the ready screen).
-    startTake: () => {
+    pressStart: () => {
       const { run, exercise } = session();
       if (run.phase !== "ready" || bigAction(run, exercise).kind !== "playTake") return "notWiredYet";
       session().actions.go();
