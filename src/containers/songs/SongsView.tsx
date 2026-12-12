@@ -988,6 +988,10 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
               the search folded behind a question only somebody without a
               file needs to read. */}
           <p className="songs-empty-body">{t("songs.empty.bodyShort")}</p>
+          {/* What those two are and where players get them (w3-setup F2):
+              one quieter line. It names no tab site, as "Find a tab for it"
+              names none; a locale test holds every language to that. */}
+          <p className="songs-empty-what">{t("songs.empty.what")}</p>
           <button
             type="button"
             className="songs-btn songs-btn-primary"

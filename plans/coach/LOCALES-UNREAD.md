@@ -37,6 +37,11 @@ listed here, not fixed in a leg.
 | `session:session.practice.legendFingersOpen` (new) | pending | w3-neck mocks | "1–4 on a dot = finger · 0 = open" (desktop key; the phone keeps `legendFingers`) |
 | `session:session.practice.nextChord` (new) | pending | w3-neck mocks | "next: {{chord}}" (the tag at a chord change) |
 | `session:session.practice.legendPlayed` (English changed) | pending | w3-neck mocks | "played" (was "just played"; other locales unchanged) |
+| `settings:settings.devices.clickSound` (new) | pending | w3-setup | "Click sound" (the row in Settings › Devices; also the heading of the Session's Sound menu's sound list) |
+| `settings:settings.devices.clickSoundHint` (new) | pending | w3-setup | "The click in Sessions and the tools." |
+| `session:session.practice.notesAloud` (new) | pending | w3-setup | "Play the notes aloud" (the check item in the Session's Sound menu) |
+| `session:session.practice.soundTitle` (changed) | pending | w3-setup | "The click sound, and whether Watch plays the notes aloud." (was "Watch plays the notes aloud. Off: it only lights them.") |
+| `songs:songs.empty.what` (new) | pending | w3-setup | "Both are tab files. Most tab sites and many lesson books offer them as a download." (names no tab site in any locale: `emptyWhat.locale.test.ts`) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 

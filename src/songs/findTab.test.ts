@@ -1,24 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { MAX_QUERY, TAB_SEARCH_TERMS, tabSearchUrl } from "./findTab";
-
-/**
- * The tab sites this must never contain, by name or by domain.
- *
- * Not a blocklist that does anything — nothing filters against it — but the
- * assertion that the feature is what it claims to be. If somebody ever
- * "improves" this by pointing it straight at a site, one of these fires.
- */
-const TAB_SITES = [
-  "ultimate-guitar",
-  "ultimateguitar",
-  "songsterr",
-  "gprotab",
-  "911tabs",
-  "tabs.ultimate",
-  "mysongbook",
-  "guitarprotabs",
-  "tabnabber",
-];
+import { TAB_SITES } from "./tabSites";
 
 describe("finding a tab, without touching anybody's tab site", () => {
   it("names no tab site", () => {
