@@ -399,3 +399,29 @@ describe("a follow panel's numbers fit its height (acceptance 5: cut off at 1024
     expect(followFretPx(34, 40)).toBe(18);
   });
 });
+
+describe("a large window's Tab and a phone's (w3-neck2 mocks, A2)", () => {
+  const sixteenths = (n: number) => Array.from({ length: n }, (_u, i) => ({ string: 2, fret: 5 + (i % 4), tick: i * 240, dur: 240 }));
+  it("at D the numbers grow to the size asked, the strings 1.6 numbers apart, where the panel holds the staff", () => {
+    const m = patternModel(eighths([5, 6, 7, 8, 7, 6, 5, 6]), BAR, 1);
+    const l = followLayout(m, 2480, 700, { maxFretPx: 56, lineK: 1.6 });
+    expect(l.fretPx).toBe(56);
+    expect(l.geo.gap).toBe(Math.round(56 * 1.6));
+    // A laptop's, unchanged.
+    expect(followLayout(m, 1300).fretPx).toBe(FRET_PX);
+    // A short panel holds it smaller.
+    expect(followLayout(m, 2480, 450, { maxFretPx: 56, lineK: 1.6 }).fretPx).toBeLessThan(56);
+  });
+  it("on a 412 px phone the numbers are 0.094 of the width for eighths, and smaller for sixteenths so 1.4 beats stay in sight", () => {
+    const e = scrollLayout(patternModel(eighths([5, 6, 7, 8, 7, 6, 5, 6]), BAR, 1), 380, 455);
+    expect(e.fretPx).toBeGreaterThanOrEqual(30);
+    const sm = patternModel(sixteenths(16), BAR, 1);
+    const s = scrollLayout(sm, 380, 455);
+    expect(s.fretPx).toBeLessThan(e.fretPx);
+    expect(s.fretPx).toBeGreaterThanOrEqual(18);
+    expect((s.windowWidth - s.cursorX) / s.ppt).toBeGreaterThanOrEqual(sm.beatTicks * 1.4);
+    // The staff and its beat row fit a short panel (360x640).
+    const short = scrollLayout(patternModel(eighths([5, 6, 7, 8, 7, 6, 5, 6]), BAR, 1), 330, 230);
+    expect(short.geo.height).toBeLessThanOrEqual(230);
+  });
+});

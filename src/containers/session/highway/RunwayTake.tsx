@@ -31,6 +31,8 @@ import { Runway } from "./Runway";
 import { ghostNeck, runwayModel } from "./runwayModel";
 import type { Judged } from "./runwayModel";
 import { PracticeViewSwitch } from "../practice/PracticeViewSwitch";
+import { InSessionBar } from "../practice/PracticeChrome";
+import { IS_MOBILE } from "../../../platform";
 import { HandLine, handOf } from "../practice/HandLine";
 import { useWatch } from "../practice/useWatch";
 import { WatchRow } from "../practice/WatchControls";
@@ -201,12 +203,14 @@ export function RunwayTakeScreen({
           {/* What the Exercise is, not the planner's reason (UX audit TODAY-8). */}
           {!running && words.purpose && <span className="session-why">{words.purpose}</span>}
         </div>
-        <PracticeViewSwitch
-          view={session.practiceView}
-          onChange={session.setPracticeView}
-          locked={running}
-          keyLabel={viewKey}
-        />
+        <InSessionBar when={IS_MOBILE && running}>
+          <PracticeViewSwitch
+            view={session.practiceView}
+            onChange={session.setPracticeView}
+            locked={running}
+            keyLabel={viewKey}
+          />
+        </InSessionBar>
       </div>
 
       <div className="session-compact" data-testid={running ? "session-live" : undefined}>

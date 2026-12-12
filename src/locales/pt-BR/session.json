@@ -716,6 +716,7 @@
       "nextChord": "próximo: {{chord}}",
       "beats": "Os tempos do compasso",
       "beatLabel": "tempo",
+      "chordLabel": "acorde",
       "hand": "Mão: indicador na casa {{fret}}, um dedo por casa.",
       "handShifts": "Mão: comece com o indicador na casa {{fret}}; ela se move pelo braço.",
       "handOpen": "Mão: posição aberta, indicador sobre a casa 1.",

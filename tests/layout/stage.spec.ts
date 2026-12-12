@@ -123,7 +123,9 @@ for (const scene of ["stage-whole", "stage-zoom", "stage-pluck", "stage-flat"]) 
 
       const slot = await slotRect(page);
       expect(slot.width).toBeGreaterThan(100);
-      const inside = await painted(page, slot);
+      // A zoom keeps the string names' gutter on its left, the page's (w3-neck2 B): the board is the rest.
+      const gutter = await page.evaluate(() => (window.__NECK__?.current as unknown as { getSnapshot(): { gutter?: { x: number } | null } }).getSnapshot().gutter?.x ?? 0);
+      const inside = await painted(page, { ...slot, left: slot.left + gutter, width: slot.width - gutter });
       expect(inside.lit, `lit share inside the slot of ${scene}`).toBeGreaterThan(0.12);
       expect(inside.colours, `colours inside the slot of ${scene}`).toBeGreaterThan(60);
 

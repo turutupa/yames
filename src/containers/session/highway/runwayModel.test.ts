@@ -248,3 +248,26 @@ describe("a chord's name on the Runway (w3-neck final panel D4)", () => {
     expect(chordNamePlace({ gap: Infinity, chip: 32, mark: 15, chars: 4, above: 0 })).toBe("right");
   });
 });
+
+describe("repeated strums and silent lanes (w3-neck2 mocks, C3 and C2)", () => {
+  // Em on four strings (1-4) for a bar, four strums; then Am on strings 1-3 for a bar, four strums.
+  const shape = (tick: number, strings: number[], fret = 0) => strings.map((s) => ({ string: s, fret, midi: 60, tick, dur: 960, tech: [] }));
+  const ex = {
+    ...exercise,
+    bars: 2,
+    chords: ["Em", "Am"],
+    notes: [0, 960, 1920, 2880].flatMap((t) => shape(t, [1, 2, 3, 4])).concat([3840, 4800, 5760, 6720].flatMap((t) => shape(t, [1, 2, 3], 1))),
+  };
+  const m = runwayModel(buildTake(ALT, ex as typeof exercise, 80, null), 1);
+  const strums = m.onsets.filter((o) => o.places.length >= 3);
+  it("a strum of the same shape in the same bar is a repeat; a bar's first strum and a new shape are not", () => {
+    expect(strums.slice(0, 8).map((o) => !!o.repeat)).toEqual([false, true, true, true, false, true, true, true]);
+    // The next pass of the pattern: its first strum (a new bar, the shape changed back) is whole.
+    expect(strums[8]?.repeat).toBeUndefined();
+  });
+  it("a whole strum names the strings it leaves silent; a repeat none", () => {
+    expect(strums[0].mutes).toBeUndefined();
+    expect(strums[4].mutes).toEqual([4]);
+    expect(strums[5].mutes).toBeUndefined();
+  });
+});

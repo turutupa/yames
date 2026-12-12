@@ -38,3 +38,17 @@ export function framingFor(view: VisibleView, rect: { width: number; height: num
   }
   return { dir: [0, 1, FLAT_TILT], fov: FLAT_FOV, numScale: view.flat ? 0.6 : 0.66, pool: 0.9 };
 }
+
+/**
+ * The string names' gutter left of a Take's 3D board (w3-neck2 mocks, B; card #182): the flat neck's own
+ * `max(0.66 sp, 22 px)`, so e B G D A E and "FRET" sit on the page beside the wood, never on it.
+ */
+export function gutterPx(spPx: number): number {
+  return Math.max(0.66 * spPx, 22);
+}
+
+/** The slot less the gutter on its left: where the framed frets go. The canvas is not changed. */
+export function insetForGutter<R extends { left: number; width: number }>(rect: R, gutter: number): R {
+  const g = Math.max(0, Math.min(gutter, rect.width * 0.25));
+  return { ...rect, left: rect.left + g, width: rect.width - g };
+}
