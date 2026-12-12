@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, settleAnimations, noSidewaysScroll, notHitTestable, MOBILE_URL } from "./fits";
+import { openShot, settleAnimations, noSidewaysScroll, notHitTestable, widenIvory, MOBILE_URL } from "./fits";
 import { textContrast, belowAA } from "./contrast";
 
 /**
@@ -165,6 +165,8 @@ test.describe("on a phone", () => {
     test(`grading ask: the two answers share a row on a 360x640 phone in ${theme}`, async ({ page }) => {
       test.slow();
       await openShot(page, "session-ask-ready", SMALL, theme);
+      // Ivory as Windows sets it: Georgia, not Linux's narrow stand-in (int2).
+      await widenIvory(page);
       await settleAnimations(page);
       await noSidewaysScroll(page, `ask small ${theme}`);
       const f = await askFooter(page);
@@ -181,6 +183,19 @@ test.describe("on a phone", () => {
       // The picture has a hundred pixels of the first screen above the footer.
       expect(f.picture, "no picture").not.toBeNull();
       expect(f.go!.top - f.picture!.top, "the footer covers the picture").toBeGreaterThanOrEqual(100);
+      // The tempo stepper's − and + inside it and inside the window: at a
+      // fixed 150 px the + ran out of its box, and in Ivory off the screen (int2).
+      const stepper = await page.evaluate(() => {
+        const box = document.querySelector('[data-testid="session-tempo-stepper"]')!.getBoundingClientRect();
+        const btns = [...document.querySelectorAll('[data-testid="session-tempo-stepper"] button')].map((b) => b.getBoundingClientRect());
+        return { box: { left: box.left, right: box.right }, btns: btns.map((b) => ({ left: b.left, right: b.right })), vw: innerWidth };
+      });
+      expect(stepper.btns.length).toBe(2);
+      for (const b of stepper.btns) {
+        expect(b.left, "the stepper's button is outside it").toBeGreaterThanOrEqual(stepper.box.left - 1);
+        expect(b.right, "the stepper's button is outside it").toBeLessThanOrEqual(stepper.box.right + 1);
+        expect(b.right, "the stepper's button is off the screen").toBeLessThanOrEqual(stepper.vw - 8);
+      }
       expect(
         await notHitTestable(page, '[data-testid="session-big"], [data-testid="session-just-play"], [data-testid="session-ask-remember"], [data-testid="practice-watch"]'),
       ).toEqual([]);

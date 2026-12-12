@@ -153,6 +153,26 @@
    left like every other one on the page, not ragged against the right edge. */
 .main-window.is-mobile .session-page .practice-meta {
   flex-wrap: wrap;
+  column-gap: 16px;
+}
+/* The pass mark beside the tempo, as on a desktop (mock 03), not on a row of
+   its own under it: there it cost the tempo's 38 px, and in Ivory, whose
+   Georgia sets wider than Linux's stand-in, the ask's note ran to a third
+   line and the footer sat 86 px under the picture's top on a 360x640 phone
+   (the RTX gate, 2026-12-11; 100 is the floor). Centred on the number, so its
+   second line does not hang under it. */
+.main-window.is-mobile .session-page .practice-meta > .practice-meta-note {
+  flex: 1 1 10em;
+  align-self: center;
+  line-height: 1.3;
+}
+.main-window.is-mobile .session-page .practice-meta > .session-input-note {
+  line-height: 1.3;
+}
+/* The desktop's 14 px over the tab's panel (the mock's proportions at
+   1400x900) is the page's gap alone on a phone: the room goes to the picture. */
+.main-window.is-mobile .session-page .practice-tab:not([data-compact]) {
+  margin-top: 0;
 }
 .main-window.is-mobile .session-page .practice-status {
   text-align: left;
