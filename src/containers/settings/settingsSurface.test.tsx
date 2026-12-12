@@ -7,7 +7,7 @@
  * launch with that value shows it chosen. Driven through the real window.
  */
 import { afterEach, describe, expect, it } from "vitest";
-import { act, fireEvent, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { HOTKEYS, platformKey } from "../../hotkeys";
 import i18n from "../../i18n";
 import { THEMES } from "../../themes";
@@ -59,18 +59,29 @@ describe("the on-and-off rows", () => {
 
   it.each(TOGGLES)("%s saves %s", async (labelKey, key, startsOn) => {
     const { store } = await inSettings({ [key]: startsOn });
-    fireEvent.click(within(row(labelKey)).getByRole("button"));
+    fireEvent.click(within(row(labelKey)).getByRole("switch"));
     await waitFor(() => expect(store.values.get(key)).toBe(!startsOn));
   });
 
   it.each(TOGGLES)("%s shows %s back", async (labelKey, key) => {
     await inSettings({ [key]: false });
-    expect(isChosen(within(row(labelKey)).getByRole("button"))).toBe(false);
+    expect(isChosen(within(row(labelKey)).getByRole("switch"))).toBe(false);
   });
 
   it.each(TOGGLES)("%s shows %s back on", async (labelKey, key) => {
     await inSettings({ [key]: true });
-    expect(isChosen(within(row(labelKey)).getByRole("button"))).toBe(true);
+    expect(isChosen(within(row(labelKey)).getByRole("switch"))).toBe(true);
+  });
+
+  // w3-polish2 #18: a screen reader heard "Off, button". Each is a switch,
+  // named by its row's label, that says whether it is on.
+  it.each(TOGGLES)("%s is a switch named by its row, checked as %s is", async (labelKey, key) => {
+    await inSettings({ [key]: true });
+    const sw = screen.getByRole("switch", { name: t(labelKey) });
+    expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(sw.hasAttribute("aria-pressed")).toBe(false);
+    fireEvent.click(sw);
+    await waitFor(() => expect(screen.getByRole("switch", { name: t(labelKey) }).getAttribute("aria-checked")).toBe("false"));
   });
 });
 
@@ -145,13 +156,13 @@ describe("the brain", () => {
 describe("the window rows go to Rust, which saves them (STG-06, WID-16)", () => {
   it("always on top", async () => {
     await inSettings();
-    fireEvent.click(within(row("settings.general.alwaysOnTop")).getByRole("button"));
+    fireEvent.click(within(row("settings.general.alwaysOnTop")).getByRole("switch"));
     await waitFor(() => expect(wasInvoked("set_always_on_top")).toBe(true));
   });
 
   it("the widget's always on top", async () => {
     await inSettings();
-    fireEvent.click(within(row("settings.widget.alwaysOnTop", "settings.widget.title")).getByRole("button"));
+    fireEvent.click(within(row("settings.widget.alwaysOnTop", "settings.widget.title")).getByRole("switch"));
     await waitFor(() => expect(wasInvoked("set_widget_always_on_top")).toBe(true));
   });
 
@@ -196,7 +207,7 @@ describe("the language (I18-*)", () => {
 describe("Songs", () => {
   it("catching downloads saves under its own key", async () => {
     const { store } = await inSettings({ songsDownloadWatch: { enabled: true } });
-    fireEvent.click(within(row("settings.songs.catchDownloads")).getByRole("button"));
+    fireEvent.click(within(row("settings.songs.catchDownloads")).getByRole("switch"));
     await waitFor(() =>
       expect(store.values.get("songsDownloadWatch")).toMatchObject({ enabled: false }),
     );
@@ -213,10 +224,22 @@ describe("Devices", () => {
     for (const key of [
       "settings.devices.audioOutput",
       "settings.devices.audioInput",
+      "settings.devices.clickSound",
       "settings.devices.midi",
     ]) {
       expect(section.textContent).toContain(t(key));
     }
+  });
+
+  // w3-setup E1: the click's sound has a home in Settings, and it is the
+  // engine's own value (the Metronome's chip writes the same one).
+  it("chooses the click's sound, through the engine", async () => {
+    await inSettings();
+    const row = document.querySelector<HTMLElement>("#settings-click-sound")!;
+    expect(row).toBeTruthy();
+    fireEvent.click(within(row).getByRole("button", { expanded: false }));
+    fireEvent.click(within(row).getByRole("option", { name: /Wood/ }));
+    await waitFor(() => expect(wasInvoked("set_sound_type", { soundType: "wood" })).toBe(true));
   });
 
   it("can open the input test from here", async () => {

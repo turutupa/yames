@@ -1157,10 +1157,13 @@ impl TimingAnalyzer {
         // that should have been hits classed as outside-window.
         //
         // We buffer beats here instead of consuming them immediately.
-        // Each loop iteration moves only the beats whose
+        // Each loop iteration releases only the beats whose
         // `ts_ns + matching_window + onset_pipeline_latency` deadline
-        // has passed — by which point any onset the user intended for
-        // that beat has reached `pending_onsets`.
+        // (`tick_release_ns`) has passed — by which point, on any rig
+        // whose lag is 30 ms or so, any onset the user intended for that
+        // beat has reached `pending_onsets`. On a slower rig the PAIRING
+        // waits longer still (`awaiting_match`, card #158); the release
+        // itself does not move.
         let mut held_beats: Vec<BeatTick> = Vec::with_capacity(8);
         // Roadmap 1.3 — the positions the engine never clicked but the
         // player is playing to: 16ths over a quarter click, triplets
@@ -1172,14 +1175,60 @@ impl TimingAnalyzer {
         // whose grid has since been abandoned can be dropped instead of
         // scored against a rhythm nobody is playing any more.
         let mut held_virtual: Vec<(BeatTick, u8)> = Vec::with_capacity(8);
-        // Headroom above the per-beat matching window. Covers the
-        // worst-case onset-detector pipeline latency: FFT hop = 10ms
-        // (50% overlap of 1024-sample FFT at 48kHz) + 1–2 hops of
-        // decision smoothing + audio driver buffering. 30ms is a
-        // conservative cap that still leaves plenty of room for the
-        // matcher to react before the next beat arrives (smallest
-        // realistic interval at 200 BPM 16ths = 75ms).
-        const ONSET_PIPELINE_LATENCY_NS: u64 = 30_000_000;
+        // Card #158 — a released tick (above: `tick_release_ns`, 30 ms past
+        // its window, as it always was) has done everything that does not
+        // need a note to have arrived: the inference's refit, the tempo the
+        // detector is told, the Take's beat map and live verdicts, the
+        // invention of the positions nobody clicked. Its PAIRING then waits
+        // here as well, on a rig whose stored lag says its notes arrive
+        // later than that (`held_tick_extra_wait_ns`), in release order.
+        // With no extra wait every tick queued is due in the pass that
+        // queued it, which is the sequence wave3 ran. Each entry carries
+        // what the release pass read of the inference (`HeldForPairing`):
+        // the pairing uses that, as wave3's same-pass pairing did.
+        let mut awaiting_match: VecDeque<HeldForPairing> = VecDeque::with_capacity(16);
+        // The extra applies to a rig's acoustic notes only: while a strict
+        // majority of the onsets heard so far, over at most the last eight,
+        // were acoustic. The first onset being acoustic turns it on at once
+        // (a guitar's first note on a slow rig is still too late for its own
+        // tick, which was paired before the note arrived; the second note
+        // on waits). A MIDI session keeps today's wait: one bleed onset
+        // among MIDI notes is a minority, and a MIDI instrument the
+        // microphone also hears (one MIDI and one acoustic onset a note) is
+        // half, not more. The input's kind is not known when the analyzer
+        // starts: audio and MIDI are both listened to.
+        let mut recent_onsets_acoustic: VecDeque<bool> = VecDeque::with_capacity(RECENT_ONSETS_KINDS + 1);
+        // Whether each entry of `calibration_offsets` is a real matched
+        // acoustic note (not the cache's seed, not MIDI): once all sixteen
+        // are, the running figure can only lower the stored one
+        // (`held_tick_extra_wait_ns`).
+        let mut calibration_acoustic: VecDeque<bool> = VecDeque::with_capacity(calibration_window + 1);
+        for _ in 0..calibration_offsets.len() {
+            calibration_acoustic.push_back(false);
+        }
+        // How long the last matched note's tick waited in
+        // `awaiting_match`: when it was scored is that much later than a
+        // fast rig scores it, and the resting check takes it back off.
+        let mut last_match_waited_ns: u64 = 0;
+        // A close (settings change, `close_open_segment`, a listen demo)
+        // takes the segment at the top of a pass. Ticks still waiting to be
+        // paired then are ones wave3 had already scored into it: a pass
+        // that finds a close asked for and ticks waiting pairs them (with
+        // what has arrived) and nothing else, and the close is handled at
+        // the top of the pass straight after, with no sleep between. Every
+        // tick logged before a close pairs at its release from then on, as
+        // wave3 paired it (`pair_at_release_through`): the coach reads the
+        // closed segment a fixed 100 ms after a stop.
+        let mut pair_at_release_through: u64 = 0;
+        let mut just_flushed = false;
+        // The three close flags, taken once at the top of each pass and
+        // consumed by their handlers, so that the pass that decides whether
+        // ticks are flushed first is deciding on exactly the closes it will
+        // handle. Locals of this session's loop: a new session's loop starts
+        // with none.
+        let mut pending_settings = false;
+        let mut pending_user_close = false;
+        let mut pending_demo_close = false;
 
         // ─── Grid correlation ──────────────────────────────────────
         // Track recent onset timestamps to measure alignment with the
@@ -1234,7 +1283,9 @@ impl TimingAnalyzer {
         // beats to silently drop. The `if stopping { break; }` at the
         // bottom of the body is what actually terminates the thread.
         loop {
-            thread::sleep(Duration::from_millis(5));
+            if !just_flushed {
+                thread::sleep(Duration::from_millis(5));
+            }
             let stopping = !alive.load(Ordering::SeqCst);
             // The session's estimate of the rig's lag, when it has grown
             // enough since it was last handed over. Here, not at the bottom:
@@ -1276,6 +1327,20 @@ impl TimingAnalyzer {
             // whose click stopped must stop counting as one.
             take_watch.tell(schedule_run.is_some(), std::time::Instant::now());
 
+            // Card #158 — a close asked for while ticks wait to be paired:
+            // this pass pairs them (and nothing else), the next handles the
+            // close. The flags are taken here, once a pass; a flag raised
+            // after this is the next pass's.
+            pending_settings |= settings_changed.swap(false, Ordering::SeqCst);
+            pending_user_close |= close_segment_now.swap(false, Ordering::SeqCst);
+            pending_demo_close |= demo_close_now.swap(false, Ordering::SeqCst);
+            let close_asked = pending_settings || pending_user_close || pending_demo_close;
+            if close_asked {
+                pair_at_release_through = pair_at_release_through.max(crate::clock::now_ns());
+            }
+            let flush_pass = close_asked && !awaiting_match.is_empty();
+            just_flushed = flush_pass;
+
             // D4 — Signal A poll. If the JS layer called
             // `notify_settings_change`, close the open segment with
             // reason `SettingsChange` and clear local accumulators so
@@ -1289,7 +1354,7 @@ impl TimingAnalyzer {
             // accumulator: dropping it (the pre-fix behaviour) meant
             // every bar played before a tempo/meter tweak vanished from
             // the session log and the final report.
-            if settings_changed.swap(false, Ordering::SeqCst) {
+            if !flush_pass && std::mem::take(&mut pending_settings) {
                 if let Some(mut seg) = segment.take() {
                     // No event carries this close: nothing to analyse (L2).
                     seg.free_play.clear();
@@ -1325,7 +1390,7 @@ impl TimingAnalyzer {
             // `getSessionReport()` returns the IC/GA formula score instead
             // of the legacy-formula fallback. Activity state is preserved
             // (player can resume after the report is shown).
-            if close_segment_now.swap(false, Ordering::SeqCst) {
+            if !flush_pass && std::mem::take(&mut pending_user_close) {
                 // The run is graded only if it is still the schedule loaded
                 // now. A `clear_score_schedule` (a listen demo's, or the next
                 // Take's load) landing between the pick-up above and this
@@ -1364,7 +1429,7 @@ impl TimingAnalyzer {
             // ends here, scored and kept like a settings change (no UI event,
             // `emit_ui = false`), and the next one opens fresh after it.
             // Nothing of a schedule is graded: the demo cleared it.
-            if demo_close_now.swap(false, Ordering::SeqCst) {
+            if !flush_pass && std::mem::take(&mut pending_demo_close) {
                 if let Some(mut seg) = segment.take() {
                     // No event carries this close: nothing to analyse (L2).
                     seg.free_play.clear();
@@ -1388,8 +1453,9 @@ impl TimingAnalyzer {
                 }
             }
 
-            // Drain new onsets into pending buffer
-            {
+            // Drain new onsets into pending buffer (not in a pass that only
+            // pairs the ticks waiting before a close: card #158).
+            if !flush_pass {
                 let mut log = onset_log.lock().unwrap();
                 // Snapshot wall-clock + monotonic NS together so we
                 // can convert each onset's `ts_ns` to wall-clock ms
@@ -1437,6 +1503,10 @@ impl TimingAnalyzer {
                     if onset.rhythm_ts_ns.is_some() {
                         lag_evidence.heard(onset.ts_ns);
                     }
+                    if recent_onsets_acoustic.len() == RECENT_ONSETS_KINDS {
+                        recent_onsets_acoustic.pop_front();
+                    }
+                    recent_onsets_acoustic.push_back(onset.rhythm_ts_ns.is_some());
                     // D3b — count every observed onset against the
                     // active segment. Matched ones are bumped on the
                     // matching path; the difference is "spurious".
@@ -1464,7 +1534,7 @@ impl TimingAnalyzer {
             // Drain new beats into the held buffer. We process them
             // below only once the onset-arrival deadline has passed —
             // see `ONSET_PIPELINE_LATENCY_NS` above for the rationale.
-            {
+            if !flush_pass {
                 let mut log = beat_log.lock().unwrap();
                 held_beats.extend(log.drain(..));
             }
@@ -1479,17 +1549,12 @@ impl TimingAnalyzer {
             let now_ns = crate::clock::now_ns();
             let mut beats: Vec<BeatTick> = Vec::with_capacity(held_beats.len());
             held_beats.retain(|b| {
-                let window_ns =
-                    (tempo_aware_window_ms(b.expected_interval_ms) * 1_000_000.0) as u64;
-                let deadline_ns = b
-                    .ts_ns
-                    .saturating_add(window_ns)
-                    .saturating_add(ONSET_PIPELINE_LATENCY_NS);
+                let deadline_ns = tick_release_ns(b, 0);
                 // On stop, force-flush every remaining beat so the
                 // last 1–2 beats of a session aren't silently dropped
                 // (their deadline may sit a few tens of ms in the
                 // future when the user presses End Session).
-                if stopping || now_ns >= deadline_ns {
+                if !flush_pass && (stopping || now_ns >= deadline_ns) {
                     beats.push(b.clone());
                     false // remove from held
                 } else {
@@ -1503,13 +1568,8 @@ impl TimingAnalyzer {
             // have refreshed the inference.
             let mut virtual_due: Vec<(BeatTick, u8)> = Vec::new();
             held_virtual.retain(|(b, d)| {
-                let window_ns =
-                    (tempo_aware_window_ms(b.expected_interval_ms) * 1_000_000.0) as u64;
-                let deadline_ns = b
-                    .ts_ns
-                    .saturating_add(window_ns)
-                    .saturating_add(ONSET_PIPELINE_LATENCY_NS);
-                if stopping || now_ns >= deadline_ns {
+                let deadline_ns = tick_release_ns(b, 0);
+                if !flush_pass && (stopping || now_ns >= deadline_ns) {
                     virtual_due.push((b.clone(), *d));
                     false
                 } else {
@@ -1517,7 +1577,29 @@ impl TimingAnalyzer {
                 }
             });
 
-            if beats.is_empty() && virtual_due.is_empty() {
+            // Card #158 — this pass's wait past the release, for pairing.
+            // One figure for every tick waiting, so what leaves is always
+            // the oldest of them: a prefix in time, whether the figure has
+            // gone up or down since the last pass.
+            let acoustic_rig =
+                recent_onsets_acoustic.iter().filter(|&&acoustic| acoustic).count() * 2 > recent_onsets_acoustic.len();
+            let extra_wait_ns = if acoustic_rig {
+                let running_is_the_rigs = calibration_acoustic.len() == calibration_window
+                    && calibration_acoustic.iter().all(|&acoustic| acoustic);
+                held_tick_extra_wait_ns(
+                    initial_calibration_offset_ms,
+                    running_is_the_rigs.then_some(calibration_offset_ms),
+                )
+            } else {
+                0
+            };
+            let pairing_due = |held: &HeldForPairing| {
+                stopping
+                    || held.tick.ts_ns <= pair_at_release_through
+                    || now_ns >= tick_release_ns(&held.tick, extra_wait_ns)
+            };
+            let released_any = !beats.is_empty() || !virtual_due.is_empty();
+            if !released_any && !awaiting_match.front().is_some_and(&pairing_due) {
                 // When stopping with nothing left to flush, exit cleanly.
                 // Without this, stop() called on an empty session hangs:
                 // the outer `loop` never reaches the `if stopping { break; }`
@@ -1527,202 +1609,250 @@ impl TimingAnalyzer {
                 }
                 continue;
             }
+            // The wall clock this pass reads beats against (telemetry, the
+            // Take's beat map): taken where wave3 took it on a pass that
+            // released ticks, and before the pairing on one that did not.
+            let mut beat_base: Option<(u64, u64)> = None;
 
-            // Path B — refresh rhythm-inference state from the latest
-            // audible beat tick (downbeat anchor + interval +
-            // subdivision_total) and re-run the divisor selection. Must
-            // happen BEFORE the per-beat match loop so `is_active_tick`
-            // decisions reflect the freshest fit. Virtual ticks are
-            // deliberately not a reference: they are derived from the
-            // click, so feeding them back in would be the inference
-            // reading its own output.
-            if let Some(latest_beat) = beats.last() {
-                rhythm_inference.update_reference(latest_beat);
-            }
-            // A cache given up by the matcher in the last pass: the grid
-            // restarts here, between passes (`GridLag::take_restart`).
-            if let Some(later_ns) = grid_lag.take_restart() {
-                rhythm_inference.restart_on_a_later_clock(later_ns);
-            }
-            rhythm_inference.refit();
-            // A cached lag that has locked a finer grid than the same notes
-            // need without it, or keeps off every grid notes that sit on one
-            // without it, is given up (`GridLag`), and the window is read
-            // again on the fallback's clock.
-            if let Some(later_ns) = grid_lag.overruled_by_the_window(&rhythm_inference) {
-                rhythm_inference.restart_on_a_later_clock(later_ns);
+            // Card #158 — everything from here to the pairing runs as ticks
+            // are RELEASED, whatever the rig's lag: it needs no note.
+            if released_any {
+                // Path B — refresh rhythm-inference state from the latest
+                // audible beat tick (downbeat anchor + interval +
+                // subdivision_total) and re-run the divisor selection. Must
+                // happen BEFORE the per-beat match loop so `is_active_tick`
+                // decisions reflect the freshest fit. Virtual ticks are
+                // deliberately not a reference: they are derived from the
+                // click, so feeding them back in would be the inference
+                // reading its own output.
+                if let Some(latest_beat) = beats.last() {
+                    rhythm_inference.update_reference(latest_beat);
+                }
+                // A cache given up by the matcher in the last pass: the grid
+                // restarts here, between passes (`GridLag::take_restart`).
+                if let Some(later_ns) = grid_lag.take_restart() {
+                    rhythm_inference.restart_on_a_later_clock(later_ns);
+                }
                 rhythm_inference.refit();
-            }
-            // The clicks of this pass, and the grid scored from them, for
-            // the session's evidence of the rig's lag (`lag_evidence`).
-            for click in beats.iter().filter(|b| b.subdivision_index == 0) {
-                lag_evidence.tick(
-                    click.ts_ns,
-                    click.expected_interval_ms,
-                    rhythm_inference.effective_interval_ms(click.expected_interval_ms),
-                );
-            }
-
-            // Roadmap 1.3 — tell the onset detector what the player is
-            // playing, so its refractory stops being the click's. Only
-            // once the inference has actually locked: an unlocked
-            // divisor is the user's click setting echoed back, which is
-            // what the detector already reads for itself.
-            if let Some(ctx) = tempo_ctx.as_ref() {
-                let quarter_ms = rhythm_inference.last_beat_interval_ms();
-                // Roadmap 2.4 — with a score loaded the schedule's own
-                // smallest gap wins outright. The score knows what is
-                // about to be played; the inference can only work out
-                // what already has been, and it needs eight onsets to
-                // do even that. There is no cold start when the
-                // material is known.
-                let from_schedule = schedule_run
-                    .as_ref()
-                    .filter(|_| quarter_ms > 0.0)
-                    .and_then(|run| run.smallest_gap_ms(quarter_ms));
-                ctx.set_known_score(from_schedule.is_some());
-                if let Some(gap_ms) = from_schedule {
-                    ctx.set_played_interval_ms(Some(gap_ms as f32));
-                } else if rhythm_inference.is_locked() && quarter_ms > 0.0 {
-                    let played = rhythm_inference.effective_interval_ms(quarter_ms);
-                    ctx.set_played_interval_ms(Some(played as f32));
-                } else {
-                    ctx.set_played_interval_ms(None);
+                // A cached lag that has locked a finer grid than the same notes
+                // need without it, or keeps off every grid notes that sit on one
+                // without it, is given up (`GridLag`), and the window is read
+                // again on the fallback's clock.
+                if let Some(later_ns) = grid_lag.overruled_by_the_window(&rhythm_inference) {
+                    rhythm_inference.restart_on_a_later_clock(later_ns);
+                    rhythm_inference.refit();
                 }
-            }
-
-            // Roadmap 1.3 — invent this pass's missing grid positions.
-            // One quarter anchor (`subdivision_index == 0`) fans out to
-            // the positions `virtual_tick_offsets` says the click does
-            // not already cover. Generating from the anchor rather than
-            // from every tick is what keeps this exactly once per
-            // quarter whatever the click is set to.
-            {
-                let divisor = rhythm_inference.current_divisor();
-                for anchor in beats.iter().filter(|b| b.subdivision_index == 0) {
-                    if anchor.expected_interval_ms <= 0.0 {
-                        continue;
-                    }
-                    let offsets = virtual_tick_offsets(anchor.subdivision_total, divisor);
-                    let step_ns =
-                        ((anchor.expected_interval_ms * 1_000_000.0) / divisor as f64) as u64;
-                    for &j in &offsets {
-                        let mut tick = anchor.clone();
-                        tick.ts_ns = anchor.ts_ns.saturating_add(step_ns * j as u64);
-                        // A position nobody clicked is never the top of
-                        // a bar, and never the quarter the grace
-                        // counter counts down.
-                        tick.is_downbeat = false;
-                        tick.subdivision_index = j;
-                        held_virtual.push((tick, divisor));
-                    }
+                // The clicks of this pass, and the grid scored from them, for
+                // the session's evidence of the rig's lag (`lag_evidence`).
+                for click in beats.iter().filter(|b| b.subdivision_index == 0) {
+                    lag_evidence.tick(
+                        click.ts_ns,
+                        click.expected_interval_ms,
+                        rhythm_inference.effective_interval_ms(click.expected_interval_ms),
+                    );
                 }
-            }
 
-            // The scored grid for this pass: audible ticks and the
-            // invented ones, in time order. `None` = a tick the engine
-            // really played; `Some(d)` = one this analyzer invented for
-            // divisor `d`.
-            let mut scored: Vec<(BeatTick, Option<u8>)> =
-                Vec::with_capacity(beats.len() + virtual_due.len());
-            scored.extend(beats.iter().cloned().map(|b| (b, None)));
-            scored.extend(virtual_due.into_iter().map(|(b, d)| (b, Some(d))));
-            scored.sort_by_key(|(b, _)| b.ts_ns);
-
-            // Path B — surface lock-state / divisor changes to the JS
-            // layer so the coach card can render the "Tracking 16ths"
-            // caption. Debounced via `last_surfaced_divisor` /
-            // `last_surfaced_lock_state` so the callback only fires when
-            // the user-visible state ACTUALLY changes — not on every
-            // refit pass (which runs every 5ms).
-            let current_divisor = rhythm_inference.current_divisor();
-            let current_locked = rhythm_inference.is_locked();
-
-            // The density cap for this pass. The grid being scored
-            // decides it: a loaded score says how many notes a beat was
-            // written to hold, and without one the locked divisor is
-            // the same question answered from what has been played.
-            // Constant for the whole pass because both inputs are —
-            // the refit above is the last thing that moves the divisor.
-            let onset_cap_this_pass = onsets_per_quarter_cap(
-                profile.max_onsets_per_beat,
-                schedule_run
-                    .as_ref()
-                    .map(|run| run.densest_quarter())
-                    .unwrap_or(current_divisor as u32),
-            );
-            if Some(current_divisor) != last_surfaced_divisor
-                || current_locked != last_surfaced_lock_state
-            {
-                last_surfaced_divisor = Some(current_divisor);
-                last_surfaced_lock_state = current_locked;
-                on_inferred_grid(InferredGridChanged {
-                    divisor: current_divisor,
-                    locked: current_locked,
-                    confidence: rhythm_inference.confidence(),
-                });
-            }
-
-            // Snapshot wall + monotonic NS so we can convert beat
-            // timestamps to wall-clock ms for the telemetry log. Same
-            // sampling pattern as the onset-drain path above.
-            let beat_base_wall_ms = now_wall_ms();
-            let beat_base_ns = crate::clock::now_ns();
-
-            // Roadmap 2.4 — where the quarter notes actually fell. This
-            // is the beat map the schedule's beat positions are turned
-            // into times through, and it is the only source for that:
-            // a tempo step at a bar line, a speed ramp and the drift of
-            // a real audio clock are all in here and in no BPM. Only
-            // audible quarter anchors count — a position the analyzer
-            // invented is derived from these and would be circular.
-            // Recorded before the activity and grace gates below, which
-            // are about whether a NOTE is scored, not about whether a
-            // beat happened.
-            if let Some(run) = schedule_run.as_mut() {
-                let counting_in = !run.has_started();
-                if beats.iter().any(|b| b.subdivision_index == 0) {
-                    take_watch.quarter(std::time::Instant::now());
-                }
-                for beat in beats.iter().filter(|b| b.subdivision_index == 0) {
-                    let wall = ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns) as f64;
-                    if run.uses_song_clock() {
-                        if let Some((tick, pass, buffer_ns)) = beat.song_position {
-                            run.note_song_beat(tick, pass, buffer_ns, wall, beat.bar_beat, beat.beats_per_bar.into());
-                        }
+                // Roadmap 1.3 — tell the onset detector what the player is
+                // playing, so its refractory stops being the click's. Only
+                // once the inference has actually locked: an unlocked
+                // divisor is the user's click setting echoed back, which is
+                // what the detector already reads for itself.
+                if let Some(ctx) = tempo_ctx.as_ref() {
+                    let quarter_ms = rhythm_inference.last_beat_interval_ms();
+                    // Roadmap 2.4 — with a score loaded the schedule's own
+                    // smallest gap wins outright. The score knows what is
+                    // about to be played; the inference can only work out
+                    // what already has been, and it needs eight onsets to
+                    // do even that. There is no cold start when the
+                    // material is known.
+                    let from_schedule = schedule_run
+                        .as_ref()
+                        .filter(|_| quarter_ms > 0.0)
+                        .and_then(|run| run.smallest_gap_ms(quarter_ms));
+                    ctx.set_known_score(from_schedule.is_some());
+                    if let Some(gap_ms) = from_schedule {
+                        ctx.set_played_interval_ms(Some(gap_ms as f32));
+                    } else if rhythm_inference.is_locked() && quarter_ms > 0.0 {
+                        let played = rhythm_inference.effective_interval_ms(quarter_ms);
+                        ctx.set_played_interval_ms(Some(played as f32));
                     } else {
-                        run.note_quarter_in_bar(beat.is_downbeat, wall, beat.beats_per_bar.into());
+                        ctx.set_played_interval_ms(None);
                     }
                 }
-                // The Take starts here, at its first downbeat. A MIDI note
-                // from before it (a keyboard tried out on the ready screen,
-                // or through the count-in) is not a note of this Take.
-                if counting_in && run.has_started() {
-                    notes.midi_seen.store(false, Ordering::Release);
+
+                // Roadmap 1.3 — invent this pass's missing grid positions.
+                // One quarter anchor (`subdivision_index == 0`) fans out to
+                // the positions `virtual_tick_offsets` says the click does
+                // not already cover. Generating from the anchor rather than
+                // from every tick is what keeps this exactly once per
+                // quarter whatever the click is set to.
+                {
+                    let divisor = rhythm_inference.current_divisor();
+                    for anchor in beats.iter().filter(|b| b.subdivision_index == 0) {
+                        if anchor.expected_interval_ms <= 0.0 {
+                            continue;
+                        }
+                        let offsets = virtual_tick_offsets(anchor.subdivision_total, divisor);
+                        let step_ns =
+                            ((anchor.expected_interval_ms * 1_000_000.0) / divisor as f64) as u64;
+                        for &j in &offsets {
+                            let mut tick = anchor.clone();
+                            tick.ts_ns = anchor.ts_ns.saturating_add(step_ns * j as u64);
+                            // A position nobody clicked is never the top of
+                            // a bar, and never the quarter the grace
+                            // counter counts down.
+                            tick.is_downbeat = false;
+                            tick.subdivision_index = j;
+                            held_virtual.push((tick, divisor));
+                        }
+                    }
                 }
 
-                // `plans/SONGS.md` A7 — and say what can be said about the
-                // notes already played. On the analyzer's own thread, from
-                // the loop that is already matching onsets to beats: the
-                // audio callback does not know this exists.
-                //
-                // AFTER the beat map is fed, because an onset on the quarter
-                // that just landed is settled by the same sweep that learns
-                // where that quarter fell. Before it, every verdict would
-                // wait for the following pass of this loop.
-                //
-                // With no schedule loaded this block does not run at all,
-                // which is what makes free play emit nothing.
-                live_verdicts.clear();
-                run.settle(beat_base_wall_ms as f64, &mut live_verdicts);
-                for verdict in live_verdicts.iter().copied() {
-                    on_score_onset(verdict);
+                // The scored grid for this pass: audible ticks and the
+                // invented ones, in time order. `None` = a tick the engine
+                // really played; `Some(d)` = one this analyzer invented for
+                // divisor `d`.
+                let mut scored: Vec<(BeatTick, Option<u8>)> =
+                    Vec::with_capacity(beats.len() + virtual_due.len());
+                scored.extend(beats.iter().cloned().map(|b| (b, None)));
+                scored.extend(virtual_due.into_iter().map(|(b, d)| (b, Some(d))));
+                scored.sort_by_key(|(b, _)| b.ts_ns);
+
+                // Path B — surface lock-state / divisor changes to the JS
+                // layer so the coach card can render the "Tracking 16ths"
+                // caption. Debounced via `last_surfaced_divisor` /
+                // `last_surfaced_lock_state` so the callback only fires when
+                // the user-visible state ACTUALLY changes — not on every
+                // refit pass (which runs every 5ms).
+                let current_divisor = rhythm_inference.current_divisor();
+                let current_locked = rhythm_inference.is_locked();
+
+                // The density cap for this pass. The grid being scored
+                // decides it: a loaded score says how many notes a beat was
+                // written to hold, and without one the locked divisor is
+                // the same question answered from what has been played.
+                // Constant for the whole pass because both inputs are —
+                // the refit above is the last thing that moves the divisor.
+                let onset_cap_this_pass = onsets_per_quarter_cap(
+                    profile.max_onsets_per_beat,
+                    schedule_run
+                        .as_ref()
+                        .map(|run| run.densest_quarter())
+                        .unwrap_or(current_divisor as u32),
+                );
+                if Some(current_divisor) != last_surfaced_divisor
+                    || current_locked != last_surfaced_lock_state
+                {
+                    last_surfaced_divisor = Some(current_divisor);
+                    last_surfaced_lock_state = current_locked;
+                    on_inferred_grid(InferredGridChanged {
+                        divisor: current_divisor,
+                        locked: current_locked,
+                        confidence: rhythm_inference.confidence(),
+                    });
+                }
+
+                // Snapshot wall + monotonic NS so we can convert beat
+                // timestamps to wall-clock ms for the telemetry log. Same
+                // sampling pattern as the onset-drain path above.
+                let beat_base_wall_ms = now_wall_ms();
+                let beat_base_ns = crate::clock::now_ns();
+                beat_base = Some((beat_base_wall_ms, beat_base_ns));
+
+                // Roadmap 2.4 — where the quarter notes actually fell. This
+                // is the beat map the schedule's beat positions are turned
+                // into times through, and it is the only source for that:
+                // a tempo step at a bar line, a speed ramp and the drift of
+                // a real audio clock are all in here and in no BPM. Only
+                // audible quarter anchors count — a position the analyzer
+                // invented is derived from these and would be circular.
+                // Recorded before the activity and grace gates below, which
+                // are about whether a NOTE is scored, not about whether a
+                // beat happened.
+                if let Some(run) = schedule_run.as_mut() {
+                    let counting_in = !run.has_started();
+                    if beats.iter().any(|b| b.subdivision_index == 0) {
+                        take_watch.quarter(std::time::Instant::now());
+                    }
+                    for beat in beats.iter().filter(|b| b.subdivision_index == 0) {
+                        let wall = ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns) as f64;
+                        if run.uses_song_clock() {
+                            if let Some((tick, pass, buffer_ns)) = beat.song_position {
+                                run.note_song_beat(tick, pass, buffer_ns, wall, beat.bar_beat, beat.beats_per_bar.into());
+                            }
+                        } else {
+                            run.note_quarter_in_bar(beat.is_downbeat, wall, beat.beats_per_bar.into());
+                        }
+                    }
+                    // The Take starts here, at its first downbeat. A MIDI note
+                    // from before it (a keyboard tried out on the ready screen,
+                    // or through the count-in) is not a note of this Take.
+                    if counting_in && run.has_started() {
+                        notes.midi_seen.store(false, Ordering::Release);
+                    }
+
+                    // `plans/SONGS.md` A7 — and say what can be said about the
+                    // notes already played. On the analyzer's own thread, from
+                    // the loop that is already matching onsets to beats: the
+                    // audio callback does not know this exists.
+                    //
+                    // AFTER the beat map is fed, because an onset on the quarter
+                    // that just landed is settled by the same sweep that learns
+                    // where that quarter fell. Before it, every verdict would
+                    // wait for the following pass of this loop.
+                    //
+                    // With no schedule loaded this block does not run at all,
+                    // which is what makes free play emit nothing.
+                    live_verdicts.clear();
+                    run.settle(beat_base_wall_ms as f64, &mut live_verdicts);
+                    for verdict in live_verdicts.iter().copied() {
+                        on_score_onset(verdict);
+                    }
+                }
+
+                // What wave3's pairing in this same pass would have read.
+                for (tick, invented_for) in scored {
+                    let on_the_grid = match invented_for {
+                        Some(d) => d == current_divisor,
+                        None => rhythm_inference.is_active_tick(&tick),
+                    };
+                    let effective_interval_ms = rhythm_inference.effective_interval_ms(tick.expected_interval_ms);
+                    awaiting_match.push_back(HeldForPairing {
+                        tick,
+                        invented_for,
+                        queued_ns: now_ns,
+                        on_the_grid,
+                        effective_interval_ms,
+                        onset_cap: onset_cap_this_pass,
+                        locked: current_locked,
+                    });
                 }
             }
+
+            // Card #158 — the ticks whose pairing is due: in release order,
+            // the oldest first, while the oldest is due.
+            let mut scored_now: Vec<(HeldForPairing, u64)> = Vec::new();
+            while awaiting_match.front().is_some_and(&pairing_due) {
+                let held = awaiting_match.pop_front().unwrap();
+                let waited_ns = now_ns.saturating_sub(held.queued_ns);
+                scored_now.push((held, waited_ns));
+            }
+            if scored_now.is_empty() {
+                if stopping {
+                    break;
+                }
+                continue;
+            }
+            let (beat_base_wall_ms, beat_base_ns) =
+                beat_base.unwrap_or_else(|| (now_wall_ms(), crate::clock::now_ns()));
+            // The latest real tick scored this pass: what the grid
+            // correlation and the spurious-onset prune go by.
+            let latest_scored_beat: Option<BeatTick> =
+                scored_now.iter().rev().find(|(held, _)| held.invented_for.is_none()).map(|(held, _)| held.tick.clone());
 
             // Match each beat to the closest onset within the window
-            for (beat, virtual_for) in &scored {
-                let beat = &*beat;
+            for (held, waited_ns) in &scored_now {
+                let beat = &held.tick;
                 // Skip if already processed. Keyed on the monotonic
                 // `ts_ns` (NOT `beat_index`) so a metronome pause/resume
                 // inside one evaluation — which resets the engine's
@@ -1779,15 +1909,14 @@ impl TimingAnalyzer {
                 // a tick being invented and its deadline arriving, and
                 // scoring the leftovers of an abandoned grid would
                 // invent misses out of a rhythm change.
-                match virtual_for {
-                    Some(d) if *d != rhythm_inference.current_divisor() => continue,
-                    Some(_) => {}
-                    None => {
-                        if !rhythm_inference.is_active_tick(beat) {
-                            continue;
-                        }
-                    }
+                //
+                // Card #158 — both as the RELEASE pass read them
+                // (`HeldForPairing::on_the_grid`), which is the pass wave3
+                // paired in.
+                if !held.on_the_grid {
+                    continue;
                 }
+                let virtual_for = &held.invented_for;
 
                 // Push expected beat to telemetry. We log every beat
                 // the matcher actually processes — including grace
@@ -1864,8 +1993,7 @@ impl TimingAnalyzer {
                 // below (`perfect`/`good`/`ok`) then scale with that
                 // window, so classification stays calibrated to the
                 // grid the player is actually playing.
-                let effective_interval_ms =
-                    rhythm_inference.effective_interval_ms(beat.expected_interval_ms);
+                let effective_interval_ms = held.effective_interval_ms;
                 let window_ms = tempo_aware_window_ms(effective_interval_ms);
                 let beat_window_ns = (window_ms * 1_000_000.0) as u64;
                 let thresholds = window_thresholds(window_ms);
@@ -1956,7 +2084,7 @@ impl TimingAnalyzer {
                     // note is just over the cap. See `onsets_per_quarter_cap`
                     // for what the cap protects and why it is no longer the
                     // profile constant on its own.
-                    if onsets_this_quarter >= onset_cap_this_pass {
+                    if onsets_this_quarter >= held.onset_cap {
                         if let Some(seg) = segment.as_mut() {
                             seg.spurious_amplitudes.push(onset.amplitude);
                         }
@@ -1988,9 +2116,12 @@ impl TimingAnalyzer {
 
                     // Update calibration with raw offset
                     calibration_offsets.push_back(raw_offset_ms);
+                    calibration_acoustic.push_back(onset.rhythm_ts_ns.is_some());
                     while calibration_offsets.len() > calibration_window {
                         calibration_offsets.pop_front();
+                        calibration_acoustic.pop_front();
                     }
+                    last_match_waited_ns = *waited_ns;
                     calibration_offset_ms = running_median(&calibration_offsets);
                     // When the session's own matched notes say the cached lag
                     // is too high (`GridLag::disagrees_with`), the grid goes
@@ -2202,7 +2333,7 @@ impl TimingAnalyzer {
                         // within a phrase — it would inflate IC variance.
                         // Also mark a burst boundary so score_segment can
                         // compute per-burst IC instead of pooling all errors.
-                        if rhythm_inference.is_locked() {
+                        if held.locked {
                             if had_gap {
                                 // New burst: record split point at current
                                 // error count (cross-burst interval excluded).
@@ -2333,9 +2464,16 @@ impl TimingAnalyzer {
                                 // transitions every ~2s in a continuous playing session.
                                 let beat_wall_ms =
                                     ts_ns_to_wall_ms(beat.ts_ns, beat_base_wall_ms, beat_base_ns);
+                                // `last_onset_wall_ms` is when that note was
+                                // scored, which a stored lag holds later
+                                // (`extra_wait_ns`); taken back off here, so a
+                                // slow rig rests when a fast one does.
                                 let silence_ms = segment
                                     .as_ref()
-                                    .map(|seg| beat_wall_ms.saturating_sub(seg.last_onset_wall_ms))
+                                    .map(|seg| {
+                                        (beat_wall_ms + last_match_waited_ns / 1_000_000)
+                                            .saturating_sub(seg.last_onset_wall_ms)
+                                    })
                                     .unwrap_or(u64::MAX);
                                 if silence_ms >= RESTING_DEBOUNCE_MS {
                                     activity = Activity::Resting;
@@ -2502,7 +2640,7 @@ impl TimingAnalyzer {
             // Use the most recent beat's interval to define the grid.
             // Check each recent onset against the subdivision grid
             // (1, 2, 3, 4, 6 subdivisions of the beat interval).
-            if let Some(latest_beat) = beats.last() {
+            if let Some(latest_beat) = latest_scored_beat.as_ref() {
                 let interval_ns = (latest_beat.expected_interval_ms * 1_000_000.0) as u64;
                 if interval_ns > 0 && grid_onset_times.len() >= 4 {
                     grid_correlation = compute_grid_correlation(
@@ -2584,7 +2722,11 @@ impl TimingAnalyzer {
             // Prune old onsets that are too far in the past to match
             // any future beat. D3b — record the pruned ones as
             // spurious so onset_efficiency can penalize noodly play.
-            if let Some(latest_beat) = beats.last() {
+            // The cutoff is 200 ms before the latest tick SCORED (not the
+            // latest released: card #158), and every tick still waiting is
+            // later than that one, so however long the wait, a note is
+            // never pruned ahead of its own tick.
+            if let Some(latest_beat) = latest_scored_beat.as_ref() {
                 let cutoff = latest_beat.ts_ns.saturating_sub(match_window_ns);
                 // Collect telemetry indices for the pruned (spurious)
                 // onsets BEFORE we mutate the active segment / vec, so
@@ -2619,8 +2761,9 @@ impl TimingAnalyzer {
                 }
                 pending_onsets.retain(|(o, _)| o.ts_ns >= cutoff);
             }
-            // Exit the loop after the final flush iteration.
-            if stopping {
+            // Exit the loop after the final flush iteration (not after a
+            // pass that only paired before a close: the close comes next).
+            if stopping && !flush_pass {
                 break;
             }
         }
@@ -3670,6 +3813,120 @@ pub use crate::onset::REFRACTORY_SUBDIVISION_FACTOR;
 /// it reads it through. A fixture that reimplemented either would prove
 /// nothing about what ships.
 pub use crate::onset::{GateDecision, RefractoryGate, TempoContext};
+
+/// How long the live loop holds a tick past its matching window before it
+/// releases it, so that the notes meant for it have reached the loop. Covers
+/// the fastest acoustic rig there is (24.5 ms of detector delay, plus the
+/// input buffer and the loop's poll) and leaves room before the next tick
+/// (200 BPM sixteenths are 75 ms apart). A rig whose stored lag is well over
+/// this has its pairing held longer still ([`stored_lag_extra_wait_ns`]);
+/// no rig is released earlier.
+pub const ONSET_PIPELINE_LATENCY_NS: u64 = 30_000_000;
+/// How far over [`ONSET_PIPELINE_LATENCY_NS`] a stored lag must be before
+/// the pairing waits for any of it, ms (card #158). The stored figure is a
+/// median of the player's notes against the click: it carries the player's
+/// lean and the cache's own error (about 7 ms at p90), so a true 30 ms rig
+/// is often stored at 35 or 40. Rigs stored at 45 ms or under are let go
+/// exactly when they always were.
+pub const STORED_LAG_SLACK_MS: f64 = 15.0;
+/// The largest stored lag the pairing's wait follows, ms (card #158). The
+/// slowest rigs seen (Bluetooth, a big buffer) are 85 to 150 ms; a figure
+/// past this is clamped to it, so no stored figure can hold a tick's pairing
+/// more than 105 ms past today's wait.
+pub const STORED_LAG_WAIT_MAX_MS: f64 = 150.0;
+/// How far under the stored lag the session's own running calibration must
+/// sit before it lowers the wait, ms ([`held_tick_extra_wait_ns`]).
+pub const RUNNING_LAG_MARGIN_MS: f64 = 20.0;
+
+/// What the pairing waits for a tick's notes beyond its release
+/// ([`tick_release_ns`]) on a rig whose lag the calibration cache holds, ns
+/// (card #158).
+///
+/// A note's stamp is its rig's whole lag after it was played, and it is
+/// paired against `tick + calibration` inside the window: a note played `d`
+/// late on a rig `L` behind reaches the loop at `tick + L + d`, and the
+/// window takes it up to `d < window`. Paired at `tick + window + 30 ms`, a
+/// tick is gone before any note with `L + d > window + 30` arrives: on an 85
+/// to 150 ms rig, a loose player's latest notes were scored as missed.
+///
+/// `stored - 45 ms`, clamped to `0..=105`: the figure is the cache's (the one
+/// the session was started with), not the running 16-note median, which
+/// moves with the player. `None`, a figure of 45 ms or under
+/// ([`STORED_LAG_SLACK_MS`]), or one that is not a number: nothing extra,
+/// today's wait exactly. Over [`STORED_LAG_WAIT_MAX_MS`]: that much. Not
+/// bounded by tempo: the wait follows what the rig is behind, which is the
+/// same at any tempo, and a shorter bound at a fast tempo would lose exactly
+/// the notes this is for.
+pub fn stored_lag_extra_wait_ns(stored_lag_ms: Option<f64>) -> u64 {
+    let Some(ms) = stored_lag_ms.filter(|ms| ms.is_finite()) else {
+        return 0;
+    };
+    let extra_ms =
+        ms.min(STORED_LAG_WAIT_MAX_MS) - ONSET_PIPELINE_LATENCY_NS as f64 / 1e6 - STORED_LAG_SLACK_MS;
+    if extra_ms > 0.0 {
+        (extra_ms * 1e6) as u64
+    } else {
+        0
+    }
+}
+
+/// The pairing's wait for this pass, ns: [`stored_lag_extra_wait_ns`] of the
+/// stored lag, or of `running + 20 ms` where that is lower. `running_ms` is
+/// the session's running calibration, given only once it is made of sixteen
+/// real matched acoustic notes (not the cache's seed): a stored figure the
+/// rig no longer has (the same input name, wired now where it was Bluetooth)
+/// stops delaying it. It can only lower the wait: never above the stored
+/// figure's, and with no stored figure (or one that is not a number) it is
+/// 0 whatever the running figure says.
+pub fn held_tick_extra_wait_ns(stored_lag_ms: Option<f64>, running_ms: Option<f64>) -> u64 {
+    let Some(stored) = stored_lag_ms.filter(|ms| ms.is_finite()) else {
+        return 0;
+    };
+    let believed = match running_ms.filter(|ms| ms.is_finite()) {
+        Some(running) => stored.min(running + RUNNING_LAG_MARGIN_MS),
+        None => stored,
+    };
+    stored_lag_extra_wait_ns(Some(believed))
+}
+
+/// How many of the onsets last heard decide whether the rig's stored lag
+/// applies (card #158): a strict majority of them must be acoustic.
+const RECENT_ONSETS_KINDS: usize = 8;
+
+/// A released tick waiting to be paired (card #158), with what the release
+/// pass read of the rhythm inference, so that the pairing, a few passes
+/// later on a slow rig, uses what wave3's same-pass pairing used.
+#[derive(Debug, Clone)]
+struct HeldForPairing {
+    tick: BeatTick,
+    /// The divisor it was invented for; `None` for a tick the engine played.
+    invented_for: Option<u8>,
+    /// The pass time it was queued at (the resting check takes off what it
+    /// waited).
+    queued_ns: u64,
+    /// Scored at all: a real tick the inference calls active, an invented
+    /// one whose grid was still the one being played.
+    on_the_grid: bool,
+    /// The scored grid's step, ms (the matching window follows it).
+    effective_interval_ms: f64,
+    /// The density cap of the grid being scored.
+    onset_cap: u32,
+    /// Whether the inference had locked.
+    locked: bool,
+}
+
+/// When the live loop does something with a held tick, ns: its window and
+/// [`ONSET_PIPELINE_LATENCY_NS`] after it, and `extra_wait_ns` more
+/// ([`held_tick_extra_wait_ns`]). With 0 that is its release (everything
+/// that needs no note); with the pass's extra wait, its pairing. Real ticks
+/// and invented ones alike.
+pub fn tick_release_ns(tick: &BeatTick, extra_wait_ns: u64) -> u64 {
+    let window_ns = (tempo_aware_window_ms(tick.expected_interval_ms) * 1_000_000.0) as u64;
+    tick.ts_ns
+        .saturating_add(window_ns)
+        .saturating_add(ONSET_PIPELINE_LATENCY_NS)
+        .saturating_add(extra_wait_ns)
+}
 
 /// D3a — tempo-aware matching window in ms. The "right" window
 /// shrinks as beats get shorter so windows don't overlap at fast
@@ -8051,6 +8308,105 @@ mod tests {
             "the match list fell out of step with the expected beats"
         );
         notes
+    }
+
+    // ── Card #158: the held tick's wait follows the stored lag ──────
+    // The live, real-time halves of these rules are in
+    // `tests/live_lag_sim.rs` (a slow rig keeps its late and early notes,
+    // on real and invented ticks; a fast rig and a MIDI session are let go
+    // when they always were).
+
+    fn tick_at(ts_ns: u64, quarter_ms: f64) -> BeatTick {
+        BeatTick {
+            song_position: None,
+            ts_ns,
+            beat_index: 0,
+            is_downbeat: false,
+            expected_interval_ms: quarter_ms,
+            subdivision_index: 0,
+            subdivision_total: 1,
+            beats_per_bar: 4,
+            bar_beat: 0,
+        }
+    }
+
+    /// The pairing's wait follows the stored lag: what it is over 45 ms
+    /// (30 of headroom, 15 of slack), on top.
+    #[test]
+    fn the_wait_follows_a_stored_lag_over_45_ms() {
+        assert_eq!(stored_lag_extra_wait_ns(Some(110.0)), 65_000_000);
+        assert_eq!(stored_lag_extra_wait_ns(Some(85.0)), 40_000_000);
+        assert_eq!(stored_lag_extra_wait_ns(Some(45.5)), 500_000);
+        let tick = tick_at(10_000_000_000, 500.0);
+        assert_eq!(
+            tick_release_ns(&tick, stored_lag_extra_wait_ns(Some(110.0))),
+            10_000_000_000 + 80_000_000 + 30_000_000 + 65_000_000
+        );
+    }
+
+    /// A rig stored at 45 ms or under, or no stored figure: today's timing
+    /// to the nanosecond, `ts + window + 30 ms`, at every tempo, written out
+    /// the way the loop wrote it before card #158.
+    #[test]
+    fn a_rig_stored_at_45_ms_or_under_is_paired_exactly_as_before() {
+        for stored in [None, Some(45.0), Some(44.9), Some(40.0), Some(30.0), Some(24.5), Some(0.0)] {
+            assert_eq!(stored_lag_extra_wait_ns(stored), 0, "stored {stored:?}");
+            assert_eq!(held_tick_extra_wait_ns(stored, None), 0, "stored {stored:?}");
+            assert_eq!(held_tick_extra_wait_ns(stored, Some(300.0)), 0, "stored {stored:?}, running 300");
+            for quarter_ms in [1500.0, 750.0, 545.454, 428.57, 300.0, 187.5, 75.0, 0.0] {
+                let tick = tick_at(7_123_456_789, quarter_ms);
+                let before = tick
+                    .ts_ns
+                    .saturating_add((tempo_aware_window_ms(quarter_ms) * 1_000_000.0) as u64)
+                    .saturating_add(30_000_000);
+                assert_eq!(tick_release_ns(&tick, stored_lag_extra_wait_ns(stored)), before);
+                assert_eq!(tick_release_ns(&tick, 0), before);
+            }
+        }
+    }
+
+    /// Honoured up to 150 ms; nothing past it can hold a pairing longer.
+    #[test]
+    fn the_wait_is_bounded_at_a_150_ms_lag() {
+        assert_eq!(stored_lag_extra_wait_ns(Some(150.0)), 105_000_000);
+        for absurd in [150.001, 151.0, 400.0, 5_000.0, 1e12, f64::MAX] {
+            assert_eq!(stored_lag_extra_wait_ns(Some(absurd)), 105_000_000, "stored {absurd}");
+            assert_eq!(held_tick_extra_wait_ns(Some(absurd), Some(1e9)), 105_000_000, "stored {absurd}");
+        }
+        let tick = tick_at(u64::MAX - 1, 500.0);
+        assert_eq!(tick_release_ns(&tick, 105_000_000), u64::MAX, "saturates, never wraps");
+    }
+
+    /// A figure that is not a lag (negative, not a number) adds nothing,
+    /// whatever the running calibration says.
+    #[test]
+    fn a_garbage_stored_lag_adds_nothing() {
+        for garbage in [-5.0, -1e9, f64::NAN, f64::INFINITY, f64::NEG_INFINITY, f64::MIN] {
+            assert_eq!(stored_lag_extra_wait_ns(Some(garbage)), 0, "stored {garbage}");
+            assert_eq!(held_tick_extra_wait_ns(Some(garbage), Some(110.0)), 0, "stored {garbage}");
+        }
+    }
+
+    /// Card #158 item 4: once the running calibration is the rig's own, a
+    /// stored figure more than 20 ms over it stops holding the pairing for
+    /// it; one under it is never raised.
+    #[test]
+    fn the_running_calibration_only_lowers_the_wait() {
+        // Stale high: 110 stored, the rig is 45 now.
+        assert_eq!(held_tick_extra_wait_ns(Some(110.0), Some(45.0)), 20_000_000);
+        assert_eq!(held_tick_extra_wait_ns(Some(110.0), Some(20.0)), 0);
+        // A right cache: the running figure within 20 ms under it moves
+        // nothing.
+        assert_eq!(held_tick_extra_wait_ns(Some(110.0), Some(95.0)), 65_000_000);
+        assert_eq!(held_tick_extra_wait_ns(Some(110.0), Some(90.0)), 65_000_000);
+        // Stale low: 45 stored on a 110 ms rig: never raised.
+        assert_eq!(held_tick_extra_wait_ns(Some(45.0), Some(110.0)), 0);
+        assert_eq!(held_tick_extra_wait_ns(Some(85.0), Some(140.0)), 40_000_000);
+        // No running figure yet, or a garbage one: the stored figure's.
+        assert_eq!(held_tick_extra_wait_ns(Some(110.0), None), 65_000_000);
+        assert_eq!(held_tick_extra_wait_ns(Some(110.0), Some(f64::NAN)), 65_000_000);
+        // No stored figure: nothing, whatever the running figure.
+        assert_eq!(held_tick_extra_wait_ns(None, Some(140.0)), 0);
     }
 
     /// The analyzer hands the grid a guitar note's attack, not its stamp

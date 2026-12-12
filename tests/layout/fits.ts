@@ -48,6 +48,18 @@ export const MOBILE_URL = MOBILE_ORIGIN;
  * that measured the page before the fonts arrived would be measuring the
  * fallback stack, which is a different set of widths.
  */
+/**
+ * The 3D neck for every scene this page opens, as a player who switched on
+ * "Realistic neck" has it (w3-neck: the flat neck is the default). The specs
+ * about the 3D engine call it in a `beforeEach`; everything else sees the
+ * true default.
+ */
+export async function optInNeck3d(page: Page) {
+  await page.addInitScript(() => {
+    window.__YAMES_NECK3D__ = "on";
+  });
+}
+
 export async function openShot(
   page: Page,
   shot: string,
@@ -386,7 +398,12 @@ export async function openTool(page: Page, id: "beat" | "drill" | "setlist" | "j
 export async function settleAnimations(page: Page) {
   await page.evaluate(async () => {
     for (const a of document.getAnimations()) {
-      if (a instanceof CSSAnimation && /^session-/.test(a.animationName)) {
+      // The Session's own entrances, and the view's (a 200 ms fade, and a
+      // scale in most themes): a scaled page measures every box 1-3% small,
+      // and holds a phone's fixed cluster to the page (w3-int).
+      const target = a.effect instanceof KeyframeEffect ? a.effect.target : null;
+      const entering = !!target?.parentElement?.classList.contains("view-entering");
+      if (a instanceof CSSAnimation && (/^session-/.test(a.animationName) || entering)) {
         try {
           a.finish();
         } catch {
@@ -458,6 +475,10 @@ export async function overlapping(page: Page, root = ".session-page"): Promise<s
       }
       return { left, right, top, bottom };
     };
+    const pinned = (el: HTMLElement) => {
+      for (let e: HTMLElement | null = el; e; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true;
+      return false;
+    };
     const out: string[] = [];
     const SLACK = 3;
     for (let i = 0; i < els.length; i++) {
@@ -465,6 +486,12 @@ export async function overlapping(page: Page, root = ".session-page"): Promise<s
         const a = els[i];
         const b = els[j];
         if (a.contains(b) || b.contains(a)) continue;
+        // The neck's foot (the beat, the key) is drawn in the room its slot keeps for it (FOOT_PX).
+        const footOf = (x: HTMLElement, y: HTMLElement) => x.matches(".session-slot[data-neck-foot]") && !!y.closest(".practice-neck-foot") && x.parentElement === y.closest(".practice-neck")?.querySelector(".practice-neck-slot")?.parentElement;
+        if (footOf(a, b) || footOf(b, a)) continue;
+        // A phone's transport cluster is fixed to the screen (w3-attempt): the page scrolls under it
+        // and reserves its height, so the content clears it at the end of the scroll. Not an overlap.
+        if (pinned(a) !== pinned(b)) continue;
         const ra = drawn(a);
         const rb = drawn(b);
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);

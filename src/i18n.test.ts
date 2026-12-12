@@ -80,6 +80,7 @@ describe("i18n loader", () => {
       "settings.coach.brainOffHint",
       "settings.coach.brainStudioHint",
       "onboarding.coach.studio.desc",
+      "onboarding.coach.studio.note",
       "onboarding.coach.question",
     ].map((k) => [k, t(k)] as const);
     for (const [key, text] of said) {

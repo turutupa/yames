@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "잠시 후 시작",
-    "stepBar": "{{step}}단계 · {{bar}}/{{bars}}마디",
+    "stepBar": "템포 {{step}}/{{total}} · {{bar}}/{{bars}}마디",
+    "tempoBar": "템포 {{step}} · {{bar}}/{{bars}}마디",
     "beatsSummary": "한 마디 {{count}}박",
     "beatsSummary_other": "한 마디 {{count}}박",
     "everyBars": "{{count}}마디마다",
@@ -23,7 +24,7 @@
     "beats": "박 수",
     "repeats": "반복",
     "countdown": "카운트인",
-    "cyclic": "올렸다 내리기",
+    "cyclic": "왕복",
     "finished": "완료!",
     "climbTitle": "오르막",
     "climbLegend": "템포마다 한 열 · 마디마다 한 칸",
@@ -34,7 +35,7 @@
     "lastRunToday": "오늘",
     "lastRunYesterday": "어제",
     "lastRunDaysAgo": "{{days}}일 전",
-    "runStats": "{{steps}}단계 · {{bars}}마디 · {{time}}",
+    "runStats": "템포 {{steps}}개 · {{bars}}마디 · {{time}}",
     "aboutTime": "약 {{time}}",
     "timeRemaining": "{{time}} 남음",
     "desc": {

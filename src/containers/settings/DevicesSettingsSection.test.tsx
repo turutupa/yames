@@ -166,3 +166,49 @@ describe("the instrument picker (guitar first)", () => {
     expect(setInstrument).toHaveBeenCalledWith("drums");
   });
 });
+
+/**
+ * w3-setup E1: the click's sound, under Audio Output. It shows the engine's
+ * current sound and hands a choice straight back (the engine saves it).
+ */
+describe("the Click sound row", () => {
+  it("shows the current sound", () => {
+    renderSection({ soundType: "drum", onSoundType: vi.fn() });
+    const row = document.querySelector<HTMLElement>("#settings-click-sound")!;
+    expect(row.textContent).toContain("Click sound");
+    expect(row.querySelector(".instrument-dropdown-trigger")!.textContent).toContain("Drum");
+  });
+
+  it("choosing Wood hands back wood, and closes", () => {
+    const onSoundType = vi.fn();
+    renderSection({ soundType: "drum", onSoundType });
+    const row = document.querySelector<HTMLElement>("#settings-click-sound")!;
+    fireEvent.click(row.querySelector(".instrument-dropdown-trigger")!);
+    const options = screen.getAllByRole("option");
+    expect(options).toHaveLength(8);
+    expect(screen.getByRole("option", { selected: true }).textContent).toContain("Drum");
+    fireEvent.click(screen.getByRole("option", { name: /Wood/ }));
+    expect(onSoundType).toHaveBeenCalledWith("wood");
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+  });
+
+  it("Escape closes the list and goes no further", () => {
+    const behind = vi.fn();
+    window.addEventListener("keydown", behind);
+    renderSection({ soundType: "drum", onSoundType: vi.fn() });
+    fireEvent.click(document.querySelector("#settings-click-sound .instrument-dropdown-trigger")!);
+    expect(screen.getAllByRole("option")).toHaveLength(8);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(screen.queryAllByRole("option")).toHaveLength(0);
+    expect(behind).not.toHaveBeenCalled();
+    window.removeEventListener("keydown", behind);
+  });
+
+  it("sits after Audio Output and before MIDI", () => {
+    renderSection({ soundType: "click", onSoundType: vi.fn() });
+    const labels = [...document.querySelectorAll(".devices-field-label .devices-subsection-label")].map((l) => l.textContent);
+    const at = labels.indexOf("Click sound");
+    expect(labels[at - 1]).toBe("Audio Output");
+    expect(labels[at + 1]).toBe("MIDI");
+  });
+});

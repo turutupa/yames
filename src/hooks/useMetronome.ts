@@ -45,14 +45,21 @@ const DEFAULT_STATE: AppState = {
 
 export function useMetronome() {
   const [state, setState] = useState<AppState>(DEFAULT_STATE);
+  // DEFAULT_STATE's theme is a placeholder, not the player's: painting it before
+  // the backend answers showed a fresh install Mono, then Ember (card #161).
+  const [fromBackend, setFromBackend] = useState(false);
   const [currentBeat, setCurrentBeat] = useState<BeatEvent | null>(null);
 
   useEffect(() => {
+    const take = (s: AppState) => {
+      setState(s);
+      setFromBackend(true);
+    };
     getState()
-      .then(setState)
-      .catch(() => {});
+      .then(take)
+      .catch(() => setFromBackend(true));
 
-    const unlistenState = onStateChange((s) => setState(s));
+    const unlistenState = onStateChange(take);
     const unlistenBeat = onBeat((b) => setCurrentBeat(b));
 
     return () => {
@@ -63,9 +70,9 @@ export function useMetronome() {
 
   // Apply theme whenever it changes
   useEffect(() => {
-    const theme = getThemeById(state.theme);
-    applyTheme(theme);
-  }, [state.theme]);
+    if (!fromBackend) return;
+    applyTheme(getThemeById(state.theme));
+  }, [state.theme, fromBackend]);
 
   const resetBeat = useCallback(() => {
     setCurrentBeat(null);

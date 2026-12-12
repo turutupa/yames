@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "Sắp bắt đầu",
-    "rampStep": "Bước {{step}}",
+    "rampStep": "Tempo {{step}}",
+    "rampStepOf": "Tempo {{step}}/{{total}}",
     "fullscreen": "Toàn màn hình",
     "exit": "Thoát Thiền",
     "exitHint": "Nhấn đúp hoặc phím Esc để thoát",

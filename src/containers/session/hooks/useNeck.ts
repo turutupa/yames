@@ -135,7 +135,7 @@ export function useNeckSlot(
     return () => neck.setView({ kind: "hidden" }, null);
   }, [neck, key]);
 
-  const notesKey = notes.map((n) => `${n.string}:${n.fret}:${n.kind}:${n.label ?? ""}`).join("|");
+  const notesKey = notes.map((n) => `${n.string}:${n.fret}:${n.kind}:${n.label ?? ""}:${n.badge ?? ""}`).join("|");
   const latestNotes = useRef(notes);
   latestNotes.current = notes;
   useEffect(() => {

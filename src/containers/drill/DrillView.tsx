@@ -15,6 +15,7 @@ import {
 } from "./DrillConfigPopover";
 import { DrillClimb } from "./DrillClimb";
 import { useDrillRuns } from "./useDrillRuns";
+import { ladderTotal, rampLadder } from "./ladder";
 import "../../styles/drill-view.css";
 
 /** Ticks per beat a drill can play — the same six the metronome offers. */
@@ -97,72 +98,9 @@ export function DrillView({ state, currentBeat, autoCollapse = true, animations 
 
   // Spacebar start/stop is handled by MainWindow's unified dispatcher via "play" hotkey
 
-  // The tempos the climb will draw, in the order the ramp will play them.
-  // This mirrors `advance_ramp` in engine.rs and has to keep mirroring it: it
-  // is the picture of a plan the engine is going to execute, and the two
-  // disagreeing means the staircase is a lie.
-  //
-  // Like `advance_ramp`, it thinks in OUT (toward the target) and BACK
-  // (toward the start) rather than up and down, so a target below the start
-  // is a descending drill rather than an impossible one.
-  const descending = targetBpm < startBpm;
-  const towardTarget = (bpm: number, by: number) =>
-    descending
-      ? Math.max(bpm - by, targetBpm)
-      : Math.min(bpm + by, targetBpm);
-  const towardStart = (bpm: number, by: number) =>
-    descending
-      ? Math.min(bpm + by, startBpm)
-      : Math.max(bpm - by, startBpm);
-  const atTarget = (bpm: number) => (descending ? bpm <= targetBpm : bpm >= targetBpm);
-  const atStart = (bpm: number) => (descending ? bpm >= startBpm : bpm <= startBpm);
-
-  const steps: number[] = [];
-  {
-    let bpm = startBpm;
-    let goingOut = true;
-    steps.push(bpm);
-    // A plan whose start IS its target is one step, not two. It used to draw
-    // the same tempo twice, because the first move landed on the target and
-    // was pushed as if it had gone somewhere.
-    if (!atTarget(bpm)) {
-      if (mode === "adaptive") {
-        // Adaptive climbs until the playing falls apart, so the picture is a
-        // projection: the linear path it would take if nothing went wrong.
-        while (!atTarget(bpm) && steps.length < 200) {
-          bpm = towardTarget(bpm, increment);
-          steps.push(bpm);
-        }
-      } else {
-        for (let i = 0; i < 200; i++) {
-          if (mode === "zigzag") {
-            // Two forward, one back — and "forward" is whichever way the plan
-            // is pointing.
-            if (goingOut) {
-              bpm = towardTarget(bpm, increment);
-              if (atTarget(bpm)) { steps.push(bpm); break; }
-              goingOut = false;
-            } else {
-              bpm = towardStart(bpm, decrement);
-              goingOut = true;
-            }
-          } else if (goingOut) {
-            bpm = towardTarget(bpm, increment);
-            if (atTarget(bpm)) {
-              steps.push(bpm);
-              if (cyclic) { goingOut = false; continue; }
-              break;
-            }
-          } else {
-            // Cyclic: the round trip home.
-            bpm = towardStart(bpm, increment);
-            if (atStart(bpm)) { steps.push(bpm); break; }
-          }
-          steps.push(bpm);
-        }
-      }
-    }
-  }
+  // The tempos the climb will draw, in the order the ramp will play them
+  // (`ladder.ts`, shared with Zen since w3-polish2 item 5).
+  const steps = rampLadder({ startBpm, targetBpm, increment, decrement, mode, cyclic });
 
   // The last run, drawn under tonight's plan (U3.3). This has to sit below
   // `steps`, because what the underlay is matched against is the ladder the
@@ -291,6 +229,9 @@ export function DrillView({ state, currentBeat, autoCollapse = true, animations 
   // Every bar the drill will ask for — the size of the exercise in the unit a
   // player actually counts in, and exactly the number of cells the climb draws.
   const totalBars = steps.length * barsPerStep;
+  // "Tempo 6 of 16", or "Tempo 23" alone where the count passes the ladder
+  // (Round trip, Adaptive): w3-polish2 item 5.
+  const stepTotal = ladderTotal({ mode, cyclic }, ramp.currentStep, steps.length);
   // The readout only exists while there is something to read. At rest it was a
   // 5rem "80" over four dead circles above the sentence that is supposed to be
   // this screen's subject, and every number in it was already on the page.
@@ -653,7 +594,9 @@ export function DrillView({ state, currentBeat, autoCollapse = true, animations 
         <span className="drill-current-step">
           {ramp.completed
             ? t("drill.finished")
-            : t("drill.stepBar", { step: ramp.currentStep + 1, bar: ramp.barsInStep + 1, bars: barsPerStep })}
+            : stepTotal !== null
+              ? t("drill.stepBar", { step: ramp.currentStep + 1, total: stepTotal, bar: ramp.barsInStep + 1, bars: barsPerStep })
+              : t("drill.tempoBar", { step: ramp.currentStep + 1, bar: ramp.barsInStep + 1, bars: barsPerStep })}
         </span>
       </div>
 

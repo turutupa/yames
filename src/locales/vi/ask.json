@@ -368,6 +368,12 @@
         "cleanNone": "Bạn chưa có tempo sạch ở bài này.",
         "cleanNotFair": "Các lượt bạn đánh dấu là không công bằng không được tính vào đó.",
         "cleanMine": "Bài do bạn tự tạo không nằm trong lộ trình, nên tôi không trích dẫn tempo sạch cho chúng."
+      },
+      "pointer": {
+        "lead": "Gần nhất trong lộ trình của bạn:",
+        "also": "Ngoài ra:",
+        "openStep": "Mở bước này",
+        "openPath": "Mở lộ trình này"
       }
     },
     "source": {

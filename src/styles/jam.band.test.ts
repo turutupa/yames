@@ -104,3 +104,18 @@ describe("a band row on the playing screen", () => {
     expect(rule(".jam-band-lane", narrow)).toMatch(/grid-template-columns:/);
   });
 });
+
+describe("an Off row and the bass's chips (w3-polish2 items 10 and 21)", () => {
+  it("fades what an Off row says, never its own switch", () => {
+    // The switch is how you bring the player back; at half opacity it fell
+    // under 3:1. The lane itself is not faded, its other parts are.
+    expect(rule(".jam-band-lane[data-off]")).not.toMatch(/opacity/);
+    expect(rule(".jam-band-lane[data-off] > :not(.jam-switch)")).toMatch(/opacity:\s*0\.5/);
+  });
+
+  it("fades the bass's chips out before the slider rather than cutting one", () => {
+    const live = rule(".jam-band-live:has(.jam-band-note)");
+    expect(live).toMatch(/(^|[;\s])mask-image:\s*linear-gradient\(to right, #000 calc\(100% - 22px\), transparent\)/);
+    expect(live).toMatch(/-webkit-mask-image:\s*linear-gradient/);
+  });
+});

@@ -303,7 +303,8 @@ describe("prose where the choice is dark (the shipped switch) but a model is rea
     await flush();
     expect(requests).toEqual([]);
     const last = getAskState().turns.at(-1)!;
-    expect(last.kind === "app" ? last.text : null).toBe("help.ui.reply.search");
+    // Leg w3-askoff: the model-off fallback (no Paths here, so its form without a topic), with no model hint.
+    expect(last.kind === "app" ? last.text : null).toBe("help.ui.reply.offPlain");
   });
 
   it("the selector on Off: no call, the same plain statement as before", async () => {

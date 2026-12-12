@@ -177,6 +177,15 @@ test.describe("the band rows", () => {
     }
   });
 
+  test("the band's header is THE BAND alone (w3-polish jam-band)", async ({ page }) => {
+    // "drums alone until you ask" sat beside it, wrong whenever Bass or Keys
+    // was on: the lanes' own switches say who plays.
+    await openShot(page, "jam-band", { width: 1440, height: 900 });
+    const head = page.locator(".jam-band-head");
+    await expect(head.locator("> *")).toHaveCount(1);
+    await expect(head.locator(".stage-label")).toBeVisible();
+  });
+
   test("puts every player's picker in the same column", async ({ page }) => {
     // Not a fit but a tidiness the grid is there to give: the drums row's
     // groove, the bass row's figure and the keys row's comping are one column

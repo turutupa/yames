@@ -1,8 +1,13 @@
 /**
  * The player's say over the 3D neck, and what the stage learned on its own.
  *
- * - `stage.neck3d`: "auto" (the 3D neck where the machine can draw it) or
- *   "off" (always the flat SVG neck). Settings > Appearance.
+ * - `stage.neck3d`: the player's opt-in to the 3D neck ("Realistic neck",
+ *   Settings > Appearance). Absent, or "off", or a value this build does not
+ *   know: the flat SVG neck. "on" (written since wave 3) or "auto" (written by
+ *   older builds, and only ever by a player switching the row off and on
+ *   again, since absent was the 3D default then): the 3D neck where the
+ *   machine can draw it. The flat neck is the default since 2026-12-09: the
+ *   owner and two reviewers found it easier to read during a Take (w3-neck).
  * - `stage.forceFlat`: set by the frame-time guard (`speed.ts`) when this
  *   machine drew the neck too slowly for a GPU on two launches in a row
  *   (`stage.slowStrikes` counts them; a fast probe resets it). One slow probe
@@ -23,8 +28,14 @@ import { storeLoad, storeSave } from "../ipc";
 import { setTakeFpsOverride } from "./takeRate";
 import { hasHardwareDirect3D } from "./webgl";
 
-export type Neck3dMode = "auto" | "off";
+/** "on": the player asked for the 3D neck. "off": they did not (the default). */
+export type Neck3dMode = "on" | "off";
 export type StagePrefs = { readonly neck3d: Neck3dMode; readonly forceFlat: boolean };
+
+/** A stored `stage.neck3d` as a mode: only an explicit opt-in is the 3D neck. */
+export function readNeck3d(stored: unknown): Neck3dMode {
+  return stored === "on" || stored === "auto" ? "on" : "off";
+}
 
 export const NECK3D_KEY = "stage.neck3d";
 export const FORCE_FLAT_KEY = "stage.forceFlat";
@@ -40,8 +51,10 @@ export const D3D_RETRY_DONE_KEY = "stage.d3dRetryDone";
 export const STRIKES_TO_REMEMBER = 2;
 let strikes = 0;
 
-let prefs: StagePrefs = { neck3d: "auto", forceFlat: false };
+let prefs: StagePrefs = { neck3d: "off", forceFlat: false };
 let loading: Promise<void> | null = null;
+/** The store has answered (or failed to): `prefs` is the player's, not the defaults. */
+let loaded = false;
 const listeners = new Set<() => void>();
 
 function set(patch: Partial<StagePrefs>) {
@@ -72,13 +85,21 @@ export function stagePrefsReady(): Promise<void> {
           noteFastProbe();
           if (flat === true) void storeSave(FORCE_FLAT_KEY, false).catch(() => {});
         }
-        set({ neck3d: mode === "off" ? "off" : "auto", forceFlat: flat === true && !retry });
+        loaded = true;
+        set({ neck3d: readNeck3d(mode), forceFlat: flat === true && !retry });
       })
       .catch(() => {
-        /* no store (a browser, a test): the defaults */
+        /* no store (a browser, a test), or it failed: the defaults, the flat neck. Nothing is written. */
+        loaded = true;
+        set({});
       });
   }
   return loading;
+}
+
+/** Whether the store has answered: until then the stage does not decide between flat and 3D. */
+export function stagePrefsLoaded(): boolean {
+  return loaded;
 }
 
 export function getStagePrefs(): StagePrefs {
@@ -90,9 +111,9 @@ export function subscribeStagePrefs(fn: () => void): () => void {
   return () => listeners.delete(fn);
 }
 
-/** True when the stage must draw the flat neck: the player said so, or this machine is too slow. */
+/** True when the stage must draw the flat neck: the player did not ask for 3D, or this machine is too slow for it. */
 export function wantsFlat(p: StagePrefs = prefs): boolean {
-  return p.neck3d === "off" || p.forceFlat;
+  return p.neck3d !== "on" || p.forceFlat;
 }
 
 export function setNeck3d(mode: Neck3dMode): void {
@@ -133,8 +154,9 @@ export function useStagePrefs(): StagePrefs {
 
 /** For tests: back to the defaults, not loaded. */
 export function resetStagePrefsForTest(p: Partial<StagePrefs> = {}): void {
-  prefs = { neck3d: "auto", forceFlat: false, ...p };
+  prefs = { neck3d: "off", forceFlat: false, ...p };
   strikes = 0;
   loading = null;
+  loaded = false;
   listeners.clear();
 }

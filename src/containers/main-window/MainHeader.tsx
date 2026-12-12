@@ -206,6 +206,53 @@ function ShareGlyph() {
   );
 }
 
+/* The phone's "⋯" rows for the tools (w3-polish2 item 7): the glyphs the
+   bottom bar drew for them, at the menu's size. */
+function MenuGlyph({ children }: { children: React.ReactNode }) {
+  return (
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className="header-more-glyph"
+    >
+      {children}
+    </svg>
+  );
+}
+
+/* A stack of cards, the thing the library holds. */
+const LIBRARY_GLYPH = (
+  <>
+    <rect x="3" y="4" width="18" height="7" rx="2" />
+    <line x1="6" y1="15" x2="18" y2="15" />
+    <line x1="6" y1="19" x2="18" y2="19" />
+  </>
+);
+
+const ZEN_GLYPH = (
+  <>
+    <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z" />
+    <path d="M12 2v20" />
+    <path d="M4.5 10c2.5 1 5 1 7.5 0s5-1 7.5 0" />
+  </>
+);
+
+/** What the library holds on each tool: its sheet's own title, reused. */
+const LIBRARY_NOUN: Partial<Record<MainView, string>> = {
+  beat: "presets.title",
+  drill: "presets.titleDrill",
+  setlist: "presets.titleSetlist",
+  jam: "presets.titleJam",
+  songs: "presets.titleSongs",
+};
+
 function HelpGlyph() {
   return (
     <svg
@@ -327,6 +374,18 @@ interface MainHeaderProps {
    */
   onSetUpInput?: () => void;
   /**
+   * Outside a Session, the input that will be heard (w3-polish2 item 2): the
+   * saved device if it is plugged in, else the system's default
+   * (`inputChipName`). Null when none is listed: then, and only then, the chip
+   * says "Set up input". "Input off" with a crossed mic read as a fault here.
+   */
+  inputName?: string | null;
+  /**
+   * The first device list has arrived. Before it, the chip is a plain mic with
+   * no word, so "Set up input" never flashes at startup.
+   */
+  inputListed?: boolean;
+  /**
    * Show the input's chip at all. Off on the learning pages for a player who
    * chose to play without grading (owner, 2026-11-18): an "Input off" there
    * reads as something wrong with a choice they made.
@@ -366,6 +425,13 @@ interface MainHeaderProps {
    * the Ask sheet. A desktop has the rail's row for it and passes nothing.
    */
   onAsk?: () => void;
+  /**
+   * The tool's library and Zen, from the "⋯" menu (w3-polish2 item 7). Given
+   * on a phone while a tool is open: the bottom bar keeps its five tabs and
+   * never changes shape, so these two moved here, at the top of the menu.
+   */
+  onToggleLibrary?: () => void;
+  onZen?: () => void;
 }
 
 /**
@@ -428,12 +494,16 @@ export function MainHeader({
   voiceEnabled = false,
   listening = false,
   onSetUpInput,
+  inputName = null,
+  inputListed = true,
   inputChip = true,
   levelMeter = false,
   soundPicker = true,
   modeBar = false,
   onAsk,
   onOpenHelp,
+  onToggleLibrary,
+  onZen,
 }: MainHeaderProps) {
   const { t } = useTranslation();
   const ttsVolumePercent = Math.round(ttsVolume * 100);
@@ -445,6 +515,16 @@ export function MainHeader({
   const [moreOpen, setMoreOpen] = useState(false);
   /** The "add to setlist" item, expanded into its list of setlists. */
   const [addToSetlistOpen, setAddToSetlistOpen] = useState(false);
+  /**
+   * The click's sound, expanded in place inside the phone's "⋯" (w3-polish2
+   * item 17). Its own state, not `soundOpen`: MainWindow closes that one on
+   * any click outside the bar's sound chip, which would be every click in here.
+   */
+  const [soundRowOpen, setSoundRowOpen] = useState(false);
+  /** On a phone the click's sound lives in "⋯", not on the bar: the bar's
+   *  room is the tool's name ("Metronome" whole at 360). Same gate. */
+  const soundInMenu = IS_MOBILE && soundPicker;
+  const libraryNoun = LIBRARY_NOUN[view];
   const moreWrapRef = useRef<HTMLDivElement>(null);
   const helpAvailable = !!onOpenHelp && view !== "settings";
   const canAddJamToSetlist =
@@ -456,6 +536,7 @@ export function MainHeader({
       if (moreWrapRef.current?.contains(e.target as Node)) return;
       setMoreOpen(false);
       setAddToSetlistOpen(false);
+      setSoundRowOpen(false);
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
@@ -465,6 +546,7 @@ export function MainHeader({
       e.preventDefault();
       setMoreOpen(false);
       setAddToSetlistOpen(false);
+      setSoundRowOpen(false);
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -548,7 +630,7 @@ export function MainHeader({
         )}
       </div>
       <div className="header-actions">
-        {soundPicker && (
+        {soundPicker && !IS_MOBILE && (
         <div className="header-sound-wrap" ref={soundDropdownRef}>
           <button
             className={`context-chip${soundOpen ? " context-chip-open" : ""}`}
@@ -613,17 +695,32 @@ export function MainHeader({
             so the chip does not pretend to. Off, and with somewhere to set it
             up, it is the way there instead: the one place that says so. */}
         {!inputChip ? null : !listening && onSetUpInput ? (
+          /* Not listening, on a page that plans graded work: the chip is the
+             door to input setup (`data-off` keeps meaning exactly that, so
+             shell.css still shows it at every width), and it names the input
+             that will be heard rather than calling it "off" (w3-polish2
+             item 2). A neutral fact, not a fault: no crossed mic. */
           <button
             type="button"
-            className="context-chip context-chip-input"
+            className="context-chip context-chip-input context-chip-setup"
             data-off=""
+            data-device={inputName ? "" : undefined}
+            data-listing={!inputListed ? "" : undefined}
             data-testid="header-input-off"
             onClick={onSetUpInput}
-            aria-label={`${t("transport.inputOff")}. ${t("transport.setUpInput")}`}
-            title={t("transport.setUpInput")}
+            aria-label={
+              inputName
+                ? `${t("transport.inputNamed", { name: inputName })}. ${t("transport.setUpInput")}`
+                : t("transport.setUpInput")
+            }
+            title={inputName ? t("transport.inputNamed", { name: inputName }) : t("transport.setUpInput")}
           >
-            <MicIcon off />
-            <span className="context-chip-label">{t("transport.inputOff")}</span>
+            <MicIcon />
+            {inputName ? (
+              <span className="context-chip-label context-chip-device">{inputName}</span>
+            ) : inputListed ? (
+              <span className="context-chip-label">{t("transport.setUpInput")}</span>
+            ) : null}
           </button>
         ) : (
           !IS_MOBILE && (
@@ -665,6 +762,7 @@ export function MainHeader({
               // two never overlap on the same anchor.
               setShareOpen(false);
               setAddToSetlistOpen(false);
+              setSoundRowOpen(false);
               setMoreOpen((o) => !o);
             }}
             aria-haspopup="menu"
@@ -682,6 +780,75 @@ export function MainHeader({
           </button>
           {moreOpen && (
             <div className="header-more-menu" role="menu">
+              {/* The tool's own doors, first (w3-polish2 items 7 and 17): the
+                  library (named by what it holds, "Presets ›", "Setlists ›"),
+                  the click's sound, and Zen. Phone only: a desktop has the
+                  rail for the first and third and the bar for the second. */}
+              {onToggleLibrary && (
+                <button
+                  role="menuitem"
+                  className="sub-dropdown-item header-more-row header-more-library"
+                  aria-label={libraryNoun ? `${t("tabs.library")} · ${t(libraryNoun)}` : t("tabs.library")}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    onToggleLibrary();
+                  }}
+                >
+                  <MenuGlyph>{LIBRARY_GLYPH}</MenuGlyph>
+                  <span className="header-more-label">{t("mobileTabs.library")}</span>
+                  {libraryNoun && <span className="header-more-value">{t(libraryNoun)} ›</span>}
+                </button>
+              )}
+              {soundInMenu && (
+                <>
+                  <button
+                    role="menuitem"
+                    className={`sub-dropdown-item header-more-row header-more-sound${soundRowOpen ? " open" : ""}`}
+                    aria-expanded={soundRowOpen}
+                    onClick={() => setSoundRowOpen((open) => !open)}
+                  >
+                    <span className="header-more-glyph">
+                      <ClickSoundIcon />
+                    </span>
+                    <span className="header-more-label">{t("metronome.soundLabel")}</span>
+                    <span className="header-more-value">{soundRowOpen ? "⌄" : `${soundName} ›`}</span>
+                  </button>
+                  {soundRowOpen &&
+                    SOUND_TYPES.map((st) => (
+                      <button
+                        key={st.id}
+                        role="menuitemradio"
+                        aria-checked={state.soundType === st.id}
+                        className="sub-dropdown-item header-more-sub header-more-sound-option"
+                        onClick={() => {
+                          setSoundType(st.id);
+                          setSoundRowOpen(false);
+                          setMoreOpen(false);
+                        }}
+                      >
+                        <span className="header-more-label">{t(`sound.${st.id}`)}</span>
+                        {state.soundType === st.id && <span className="header-more-tick" aria-hidden="true">✓</span>}
+                      </button>
+                    ))}
+                </>
+              )}
+              {onZen && (
+                <button
+                  role="menuitem"
+                  className="sub-dropdown-item header-more-row header-more-zen"
+                  aria-label={t("tooltip.zen")}
+                  onClick={() => {
+                    setMoreOpen(false);
+                    onZen();
+                  }}
+                >
+                  <MenuGlyph>{ZEN_GLYPH}</MenuGlyph>
+                  <span className="header-more-label">{t("mobileTabs.zen")}</span>
+                </button>
+              )}
+              {(onToggleLibrary || soundInMenu || onZen) && (
+                <div className="header-more-rule" role="separator" />
+              )}
               {/* The mode's own room in the overflow, at the top of it: what
                   the stage put in the bar and the bar had no width for is
                   still about the thing on the stage, so it comes before

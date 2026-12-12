@@ -47,7 +47,6 @@
     "delete": "Supprimer",
     "newPreset": "Nouveau préréglage",
     "newDrill": "Nouvel exercice",
-    "unsaved": "Non enregistré",
     "titleSongs": "Morceaux"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "Activez pour que le coach écoute votre jeu ici. Il utilise votre entrée audio jusqu'à ce que vous la coupiez ou quittiez Morceaux.",
     "countIn": "Décompte",
     "backToStart": "Revenir au début",
-    "setUpInput": "Configurer l'entrée"
+    "setUpInput": "Configurer l'entrée",
+    "inputDone": "Terminé",
+    "inputNamed": "Entrée : {{name}}"
   },
   "rail": {
     "label": "Modes et bibliothèque",

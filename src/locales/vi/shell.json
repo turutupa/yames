@@ -47,7 +47,6 @@
     "delete": "Xóa",
     "newPreset": "Cài đặt mới",
     "newDrill": "Bài tập mới",
-    "unsaved": "Chưa lưu",
     "titleSongs": "Bài hát"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "Bật để huấn luyện viên nghe bạn chơi ở đây. Nó dùng đầu vào âm thanh của bạn cho đến khi bạn tắt hoặc rời khỏi Bài hát.",
     "countIn": "Đếm vào",
     "backToStart": "Về đầu bài",
-    "setUpInput": "Thiết lập đầu vào"
+    "setUpInput": "Thiết lập đầu vào",
+    "inputDone": "Xong",
+    "inputNamed": "Đầu vào: {{name}}"
   },
   "rail": {
     "label": "Chế độ và thư viện",

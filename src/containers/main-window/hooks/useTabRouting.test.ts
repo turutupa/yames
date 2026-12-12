@@ -155,3 +155,41 @@ describe("useTabRouting — Settings over a mode", () => {
     expect(sessionIsTheView(result.current.view, result.current.mode)).toBe(false);
   });
 });
+
+describe("useTabRouting — a Session opens at its top (w3-setup G)", () => {
+  function scroller(start: number) {
+    const el = document.createElement("div");
+    let top = start;
+    Object.defineProperty(el, "scrollTop", {
+      get: () => top,
+      set: (v: number) => {
+        top = v;
+      },
+      configurable: true,
+    });
+    return el;
+  }
+
+  it("scrolls the content pane to the top when a Session opens from a scrolled page", async () => {
+    getActiveTab.mockResolvedValue(null);
+    const { result } = mount();
+    const el = scroller(0);
+    (result.current.contentRef as { current: HTMLDivElement | null }).current = el;
+    act(() => result.current.setView("paths"));
+    el.scrollTop = 240;
+    act(() => result.current.setView("session"));
+    expect(el.scrollTop).toBe(0);
+  });
+
+  it("keeps a Session's place when Settings opened over it closes", async () => {
+    getActiveTab.mockResolvedValue(null);
+    const { result } = mount();
+    const el = scroller(0);
+    (result.current.contentRef as { current: HTMLDivElement | null }).current = el;
+    act(() => result.current.setView("session"));
+    act(() => result.current.setView("settings"));
+    el.scrollTop = 180;
+    act(() => result.current.setView("session"));
+    expect(el.scrollTop).toBe(180);
+  });
+});

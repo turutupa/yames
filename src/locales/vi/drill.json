@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Sắp bắt đầu",
-    "stepBar": "Bước {{step}} · Ô nhịp {{bar}}/{{bars}}",
+    "stepBar": "Tempo {{step}}/{{total}} · Ô nhịp {{bar}}/{{bars}}",
+    "tempoBar": "Tempo {{step}} · Ô nhịp {{bar}}/{{bars}}",
     "beatsSummary": "{{count}} phách mỗi ô nhịp",
     "beatsSummary_other": "{{count}} phách mỗi ô nhịp",
     "everyBars": "mỗi {{count}} ô nhịp",
@@ -23,7 +24,7 @@
     "beats": "Số phách",
     "repeats": "Số lần lặp",
     "countdown": "Đếm vào",
-    "cyclic": "Lên và xuống",
+    "cyclic": "Lên rồi xuống lại",
     "finished": "Xong!",
     "climbTitle": "Đường leo",
     "climbLegend": "Mỗi nhịp độ một cột · mỗi ô nhịp một ô",
@@ -34,7 +35,7 @@
     "lastRunToday": "Hôm nay",
     "lastRunYesterday": "Hôm qua",
     "lastRunDaysAgo": "{{days}} ngày trước",
-    "runStats": "{{steps}} bước · {{bars}} ô nhịp · {{time}}",
+    "runStats": "{{steps}} tempo · {{bars}} ô nhịp · {{time}}",
     "aboutTime": "khoảng {{time}}",
     "timeRemaining": "Còn {{time}}",
     "desc": {

@@ -15,6 +15,7 @@
 import { mockIPC, mockWindows } from "@tauri-apps/api/mocks";
 import type { Shot, TakeRecipe } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
+import { IS_MOBILE } from "../platform";
 import { storedFocus } from "../session/focus";
 import { dayKey } from "../session/swap";
 import { CHOSEN_TODAY_KEY } from "../session/chosenToday";
@@ -1239,6 +1240,7 @@ function speechLog(): SpeechEntry[] {
 }
 
 /** `?hearBack=1`: the Session's last Take's audio is held, so the result note offers "Hear bar N" (c5b2). */
+const INPUTS = typeof window !== "undefined" ? new URLSearchParams(window.location.search).get("inputs") : null;
 const HEAR_BACK = typeof window !== "undefined" && new URLSearchParams(window.location.search).get("hearBack") === "1";
 /** The hear-back's calls and the engine sends around them, in order, for the layout suite. */
 function hearBackLog(entry: string): void {
@@ -1280,6 +1282,9 @@ export function installShotMock(shot: Shot, theme: string): void {
 
   const STATE = baseState(theme) as Record<string, unknown>;
   if (shot.ramp) Object.assign(STATE.speedRamp as object, shot.ramp);
+  // `?ramp={"cyclic":true,...}` on top of the scene's own (w3-polish2 pictures).
+  const rampParam = new URLSearchParams(window.location.search).get("ramp");
+  if (rampParam) Object.assign(STATE.speedRamp as object, JSON.parse(rampParam));
   const store = baseStore(theme, shot.tab ?? "beat", shot.zenStyle, shot.starterShelf);
   // Every other scene opens on its own tool, the way a player who chose "open on
   // my last tool" does. Only a scene about the learning side uses the front door.
@@ -1322,6 +1327,25 @@ export function installShotMock(shot: Shot, theme: string): void {
   }
   if (shot.session?.minutes) store.set("session.minutes", shot.session.minutes);
   if (shot.session?.practiceView) store.set("practiceView", shot.session.practiceView);
+  else if (shot.session?.deskView && !IS_MOBILE) store.set("practiceView", shot.session.deskView);
+  // `?view=neck|runway|tab` (w3-attempt): any Take scene in another view, so one
+  // state is measured in all three without a scene per view.
+  const urlView = new URLSearchParams(window.location.search).get("view");
+  if (urlView === "neck" || urlView === "runway" || urlView === "tab") store.set("practiceView", urlView);
+  // A tempo the player set on this Exercise last time (w3-attempt, `chosenTempo.ts`):
+  // the Session starts there and the caption says so.
+  if (shot.session?.remembered && shot.session.path && shot.session.exercise) {
+    const at = Date.now();
+    const id = `${shot.session.path}/${shot.session.exercise}`;
+    const short = `${shot.session.path}/${shot.session.exercise.split(".").pop()}`;
+    window.localStorage.setItem(
+      "session.chosenTempos",
+      JSON.stringify({ [id]: { bpm: shot.session.remembered, at }, [short]: { bpm: shot.session.remembered, at } }),
+    );
+  }
+  // The 3D neck is an opt-in (w3-neck): a scene, or `?neck3d=on` on its URL, says so; absent is the true default, flat.
+  const neck3d = new URLSearchParams(window.location.search).get("neck3d") ?? window.__YAMES_NECK3D__ ?? shot.session?.neck3d;
+  if (neck3d) store.set("stage.neck3d", neck3d);
   // Settings → Practice → "Grade my playing" (owner, 2026-11-18). A scene
   // that does not say is a graded player, as every scene was before the choice;
   // a first run has not been asked yet.
@@ -1604,7 +1628,12 @@ export function installShotMock(shot: Shot, theme: string): void {
     }
     while (onsetsSaid < schedule.onsets.length) {
       const onset = schedule.onsets[onsetsSaid];
-      if (onset.beat > beatInRange) return;
+      // Said once the cursor is past it, as the engine says a note after its
+      // window (and holds the first ones until the lag is known). Said on its
+      // own beat, the Take's first note went out on the first beat after the
+      // count-in and was never lit: an unlit outline no player sees (w3-neck
+      // final panel G2).
+      if (onset.beat >= beatInRange) return;
       const deviationMs = ONSET_DEVIATIONS[onsetsSaid % ONSET_DEVIATIONS.length];
       emit("score-onset", {
         id: onset.id,
@@ -1642,7 +1671,10 @@ export function installShotMock(shot: Shot, theme: string): void {
     const fast = shot.session && shot.session.stop !== "playing" && shot.session.stop !== "timed" &&
       !watched && !!songTransport && !songTransport.loops && !songDemo;
     const songBpm = songDemo || (shot.session && songTransport?.loops) ? songTransport?.tempoMap[0]?.bpm : undefined;
-    beatIntervalMs = fast ? 15 : 60000 / (songBpm || (STATE.bpm as number));
+    // A scene that stops a Take part-way (w3-attempt's practice tries) paces it
+    // itself: quick, but slow enough to stop in the bar it means to.
+    const pace = (window as unknown as { __SHOT_TAKE_PACE_MS__?: number }).__SHOT_TAKE_PACE_MS__;
+    beatIntervalMs = pace && shot.session && !songDemo ? pace : fast ? 15 : 60000 / (songBpm || (STATE.bpm as number));
     const delayMs = fraction * beatIntervalMs;
     nextBeatAt = performance.now() + delayMs;
     beatTimer = setTimeout(beatLoop, delayMs);
@@ -1701,6 +1733,8 @@ export function installShotMock(shot: Shot, theme: string): void {
     }
 
     const song = songAt(beatCount);
+    // How far the transport is, for a scene that stops a Take in a given bar.
+    (window as unknown as { __SHOT_BEATS__?: number }).__SHOT_BEATS__ = beatCount;
 
     emit("beat", {
       beat: Math.floor(beatCount),
@@ -1867,8 +1901,22 @@ export function installShotMock(shot: Shot, theme: string): void {
     get_evaluation_state: () => Boolean(shot.songs?.review || shot.jam?.heard),
     // The first run's input step needs something to pick: a laptop mic and
     // an interface, or nothing at all for the "no input found" scene.
+    // `?inputs=device|long|listing` (w3-polish2 item 2's pictures): the
+    // header's input chip with a default device, a long Windows name, or
+    // before the first list comes back (it never does).
     list_audio_input_devices: () =>
-      shot.session?.input === "missing"
+      INPUTS === "listing"
+        ? new Promise(() => {})
+        : INPUTS === "device" || INPUTS === "long"
+          ? [
+              {
+                name: INPUTS === "long" ? "Analogue 1 + 2 (Focusrite USB Audio)" : "Line In (Scarlett 2i2 USB)",
+                isDefault: true,
+                isInterface: true,
+                channels: 2,
+              },
+            ]
+          : shot.session?.input === "missing" || shot.session?.input === "listed"
         ? [
             { name: "Microphone (Realtek(R) Audio)", isDefault: true, isInterface: false, channels: 1 },
             { name: "2- Scarlett 2i2 USB", isDefault: false, isInterface: true, channels: 2 },
@@ -2357,21 +2405,13 @@ export function installShotMock(shot: Shot, theme: string): void {
       }
       return null;
     }
-    // The updater. `check()` turns whatever comes back here into an
-    // `Update`, or into null when it is null — so a shot that asked for a
-    // pending version gets the real banner, in its real place, rendered by
-    // the real component.
-    if (cmd === "plugin:updater|check") {
+    // The updater as the app calls it since "Get beta updates" (card #156):
+    // Rust's own check, with the feed named.
+    if (cmd === "update_check") {
       if (shot.settings?.update !== "available") return null;
-      return {
-        rid: 1,
-        currentVersion: APP_VERSION,
-        version: "1.2.2",
-        date: null,
-        body: "- A much smaller download, and the same band",
-        rawJson: {},
-      };
+      return { version: "1.2.2", notes: "- A much smaller download, and the same band", beta: !!a?.beta };
     }
+    if (cmd === "update_install") return null;
     // The running version. It used to fall through to the catch-all below,
     // so About's "Version" row photographed empty in every shot and nothing
     // that compares against the running version could be photographed at all.
@@ -2390,6 +2430,19 @@ export function installShotMock(shot: Shot, theme: string): void {
       return { width: window.innerWidth, height: window.innerHeight };
     }
     if (cmd === "plugin:window|scale_factor") return window.devicePixelRatio || 1;
+    // The player's zoom (`settings/uiZoom.ts`). A browser has no webview zoom
+    // to set, so the harness records the call and shows something like it
+    // with CSS `zoom` — close, not the same (vw, vh and the media queries do
+    // not follow it the way they follow the real thing).
+    // `?zoomUnsupported=1`: a Mac older than macOS 11 (card #178).
+    if (cmd === "ui_zoom_supported") return !new URLSearchParams(location.search).has("zoomUnsupported");
+    if (cmd === "plugin:webview|set_webview_zoom") {
+      const value = Number(a?.value) || 1;
+      const w = window as unknown as { __yamesZoomCalls?: number[] };
+      (w.__yamesZoomCalls ??= []).push(value);
+      document.documentElement.style.zoom = value === 1 ? "" : String(value);
+      return null;
+    }
     if (cmd.startsWith("plugin:")) return null;
 
     // `?inputFail=1`: no input device, so Listen is on and says "Input off".
@@ -2405,7 +2458,8 @@ export function installShotMock(shot: Shot, theme: string): void {
       if (input === "hang") return new Promise(() => {});
       if (input === "fail") throw "No default input device found";
       if (input === "missing" && a?.deviceName === "Scarlett 2i2 USB") throw "Audio device 'Scarlett 2i2 USB' not found";
-      return null;
+      // A device that opens with a guitar playing into it: on to the signal below.
+      if (!shot.session.signal) return null;
     }
 
     /*
@@ -2469,6 +2523,11 @@ export function installShotMock(shot: Shot, theme: string): void {
       hearBackLog(a?.on === true ? "gate(on)" : "gate(off)");
       return null;
     }
+    if (cmd === "clear_score_schedule" && (window as unknown as { __SHOT_HOLD_GRADE__?: boolean }).__SHOT_HOLD_GRADE__) {
+      // A scene of the scoring itself (w3-attempt): with no input the stop is
+      // settled by this clear, so it never answers either.
+      return new Promise(() => undefined);
+    }
     if (cmd === "clear_score_schedule") {
       // The schedule itself is kept: `analyze_attempt` is asked for a pass
       // over it after the transport has already cleared it, and a review
@@ -2478,6 +2537,8 @@ export function installShotMock(shot: Shot, theme: string): void {
       return null;
     }
     if (cmd === "close_open_segment" && shot.session && songSchedule) {
+      // A scene of the scoring itself (w3-attempt): the scorer never answers.
+      if ((window as unknown as { __SHOT_HOLD_GRADE__?: boolean }).__SHOT_HOLD_GRADE__) return null;
       const recipes = shot.session.take ?? "pass";
       const recipe = Array.isArray(recipes)
         ? recipes[Math.min(takesScored, recipes.length - 1)] ?? "pass"
@@ -2766,6 +2827,14 @@ export function installShotMock(shot: Shot, theme: string): void {
 
     if (cmd === "set_beat_groups" && Array.isArray(a?.groups)) {
       STATE.beatGroups = a.groups as number[];
+      emit("state-changed", STATE);
+      return null;
+    }
+
+    // The click's sound, from Settings › Devices or the Session's Sound menu
+    // (w3-setup E1, E2): kept and echoed, as the engine does.
+    if (cmd === "set_sound_type" && typeof a?.soundType === "string") {
+      STATE.soundType = a.soundType;
       emit("state-changed", STATE);
       return null;
     }

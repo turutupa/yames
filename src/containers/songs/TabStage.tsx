@@ -69,7 +69,7 @@ import type { SelectionDrag, TabPress } from "../../songs/selection";
 import { playedBarAtTick } from "../../songs/position";
 import { paintNoteLights } from "./tabNoteLights";
 import type { TimingMark } from "./review/marks";
-import { DEFAULT_STAGE_VIEW } from "../../songs/stageView";
+import { DEFAULT_STAGE_VIEW, fitScale, scaleOf } from "../../songs/stageView";
 import type { StageView } from "../../songs/stageView";
 import type { BarRange } from "../../songs/schedule";
 import type { ScoreSchedule, SongScore } from "../../songs/types";
@@ -142,11 +142,12 @@ export interface TabStageProps {
    */
   playhead?: number | null;
   /**
-   * How this player likes to read a tab: notation on or off, and how big
-   * (W29 item 3). Changing either re-engraves the piece.
+   * How this player likes to read a tab: notation on or off, and how many
+   * steps from fit (W29 item 3, w3-sizes I.1). The notation re-engraves the
+   * piece; a step only re-draws it at the new scale, in place.
    */
   view?: StageView;
-  /** Ctrl/Cmd and the wheel over the music. The head has buttons for it too. */
+  /** Ctrl/Cmd and the wheel over the music: a step from fit. The head has buttons for it too. */
   onZoom?: (steps: number) => void;
   /**
    * How each expected onset has gone so far, while the pass runs
@@ -371,7 +372,7 @@ const HIDDEN_ELEMENTS: NotationElement[] = [
   NotationElement.GuitarTuning,
 ];
 
-function buildSettings(view: StageView, fretted: boolean): Settings {
+function buildSettings(view: StageView, scale: number, fretted: boolean): Settings {
   const settings = new Settings();
   // Never true here. W4-FINDINGS §5: under vite the worker URL 404s and
   // rendering silently never finishes.
@@ -490,7 +491,7 @@ function buildSettings(view: StageView, fretted: boolean): Settings {
    * reader can follow — which is exactly what the brief says not to trade
    * away. The room comes from the margins, which cost nothing to read.
    */
-  settings.display.scale = view.zoom;
+  settings.display.scale = scale;
   settings.display.padding = [10, 8];
   /*
    * ── Room for what is written ABOVE the first bar (W34 item 6) ─────────
@@ -564,6 +565,7 @@ export function TabStage({
 }: TabStageProps) {
   const { t } = useTranslation();
   const hostRef = useRef<HTMLDivElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<AlphaTabApi | null>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -601,8 +603,9 @@ export function TabStage({
   /*
    * ── When the score is drawn, and the whole list of reasons ──────────────
    *
-   * The file, the part, the notation mode, the zoom, the theme, and the WIDTH
-   * (which is alphaTab's own `ResizeObserver`, not this effect). Nothing else
+   * The file, the part, the notation mode, the theme, and the WIDTH (which
+   * is alphaTab's own `ResizeObserver`, not this effect). The size (a step,
+   * or the fit) is re-drawn in place on the same api, not here. Nothing else
    * — not the transport, not the selection, not a beat event, not the
    * verdict, and not a library record being written.
    *
@@ -642,6 +645,37 @@ export function TabStage({
     };
   }, [themeId]);
 
+  /*
+   * ── Fit: the tab drawn to the stage's size (w3-sizes I.1) ───────────────
+   *
+   * `fitScale` is a function of the frame alone (its content width less
+   * alphaTab's 10 px padding either side, its height, and the notation
+   * switch), never of the engraving, so nothing here can feed back into
+   * itself. The frame keeps `scrollbar-gutter: stable`, so a scrollbar
+   * appearing does not change the width either. It moves in 0.05 steps, and
+   * React drops a `setFit` to the value it already has, so a resize inside a
+   * step draws nothing.
+   */
+  const measureFit = useCallback((notation: boolean) => {
+    const frame = viewportRef.current;
+    if (!frame) return 1;
+    return fitScale({ width: frame.clientWidth - 20, height: frame.clientHeight, notation });
+  }, []);
+  const [fit, setFit] = useState(1);
+  const scale = scaleOf(fit, view.step);
+  /** The scale the current api was last drawn at: what the in-place effect compares against. */
+  const drawnScaleRef = useRef<number | null>(null);
+  const notationRef = useRef(view.notation);
+  notationRef.current = view.notation;
+
+  useEffect(() => {
+    const frame = viewportRef.current;
+    if (!frame || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setFit(measureFit(notationRef.current)));
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [measureFit]);
+
   useEffect(() => {
     const host = hostRef.current;
     // Nothing is engraved in a face the browser has not got yet — see
@@ -657,7 +691,16 @@ export function TabStage({
     try {
       const parsed = parseSongFile(file.source, file.fileName);
       barsRef.current = printedBarsOf(parsed.atScore, file.track);
-      api = new AlphaTabApi(host, buildSettings(view, score.tuning.length > 0));
+      /*
+       * Fit is known before the first engrave (tech I1-M2): measured here,
+       * synchronously, so a song opened on a 32-inch monitor is engraved once
+       * at 1.95 and not at 1.0 and then again.
+       */
+      const fitNow = measureFit(view.notation);
+      const scaleNow = scaleOf(fitNow, view.step);
+      setFit(fitNow);
+      drawnScaleRef.current = scaleNow;
+      api = new AlphaTabApi(host, buildSettings(view, scaleNow, score.tuning.length > 0));
       api.error.on(() => setFailed(true));
       api.postRenderFinished.on(() => {
         setReady(true);
@@ -687,17 +730,39 @@ export function TabStage({
       delete (window as unknown as { __SONGS_TAB_API__?: AlphaTabApi }).__SONGS_TAB_API__;
       api?.destroy();
     };
+    // `view.step` and the fit are NOT here (tech I1-M1): a new size is drawn
+    // in place by the effect below, on the same api, so stepping or a resize
+    // never blanks the page, re-parses the file or loses the scroll.
     // `score.id` and NOT `source`, `fileName` or `trackIndex`: it is a hash
     // of the bytes and the track, so it says "a different piece of music to
     // draw" and nothing else does — an identical file decoded into a new
-    // array does not change it, and that is the whole point. `view` is a
-    // setting the engraving is built from, so a change to it is a fresh
-    // `AlphaTabApi`, the same as a theme change; its two fields rather than
-    // the object, which is new on every render. `warmTheme` is the gate on
+    // array does not change it, and that is the whole point. The notation is
+    // a setting the engraving is built from, so a change to it is a fresh
+    // `AlphaTabApi`, the same as a theme change; the field rather than the
+    // `view` object, which is new on every render. `warmTheme` is the gate on
     // this theme's own faces having arrived (W36 item 5), not a fifth reason
     // to re-engrave: it changes once per theme and never again.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [score.id, themeId, warmTheme, view.notation, view.zoom]);
+  }, [score.id, themeId, warmTheme, view.notation]);
+
+  /**
+   * A new size, drawn in place (w3-sizes I.1, tech I1-M1).
+   *
+   * A step, or the fit moving with the window, the rail or the Ask dock, sets
+   * alphaTab's scale on the api that is already there and re-draws it:
+   * `updateSettings()` and `render()` re-lay the page out without parsing the
+   * file again, and `postRenderFinished` still fires, so `rendered`, the note
+   * lights and the follow-scroll find their place on the new page as they do
+   * after a resize.
+   */
+  useEffect(() => {
+    const api = apiRef.current;
+    if (!api || drawnScaleRef.current === scale) return;
+    drawnScaleRef.current = scale;
+    api.settings.display.scale = scale;
+    api.updateSettings();
+    api.render();
+  }, [scale]);
 
   /**
    * Ctrl/Cmd and the wheel makes the music bigger (W29 item 3).
@@ -1319,7 +1384,13 @@ export function TabStage({
   }, [shownTick, ready, rendered, playing, score]);
 
   return (
-    <div className="songs-tab-viewport" data-selecting={drag ? "" : undefined}>
+    <div
+      className="songs-tab-viewport"
+      ref={viewportRef}
+      data-selecting={drag ? "" : undefined}
+      data-fit={fit}
+      data-scale={scale}
+    >
       {/* The host is alphaTab's, all of it: it writes its own children in
           there and clears them on every re-render, so nothing of ours can
           live inside it. The overlay is a sibling laid exactly over it, which

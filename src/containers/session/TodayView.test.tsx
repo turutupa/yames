@@ -156,7 +156,10 @@ describe("the plan as a list", () => {
     render(<TodayView session={planned()} onOpenTools={vi.fn()} onOpenPaths={vi.fn()} />);
     const reasons = [...document.querySelectorAll(".session-plan-why")].map((r) => r.textContent);
     expect(new Set(reasons).size).toBe(reasons.length);
-    expect(reasons[2]).toBe("The next one in One-string sixteenths.");
+    // w3-polish2 panel (#179 item 6): quotes mark a Step title as a name
+    // ("Next in On the beat" read as a broken sentence). The owner's rule this
+    // test was written for, no BPM in a row's reason, is unchanged.
+    expect(reasons[2]).toBe("Next in “One-string sixteenths”.");
     for (const r of reasons) expect(r).not.toMatch(/BPM/);
   });
 

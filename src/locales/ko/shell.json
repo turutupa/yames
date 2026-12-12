@@ -47,7 +47,6 @@
     "delete": "삭제",
     "newPreset": "새 프리셋",
     "newDrill": "새 드릴",
-    "unsaved": "저장 안 됨",
     "titleSongs": "곡"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "켜면 코치가 여기서 하는 연주를 들어요. 끄거나 곡 화면을 나갈 때까지 오디오 입력을 사용해요.",
     "countIn": "카운트인",
     "backToStart": "처음으로",
-    "setUpInput": "입력 설정"
+    "setUpInput": "입력 설정",
+    "inputDone": "완료",
+    "inputNamed": "입력: {{name}}"
   },
   "rail": {
     "label": "모드 및 라이브러리",

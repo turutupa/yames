@@ -207,8 +207,10 @@ for (const size of SIZES) {
 test("session-runway-ready: the neck alone, and a line for the runway", async ({ page }) => {
   await openShot(page, "session-runway-ready", { width: 1024, height: 700 });
   await expect(page.locator('[data-testid="runway"]')).toHaveCount(0);
-  await expect(page.locator('[data-testid="runway-later"]')).toBeVisible();
   expect(await overlapping(page)).toEqual([]);
+  // Since w3-attempt (card #188) the line is the first of the band's HOW, one press away.
+  await page.locator('[data-testid="session-how"] > summary').click();
+  await expect(page.locator('[data-testid="runway-later"]')).toBeVisible();
 });
 
 /*

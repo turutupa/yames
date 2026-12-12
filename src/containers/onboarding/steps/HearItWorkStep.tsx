@@ -66,7 +66,7 @@ export function firstSentence(text: string): string {
 
 export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
   const { t } = useTranslation();
-  const { evaluation, instrument, instrumentChosen, beatTick, startSoftClick } = useWizardEnv();
+  const { evaluation, instrument, instrumentChosen, beatTick, startSoftClick, setFooter } = useWizardEnv();
 
   const [phase, setPhase] = useState<Phase>("idle");
   const [dots, setDots] = useState<BeatFeedback[]>([]);
@@ -204,6 +204,15 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
     }
   }, [beatTick, phase, finish]);
 
+  // One button on the footer's right (w3-setup D): before a result, Next and
+  // Skip did the same thing (nothing to commit), and Start, Skip and Next
+  // stood side by side. It reads Skip (tonal) until a Take has a result, then
+  // Next; the slot keeps its box, so nothing moves when it changes.
+  const hasResult = phase === "result";
+  useEffect(() => {
+    setFooter(hasResult ? { skip: null } : { right: "skip" });
+  }, [hasResult, setFooter]);
+
   const elapsed = beatTick - startTickRef.current;
   const countdown = Math.max(0, COUNT_IN_BEATS - elapsed);
   const beatsDone = phase === "listening" ? Math.min(TAKE_BEATS, elapsed) : 0;
@@ -216,6 +225,9 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
       </h2>
       <p className="onboarding-step-subtitle">{t("onboarding.hearItWork.subtitle")}</p>
 
+      {/* The dots, the early/late strip and the one action form one stage,
+          centred in the space the desktop card gives the step (w3-setup D). */}
+      <div className="onboarding-focal onboarding-hiw-focal">
       {/* The dots: eight slots, filled as the beats are scored. Empty slots
           are empty, not grey "misses" — nothing has happened there yet. */}
       <div
@@ -242,11 +254,15 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
         })}
       </div>
 
-      <DriftMeter
-        lastFeedback={evaluation.lastFeedback}
-        avgDeviation={evaluation.avgDeviation}
-        visible={running || phase === "result"}
-      />
+      {/* Its own row, kept while the strip is hidden, so the action under
+          it does not move when a Take starts. */}
+      <div className="onboarding-hiw-drift">
+        <DriftMeter
+          lastFeedback={evaluation.lastFeedback}
+          avgDeviation={evaluation.avgDeviation}
+          visible={running || phase === "result"}
+        />
+      </div>
 
       <div className="onboarding-hiw-stage" data-testid="hiw-stage" data-phase={phase}>
         {phase === "idle" && (
@@ -254,7 +270,7 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
             <p className="onboarding-hiw-hint">{t("onboarding.hearItWork.ready")}</p>
             <button
               type="button"
-              className="onboarding-btn onboarding-btn-primary"
+              className="onboarding-btn onboarding-btn-primary onboarding-hiw-start"
               onClick={start}
               data-testid="hiw-start"
             >
@@ -338,6 +354,7 @@ export function HearItWorkStep({ onBack, isActive }: WizardStepProps) {
             {t("onboarding.hearItWork.again")}
           </button>
         )}
+      </div>
       </div>
     </div>
   );

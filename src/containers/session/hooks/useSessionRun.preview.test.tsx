@@ -68,7 +68,7 @@ describe("useSessionRun — the tour's preview", () => {
     // The calm ready screen: the ordinary Start, nothing to go back to.
     const start = startButton(h.result.current, false, i18n.t.bind(i18n));
     expect(start.needsInput).toBe(false);
-    expect(start.label).toMatch(/^Start take, \d+ BPM$/);
+    expect(start.label).toBe("Start take");
     expect(h.result.current.canGoBack).toBe(false);
     // The player's own view is not overwritten by the look.
     expect(

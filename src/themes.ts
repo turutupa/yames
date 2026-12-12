@@ -882,8 +882,24 @@ export function getThemeById(id: string): Theme {
   return THEMES.find((t) => t.id === id) ?? mono;
 }
 
+let paintedOnce: () => void = () => {};
+const firstPaint = new Promise<void>((resolve) => {
+  paintedOnce = resolve;
+});
+
+/**
+ * Resolves once a theme has been painted in this window (card #161): App waits
+ * for it, a little, before it asks Rust to show the hidden main window, so the
+ * first frame is in the backend's theme. `useMetronome` paints it once the
+ * backend has answered; nothing paints a placeholder.
+ */
+export function whenThemePainted(): Promise<void> {
+  return firstPaint;
+}
+
 /** Apply a theme's CSS variables to the document root */
 export function applyTheme(theme: Theme) {
+  paintedOnce();
   const root = document.documentElement;
   for (const [key, value] of Object.entries(theme.vars)) {
     root.style.setProperty(key, value);

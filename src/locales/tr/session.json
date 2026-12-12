@@ -139,11 +139,13 @@
       "finisherRemove": "Bugünden çıkar",
       "finisherRemoveLabel": "{{jam}} kaydını bugünkü oturumdan çıkar. Jam'in kendisi saklanır.",
       "finisherRemoved": "{{jam}} bugünkü oturumdan çıkarıldı. Jam'in kendisi saklanır.",
+      "mineRemoveLabel": "{{title}} alıştırmasını bugünden çıkar. Alıştırmalarım'da kalır.",
+      "mineRemoved": "Bugünden çıkarıldı. Alıştırmalarım'da duruyor.",
       "reason": {
         "firstEver": "İlkin. Kliğe tam otur; hız sonra gelir.",
         "newExercise": "Senin için yeni. Yavaş al ve temiz tut.",
         "newStep": "Yeni bir şeye geçiyoruz: {{step}}.",
-        "nextInStep": "{{step}} içinde sıradaki.",
+        "nextInStep": "Sıradaki: “{{step}}”.",
         "nextInStepAgain": "Ve ondan sonraki.",
         "climb": "Geçen sefer {{bpm}} BPM'de temizdi, o yüzden biraz daha hızlı.",
         "passedKeepGoing": "Bu sende var. Kalıcı olsun diye kısa bir tur.",
@@ -157,7 +159,7 @@
         "reviewDue": "{{days}} gün önce geçtin. Taze kalsın diye iki kayıt.",
         "reviewDueNoClean": "{{days}} gün önce geçtin. Taze kalsın diye iki kayıt.",
         "reviewDueSlipped": "Geçen sefer kaydı, o yüzden bir basamak aşağı.",
-        "reviewDueLeft": "{{step}} adımından yarım kalan. Bitirmeye değer.",
+        "reviewDueLeft": "“{{step}}” adımından yarım kalan. Bitirmeye değer.",
         "finisher": "Zaten oturmuş bir tempoda grupla çal.",
         "finisherJam": "{{jam}}, bugün kapanış olarak seçtiğin jam.",
         "placement": "Nereden başlayacağını görmek için kısa bir tırmanış. Geçersen bir adım atlarsın.",
@@ -287,7 +289,8 @@
       "newFromSiblingNoClean": "Yeni. {{sibling}} üzerindeki kayıtlarından hesaplanan {{bpm}} BPM'den başlar.",
       "focusChosen": "Bugün için {{path}} yolunu seçtin, oturumun tamamı oradan.",
       "chosenToday": "Kendi alıştırmalarından biri, bugünkü oturuma senin eklediğin.",
-      "playedUngraded": "Kaldığın yerden: {{bpm}} BPM."
+      "playedUngraded": "Kaldığın yerden: {{bpm}} BPM.",
+      "yourTempo": "Geçen sefer {{bpm}} BPM'e ayarlamıştın, oradan başlıyor."
     },
     "bar": {
       "summary": "Çıta: {{bpm}} BPM'de %{{even}} düzgünlük ve notaların %{{heard}} kadarı duyulmuş."
@@ -300,9 +303,6 @@
       "timeUp": "Süre doldu",
       "pathStep": "{{path}}, adım {{step}}",
       "bpm": "BPM",
-      "playTake": "Denemeyi başlat, {{bpm}} BPM",
-      "endTake": "Denemeyi bitir",
-      "goAgain": "Tekrar, {{bpm}} BPM",
       "next": "Sırada: {{title}}",
       "finish": "Seansı bitir",
       "done": "Bitti",
@@ -329,20 +329,17 @@
       "skip": "Bunu atla",
       "skipped": "Atlandı",
       "honestTiming": "Zamanlamanı dinliyorum, perdeleri değil. Pena yönünü duyamam, onu sen takip et.",
-      "goAgainUp": "Tekrar, {{bpm}} BPM'ye çıkarak",
       "slowerFloor": "Bu alıştırmanın en yavaş temposu zaten bu",
       "fasterCeiling": "Bu alıştırmanın en hızlı temposu zaten bu",
       "tempoLocked": "Sınav geçme temposunda çalınır, bu yüzden sabit kalır",
       "previous": "Önceki",
-      "previousFirst": "Bu ilk blok, öncesinde bir şey yok",
-      "playUngraded": "Başlat, {{bpm}} BPM"
+      "previousFirst": "Bu ilk blok, öncesinde bir şey yok"
     },
     "result": {
       "kick": "Deneme {{take}} · {{title}} · {{bpm}} BPM · {{bars}} ölçü",
       "barMet": "Çıta geçildi",
       "cleanFirst": "Temiz tempo: {{bpm}} BPM.",
       "cleanMoved": "Temiz tempo: {{from}} → {{bpm}} BPM.",
-      "moveOn": "Devam et",
       "upTo": "Yukarı: {{bpm}} BPM",
       "fairAsk": "Bu not adil miydi?",
       "fairYes": "Evet",
@@ -362,20 +359,22 @@
       "barHeld": "{{n}}. ölçü: tutuldu",
       "barSlipped": "{{n}}. ölçü: kaydı",
       "barThin": "{{n}}. ölçü: değerlendirmek için nota az",
-      "barMeasured": "{{bar}}, ölçülen"
+      "barMeasured": "{{bar}}, ölçülen",
+      "decidedDone": "Geçti · alıştırma bitti",
+      "decidedClean": "{{bpm}} BPM'de temiz"
     },
     "edge": {
-      "kick": "Sınırımı bul",
+      "kick": "Tempoyu zorla",
       "how": "Çıtayı geçen her denemeden sonra bir basamak yükselir, geçemeyende yerinde durur. Aynı tempoda iki kaçırış sona erdirir.",
       "climb": "Şu ana kadarki tırmanış",
-      "reached": "Şu ana kadarki sınırın: {{bpm}} BPM",
-      "done": "Bugünkü sınırın: {{bpm}} BPM",
+      "reached": "Şimdiye kadarki en yüksek temiz tempo: {{bpm}} BPM",
+      "done": "Bugünkü en yüksek temiz tempon: {{bpm}} BPM",
       "slipped": "{{bpm}} BPM'de çıta geçilemedi.",
       "none": "Bu sefer hiçbir deneme çıtayı geçmedi, o yüzden temiz tempon aynı kaldı.",
-      "offerTitle": "Buradan sınırımı bul",
+      "offerTitle": "Buradan tempoyu zorla",
       "offerBody": "Çıtayı geçtikçe {{bpm}} BPM'den yükselir ve temiz temponu korur. {{minutes}} dakika ekler.",
-      "start": "Sınırımı bul",
-      "recap": "Sınır",
+      "start": "Tempoyu zorla",
+      "recap": "En yüksek temiz tempo",
       "rungLabel": "{{bpm}} BPM: {{met}} geçti, {{missed}} kaldı",
       "fairAsk": "Bu tırmanıştaki puanlar adil miydi?"
     },
@@ -436,7 +435,6 @@
         "finisher": "Grubun üstünde, döngüde çal.",
         "drill": "Çaldıkça klik hızlanır."
       },
-      "skip": "Atla",
       "startKeys": "Enter, Boşluk veya pedal başlatır."
     },
     "pedal": {
@@ -547,13 +545,13 @@
       "playedClean": "{{count}} deneme. Temiz tempo {{bpm}} BPM.",
       "playedClean_other": "{{count}} deneme. Temiz tempo {{bpm}} BPM.",
       "whereYouAre": "Neredesin",
-      "subscribe": "Abone ol",
-      "unsubscribe": "Abonelikten çık",
-      "subscribed": "Abone",
-      "subscribeHow": "Bugün, abone olduğun her yoldan planlar, en fazla {{cap}}.",
-      "subscribeCap": "Bu testte en fazla {{cap}} yol takip edebilirsin. Önce birinden çık; geçmişi kalır.",
-      "unsubscribedNote": "Bugünün planında yok. Geçmişin duruyor; istediğin zaman yeniden abone ol.",
-      "testOut": "Sınava gir",
+      "subscribe": "Yollarıma ekle",
+      "unsubscribe": "Yollarımdan çıkar",
+      "subscribed": "Yollarımda",
+      "subscribeHow": "Bugün, yollarından plan yapar. En fazla {{cap}} yolun olabilir.",
+      "subscribeCap": "Bu testte en fazla {{cap}} yolun olabilir. Önce birini çıkar; geçmişi kalır.",
+      "unsubscribedNote": "Şu an yollarında değil. Geçmişin duruyor; istediğin zaman yeniden ekle.",
+      "testOut": "Sınavla atla",
       "testOutHow": "Henüz geçmediğin her alıştırmayı geçme temposunda bir kez çal. {{count}} alıştırmadan {{need}} tanesini geç, adım tamamlansın.",
       "testOutRetests": "Buradaki her egzersizi geçtin, bu yüzden hepsini yeniden sınar: her biri için geçme temposunda bir kayıt.",
       "levelName": {
@@ -570,6 +568,7 @@
       "stepsDone": "{{of}} adımdan {{done}} tamam",
       "continue": "Devam · Adım {{n}}",
       "startStep": "Başla · Adım {{n}}",
+      "openStepPage": "Adım {{n}}'i aç",
       "whereYouStart": "Nereden başlarsın",
       "stateDone": "Tamam",
       "stateHere": "Buradasın",
@@ -583,7 +582,7 @@
       "tabPreview": "İlk ölçüler, tab olarak",
       "exerciseCount": "{{count}} alıştırma",
       "exerciseCount_other": "{{count}} alıştırma",
-      "levelSubscribed": "Abone olundu · Adım {{n}}'den başlıyor",
+      "levelSubscribed": "Yollarımda · Adım {{n}}'den başlıyor",
       "inMix": "Günlük karışımımda",
       "inMixHelp": "Kapalı: Bugün bu yolu günlük karışımına almaz. İlerlemen kalır, yine de bir günlüğüne seçebilirsin.",
       "focusToday": "Bugün yalnızca bunu çalış",
@@ -618,6 +617,11 @@
       "cleanMeans": "Herhangi art arda sekiz ölçü boyunca çıtayı geçtiğin en hızlı tempo.",
       "sparkLabel": "Denemeler boyunca düzgünlük, {{title}}",
       "statMinutes": "Denemelerdeki dakika",
+      "statSessionMinutes": "Oturumlardaki dakika",
+      "statSessionTime": "Oturumlarda",
+      "statTakeTimeOf": "{{time}} denemelerde",
+      "duration": "{{h}} sa {{m}} dk",
+      "minutes": "{{minutes}} dk",
       "statSessions": "Oturumlar",
       "statTakes": "Denemeler",
       "pathSparkLabel": "{{title}} için en iyi temiz tempon, her yükseldiğinde",
@@ -655,7 +659,8 @@
       "runway": "Pist",
       "between": "Görünümü kayıtlar arasında değiştir",
       "tab": "Tab",
-      "keyHint": "Görünümü değiştir: {{key}}"
+      "keyHint": "Görünümü değiştir: {{key}}",
+      "noRunway": "Bu alıştırmanın pisti yok"
     },
     "practice": {
       "warmupOpeningNotes": "İlk notalar · {{notes}}",
@@ -675,11 +680,18 @@
       "watchAgain": "Tekrar izle",
       "watchSoundTitle": "Bir ölçü sayıştan sonra bu tempoda bir geçişi dinle, notalar çaldıkça yanar. Notlandırma yok.",
       "sound": "Ses",
-      "soundTitle": "İzle notaları sesli çalar. Kapalı: yalnızca yakar.",
+      "soundTitle": "Tık sesi ve İzle'nin notaları sesli çalıp çalmayacağı.",
+      "notesAloud": "Notaları sesli çal",
       "demoPlaying": "Senin için çalıyorum. Hazır olduğunda denemeyi başlat.",
       "legendPlayed": "az önce çalındı",
+      "fretWord": "PERDE",
+      "legendEarlyLate": "erken / geç",
+      "legendMissed": "kaçırıldı",
+      "legendFingersOpen": "noktada 1–4 = parmak · 0 = açık",
+      "nextChord": "sonraki: {{chord}}",
       "beats": "Ölçünün vuruşları",
       "beatLabel": "vuruş",
+      "chordLabel": "akor",
       "hand": "El: işaret parmağı {{fret}}. perdede, her perdeye bir parmak.",
       "handShifts": "El: işaret parmağıyla {{fret}}. perdeden başla; sap boyunca kayar.",
       "handOpen": "El: açık pozisyon, işaret parmağı 1. perdenin üstünde.",
@@ -801,7 +813,6 @@
       "bodyOff": "Dakikalarına ve denemelerine sayılır."
     },
     "ask": {
-      "graded": "Denemeyi başlat, {{bpm}} BPM · değerlendirmeli",
       "justPlay": "Sadece çal",
       "remember": "Seçimimi hatırla",
       "line": "Değerlendirmeli olursa mikrofonundan ya da girişinden dinlerim. Ya da sadece çal: klik ve görüntü, değerlendirme yok."
@@ -973,6 +984,63 @@
       "lastBelow": "Son deneme: {{bpm}} BPM'de çıtanın altında.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Denemeyi başlat",
+        "startGraded": "Başlat · notlu",
+        "stop": "Durdur",
+        "goAgain": "Tekrar",
+        "scoring": "Notlanıyor…"
+      },
+      "second": {
+        "next": "Sıradaki",
+        "nextTip": "Sırada: {{title}}",
+        "restart": "Baştan"
+      },
+      "key": {
+        "space": "Boşluk"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Deneme sürerken tempo kilitli."
+      },
+      "caption": {
+        "firstRung": "Alıştırma {{pass}} BPM'de geçilir · − ile öğrenme temposu",
+        "floor": "En yavaş tempo · alıştırma {{pass}} BPM'de geçilir",
+        "learning": "Öğrenme temposu · alıştırma {{pass}} BPM'de geçilir",
+        "below": "Alıştırma {{pass}} BPM'de geçilir",
+        "belowClean": "Alıştırma {{pass}} BPM'de geçilir · şimdiye kadar temiz {{clean}}",
+        "passTempo": "Geçme temposu",
+        "passTempoClean": "Geçme temposu · şimdiye kadar temiz {{clean}}",
+        "remembered": "Geçen sefer {{bpm}} seçtin · alıştırma {{pass}} BPM'de geçilir",
+        "suggested": "Önerilen {{bpm}} · ",
+        "stay": "{{bpm}}'de kal",
+        "timed": "Isınma · notlanmaz · herhangi bir tempo",
+        "loop": "Döngü temposu · notlanmaz",
+        "short": {
+          "passes": "Alıştırma {{pass}} BPM'de geçilir",
+          "learning": "Öğrenme · alıştırma {{pass}} BPM",
+          "floor": "En yavaş · alıştırma {{pass}} BPM",
+          "remembered": "Seçtiğin {{bpm}} · alıştırma {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_one": "Tüm ölçüyü çalarsan sayılır. İstediğin an durdur: hiçbir şey kaydedilmez.",
+        "counts_other": "Tüm {{count}} ölçüyü çalarsan sayılır. İstediğin an durdur: hiçbir şey kaydedilmez.",
+        "tryLead": "Alıştırma denemesi",
+        "try": "{{of}} ölçüden {{n}}. ölçüde durduruldu · notaların %{{pct}}'i duyuldu · sayılmadı",
+        "try_early": "{{of}} ölçüden {{n}}. ölçüde durduruldu · notaların %{{pct}}'i duyuldu · çoğunlukla erken · sayılmadı",
+        "try_late": "{{of}} ölçüden {{n}}. ölçüde durduruldu · notaların %{{pct}}'i duyuldu · çoğunlukla geç · sayılmadı",
+        "tryNoPct": "{{of}} ölçüden {{n}}. ölçüde durduruldu · sayılmadı",
+        "threeTries": "{{bpm}}'de üç deneme",
+        "tries_one": "{{bpm}}'de {{count}} deneme",
+        "tries_other": "{{bpm}}'de {{count}} deneme",
+        "trySlower": "{{bpm}} dene?",
+        "nextLink": "Sırada: {{title}} →"
+      },
+      "scoringOverlay": "Geri dinleniyor…",
+      "why": "Neden"
     }
   }
 }

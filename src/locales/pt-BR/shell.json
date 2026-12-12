@@ -47,7 +47,6 @@
     "delete": "Excluir",
     "newPreset": "Novo preset",
     "newDrill": "Novo exercício",
-    "unsaved": "Não salvo",
     "titleSongs": "Músicas"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "Ative para o coach ouvir você tocar aqui. Ele usa sua entrada de áudio até você desativar ou sair de Músicas.",
     "countIn": "Contagem inicial",
     "backToStart": "Voltar ao início",
-    "setUpInput": "Configurar entrada"
+    "setUpInput": "Configurar entrada",
+    "inputDone": "Pronto",
+    "inputNamed": "Entrada: {{name}}"
   },
   "rail": {
     "label": "Modos e biblioteca",

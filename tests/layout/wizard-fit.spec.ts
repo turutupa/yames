@@ -1,3 +1,4 @@
+import { appendFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { MOBILE_URL, openShot } from "./fits";
@@ -40,6 +41,19 @@ const SIZES = [
   { width: 412, height: 915 },
 ];
 const LARGE_TEXT = SIZES;
+/**
+ * Room each step must keep free under its content, so a platform whose fonts
+ * set a little taller (Windows, against the Linux these run on) still does
+ * not scroll.
+ */
+const SLACK = 24;
+
+/** `YAMES_FIT_REPORT=<file>` collects every step's room to spare, one line each. */
+function report(name: string, slack: number) {
+  const file = process.env.YAMES_FIT_REPORT;
+  if (file) appendFileSync(file, `${slack}\t${name}\n`);
+}
+
 /** A status bar above and a gesture bar below, as the phone reports them. */
 const INSETS = { top: 24, bottom: 16 };
 
@@ -49,6 +63,17 @@ async function withInsets(page: Page, textZoom = 1) {
       const root = document.documentElement;
       root.style.setProperty("--safe-top", `${top}px`);
       root.style.setProperty("--safe-bottom", `${bottom}px`);
+      // Ivory's body face is Georgia, which this Linux does not have: it set
+      // Liberation Serif (Times' metrics, narrow), while Windows sets Georgia
+      // and an Android phone Noto Serif, both much wider, and the answers
+      // wrapped there (the RTX gate, 2026-11-29). DejaVu Serif, wider than
+      // either, stands in for them here; where Georgia exists it is used.
+      if (root.dataset.theme === "ivory") {
+        const wide = "'Georgia', 'DejaVu Serif', 'Noto Serif', serif";
+        root.style.setProperty("--font-family", wide);
+        root.style.setProperty("--font-body", wide);
+        document.body.style.fontFamily = wide;
+      }
       if (textZoom === 1) return;
       // Read every size first, then write: a write would change what the
       // next element inherits.
@@ -100,7 +125,17 @@ async function overflow(page: Page) {
         return (s.overflow === "hidden" || s.textOverflow === "ellipsis") && el.scrollWidth > el.clientWidth + 1;
       })
       .map((el) => (el.textContent ?? "").trim().slice(0, 30));
+    // The room left under the step's content: what another platform's font
+    // metrics may take before the step scrolls (on the RTX's Windows, Ivory's
+    // start step at 1.3x took more than the 25 px it had here, 2026-11-29).
+    // The card grows with its step until it meets the overlay's padding; only
+    // then does the step scroll. So the room is the overlay's inner height
+    // less the card's.
+    const overlay = document.querySelector<HTMLElement>(".onboarding-overlay")!;
+    const ocs = getComputedStyle(overlay);
+    const inner = overlay.clientHeight - parseFloat(ocs.paddingTop) - parseFloat(ocs.paddingBottom);
     return {
+      slack: Math.floor(inner - card.getBoundingClientRect().height - (body.scrollHeight - body.clientHeight)),
       stepScrolls: body.scrollHeight - body.clientHeight,
       pageScrolls: page.scrollHeight - page.clientHeight,
       pageSideways: page.scrollWidth - page.clientWidth,
@@ -121,7 +156,9 @@ test.describe("the first run on a phone never scrolls", () => {
           await withInsets(page);
           await eachTrack(page, async (track) => {
             const o = await overflow(page);
+            report(`${test.info().title}${track}`, o.slack);
             expect(o.stepScrolls, `the step scrolls${track}`).toBeLessThanOrEqual(1);
+            expect(o.slack, `less than ${SLACK} px to spare${track}`).toBeGreaterThanOrEqual(SLACK);
             expect(o.pageScrolls, `the page scrolls${track}`).toBeLessThanOrEqual(1);
             expect(o.pageSideways, `the page scrolls sideways${track}`).toBeLessThanOrEqual(1);
             expect(o.cardOut, `the card leaves the window${track}`).toBe(false);
@@ -136,7 +173,9 @@ test.describe("the first run on a phone never scrolls", () => {
           await withInsets(page, 1.3);
           await eachTrack(page, async (track) => {
             const o = await overflow(page);
+            report(`${test.info().title}${track}`, o.slack);
             expect(o.stepScrolls, `the step scrolls${track}`).toBeLessThanOrEqual(1);
+            expect(o.slack, `less than ${SLACK} px to spare${track}`).toBeGreaterThanOrEqual(SLACK);
             expect(o.pageScrolls, `the page scrolls${track}`).toBeLessThanOrEqual(1);
             expect(o.pageSideways, `the page scrolls sideways${track}`).toBeLessThanOrEqual(1);
             expect(o.cardOut, `the card leaves the window${track}`).toBe(false);

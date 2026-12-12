@@ -47,7 +47,6 @@
     "delete": "Löschen",
     "newPreset": "Neues Preset",
     "newDrill": "Neue Übung",
-    "unsaved": "Ungespeichert",
     "titleSongs": "Songs"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "Schalte ein, damit der Coach hier dein Spiel hört. Er nutzt deinen Audioeingang, bis du ihn ausschaltest oder Songs verlässt.",
     "countIn": "Einzähler",
     "backToStart": "Zurück zum Anfang",
-    "setUpInput": "Eingang einrichten"
+    "setUpInput": "Eingang einrichten",
+    "inputDone": "Fertig",
+    "inputNamed": "Eingang: {{name}}"
   },
   "rail": {
     "label": "Modi und Bibliothek",

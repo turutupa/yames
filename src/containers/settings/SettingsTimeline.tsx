@@ -69,6 +69,15 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
   const [activeIdx, setActiveIdx] = useState(0);
   const [scrolling, setScrolling] = useState(false);
   const scrollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // A click lights its section and holds it until the smooth scroll it starts
+  // has ended (w3-polish settings-rail). Without the hold, the scroll's own
+  // updates relit whichever section was passing, and the end of the sheet
+  // never let a short last section win at all.
+  const clickHoldRef = useRef<number | null>(null);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // The last clicked section, kept lit after the hold only while it is still
+  // where the click put it (final panel, fix 2).
+  const clickedRef = useRef<number | null>(null);
   const tickRefs = useRef<(HTMLDivElement | null)[]>([]);
   const tipRefs = useRef<(HTMLDivElement | null)[]>([]);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -101,20 +110,45 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       sectionEls.forEach((el) => {
         contentRight = Math.max(contentRight, el.getBoundingClientRect().right);
       });
+      // From 1700px the rail stands 48px right of the column, ticks first and
+      // the labels reading on to their right (w3-polish2 S2): pinned to the
+      // window's edge it sat ~600px from the sheet at 2560, out of the eye
+      // line. The column's edge is measured, so a docked Ask is followed.
+      const anchored = window.innerWidth >= 1700;
+      if (anchored) {
+        rail.style.setProperty("--stl-left", `${Math.round(contentRight + 48)}px`);
+        rail.dataset.anchored = "";
+      } else if ("anchored" in rail.dataset) {
+        rail.style.removeProperty("--stl-left");
+        delete rail.dataset.anchored;
+      }
       // The ticks, not the rail's box: the rail is a flex column whose own
       // width is not the ticks'.
       let railLeft = Infinity;
+      let railRight = -Infinity;
       tickRefs.current.forEach((tick) => {
-        if (tick) railLeft = Math.min(railLeft, tick.getBoundingClientRect().left);
+        if (!tick) return;
+        const r = tick.getBoundingClientRect();
+        railLeft = Math.min(railLeft, r.left);
+        railRight = Math.max(railRight, r.right);
       });
-      if (!Number.isFinite(railLeft)) railLeft = rail.getBoundingClientRect().left;
-      // 8px of air between the sheet and anything the rail draws.
+      if (!Number.isFinite(railLeft)) {
+        const r = rail.getBoundingClientRect();
+        railLeft = r.left;
+        railRight = r.right;
+      }
+      // 8px of air between the sheet and anything the rail draws, and (when
+      // anchored) between the ticks and the window's edge.
       const gutter = railLeft - contentRight - 8;
-      setRailFits(gutter >= 0);
+      setRailFits(gutter >= 0 && (!anchored || railRight <= window.innerWidth - 8));
       setLabelFits((prev) => {
         const next = tipRefs.current.map((tip, i) => {
           const tick = tickRefs.current[i];
           if (!tip || !tick) return false;
+          if (anchored) {
+            // The label's left edge is 10px right of its tick's right edge.
+            return tick.getBoundingClientRect().right + 10 + tip.offsetWidth <= window.innerWidth - 8;
+          }
           // The label's right edge is 10px left of its tick's left edge.
           const labelLeft = tick.getBoundingClientRect().left - 10 - tip.offsetWidth;
           return labelLeft >= contentRight + 8;
@@ -130,10 +164,15 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
 
       const containerRect = container.getBoundingClientRect();
 
+      // Active: the last section whose top has passed 30 % of the view, or
+      // the last section once the sheet is at its end. Not the largest
+      // overlap, which a short section under a tall one never wins.
       let best = 0;
-      let bestOverlap = 0;
       const viewTop = containerRect.top;
       const viewBottom = containerRect.bottom - 56;
+      const line = viewTop + containerRect.height * 0.3;
+      const atEnd = container.scrollTop + container.clientHeight >= container.scrollHeight - 2;
+      let clickedHere = false;
       sectionEls.forEach((el, i) => {
         const rect = el.getBoundingClientRect();
 
@@ -150,16 +189,44 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
           }
         }
 
-        if (overlap > bestOverlap) {
-          bestOverlap = overlap;
-          best = i;
+        if (rect.top <= line) best = i;
+        // The clicked section stays lit while its top sits between the view's
+        // top and the 30 % line, or the sheet is at its end with it in view.
+        if (i === clickedRef.current) {
+          clickedHere = (rect.top >= viewTop - 2 && rect.top <= line) || (atEnd && overlap > 0);
         }
       });
+      if (atEnd) best = sectionEls.length - 1;
 
-      setActiveIdx(best);
+      if (clickHoldRef.current !== null) return;
+      if (clickedHere && clickedRef.current !== null) {
+        setActiveIdx(clickedRef.current);
+      } else {
+        clickedRef.current = null;
+        setActiveIdx(best);
+      }
+    };
+
+    const releaseHold = () => {
+      const held = clickHoldRef.current !== null;
+      // An update queued by the scroll's last step would run after the
+      // release and relight whatever is passing the line; drop it.
+      if (held) cancelAnimationFrame(rafId);
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+      clickHoldRef.current = null;
+      // Then look once: the player may have scrolled on (a wheel during the
+      // smooth scroll) and the clicked section is no longer the one in view.
+      if (held) update();
     };
 
     const onScroll = () => {
+      // While a click holds, every scroll step pushes the release back:
+      // `scrollend` is the signal, 600 ms of quiet the fallback.
+      if (clickHoldRef.current !== null) {
+        if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = setTimeout(releaseHold, 600);
+      }
       setScrolling(true);
       if (scrollTimerRef.current) clearTimeout(scrollTimerRef.current);
       scrollTimerRef.current = setTimeout(() => setScrolling(false), 1500);
@@ -173,6 +240,7 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
     const initTimer = setTimeout(update, 350);
 
     container.addEventListener("scroll", onScroll, { passive: true });
+    container.addEventListener("scrollend", releaseHold);
     // The sheet's width changes with the window, the rail collapsing and
     // the language; any of them can open or close the gutter.
     const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(() => measure()) : null;
@@ -182,6 +250,10 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       ro?.disconnect();
       window.removeEventListener("resize", measure);
       container.removeEventListener("scroll", onScroll);
+      container.removeEventListener("scrollend", releaseHold);
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+      clickHoldRef.current = null;
       cancelAnimationFrame(rafId);
       cancelAnimationFrame(initId);
       clearTimeout(initTimer);
@@ -195,8 +267,17 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       if (!container) return;
       const sectionEls = container.querySelectorAll("section.settings-section, section.hotkeys-section");
       if (sectionEls[idx]) {
-        sectionEls[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+        clickHoldRef.current = idx;
+        clickedRef.current = idx;
         setActiveIdx(idx);
+        // Released by the scroll's end; this covers a click that scrolls
+        // nothing (the section is already where it would go).
+        if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
+        holdTimerRef.current = setTimeout(() => {
+          holdTimerRef.current = null;
+          clickHoldRef.current = null;
+        }, 600);
+        sectionEls[idx].scrollIntoView({ behavior: "smooth", block: "start" });
       }
     },
     [getScrollContainer]

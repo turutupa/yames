@@ -150,11 +150,13 @@
       "finisherRemove": "Quitar de hoy",
       "finisherRemoveLabel": "Quitar {{jam}} de la sesión de hoy. El jam se conserva.",
       "finisherRemoved": "Se quitó {{jam}} de la sesión de hoy. El jam se conserva.",
+      "mineRemoveLabel": "Quitar {{title}} de hoy. Se queda en Mis ejercicios.",
+      "mineRemoved": "Quitado de hoy. Se queda en Mis ejercicios.",
       "reason": {
         "firstEver": "Tu primero. Clávalo con el clic; la velocidad llega después.",
         "newExercise": "Es nuevo para ti. Ve despacio y que suene limpio.",
         "newStep": "Pasamos a algo nuevo: {{step}}.",
-        "nextInStep": "{{step}}: el siguiente ejercicio.",
+        "nextInStep": "Lo siguiente de «{{step}}».",
         "nextInStepAgain": "Y el que va después.",
         "climb": "Limpio a {{bpm}} BPM la última vez, así que un poco más rápido.",
         "passedKeepGoing": "Este ya lo tienes. Un repaso rápido para que no se pierda.",
@@ -168,7 +170,7 @@
         "reviewDue": "Lo pasaste hace {{days}} días. Dos tomas para mantenerlo fresco.",
         "reviewDueNoClean": "Lo pasaste hace {{days}} días. Dos tomas para mantenerlo fresco.",
         "reviewDueSlipped": "La última vez se escapó, así que bajamos un punto.",
-        "reviewDueLeft": "{{step}}: pendiente. Vale la pena cerrarlo.",
+        "reviewDueLeft": "«{{step}}»: pendiente. Vale la pena cerrarlo.",
         "finisher": "Tócalo con la banda, a un tempo que ya dominas.",
         "finisherJam": "{{jam}}, el jam con el que elegiste terminar hoy.",
         "placement": "Una subida corta para ver dónde empiezas. Si la pasas, saltas un paso.",
@@ -300,7 +302,8 @@
       "newFromSiblingNoClean": "Nuevo. Empieza a {{bpm}} BPM, calculado a partir de tus tomas en {{sibling}}.",
       "focusChosen": "Elegiste {{path}} para hoy, así que toda la sesión sale de ahí.",
       "chosenToday": "Uno de tus propios ejercicios, añadido por ti a la sesión de hoy.",
-      "playedUngraded": "Donde lo dejaste: {{bpm}} BPM."
+      "playedUngraded": "Donde lo dejaste: {{bpm}} BPM.",
+      "yourTempo": "La última vez pusiste {{bpm}} BPM, así que empieza ahí."
     },
     "bar": {
       "summary": "El listón: {{even}}% de regularidad y {{heard}}% de las notas oídas, a {{bpm}} BPM."
@@ -313,9 +316,6 @@
       "timeUp": "Se acabó el tiempo",
       "pathStep": "{{path}}, paso {{step}}",
       "bpm": "BPM",
-      "playTake": "Empezar toma, {{bpm}} BPM",
-      "endTake": "Terminar toma",
-      "goAgain": "Otra vez, {{bpm}} BPM",
       "next": "Siguiente: {{title}}",
       "finish": "Terminar la sesión",
       "done": "Listo",
@@ -342,20 +342,17 @@
       "skip": "Saltar este",
       "skipped": "Saltado",
       "honestTiming": "Escucho tu tiempo, no las alturas. La dirección de la púa no la oigo, así que esa la vigilas tú.",
-      "goAgainUp": "Otra vez, sube a {{bpm}} BPM",
       "slowerFloor": "Ya es el tempo más lento de este ejercicio",
       "fasterCeiling": "Ya es el tempo más rápido de este ejercicio",
       "tempoLocked": "Una prueba se toca al tempo de aprobado, así que no cambia",
       "previous": "Anterior",
-      "previousFirst": "Este es el primer bloque: no hay nada antes",
-      "playUngraded": "Empezar, {{bpm}} BPM"
+      "previousFirst": "Este es el primer bloque: no hay nada antes"
     },
     "result": {
       "kick": "Toma {{take}} · {{title}} · {{bpm}} BPM · {{bars}} compases",
       "barMet": "Listón superado",
       "cleanFirst": "Tempo limpio: {{bpm}} BPM.",
       "cleanMoved": "Tempo limpio: de {{from}} a {{bpm}} BPM.",
-      "moveOn": "Seguir",
       "upTo": "Subir a {{bpm}} BPM",
       "fairAsk": "¿Fue justa esta nota?",
       "fairYes": "Sí",
@@ -376,20 +373,22 @@
       "barHeld": "Compás {{n}}: aguantado",
       "barSlipped": "Compás {{n}}: se escapó",
       "barThin": "Compás {{n}}: muy pocas notas para juzgar",
-      "barMeasured": "{{bar}}, medido"
+      "barMeasured": "{{bar}}, medido",
+      "decidedDone": "Pasado · ejercicio hecho",
+      "decidedClean": "Limpio a {{bpm}} BPM"
     },
     "edge": {
-      "kick": "Buscar mi límite",
+      "kick": "Sube el tempo",
       "how": "Sube un peldaño tras cada toma que llega al listón, y se mantiene cuando una no llega. Dos fallos en un mismo tempo lo terminan.",
       "climb": "La subida hasta ahora",
-      "reached": "Tu límite hasta ahora: {{bpm}} BPM",
-      "done": "Tu límite hoy: {{bpm}} BPM",
+      "reached": "Tempo limpio más alto hasta ahora: {{bpm}} BPM",
+      "done": "Tu tempo limpio más alto hoy: {{bpm}} BPM",
       "slipped": "No se llegó al listón a {{bpm}} BPM.",
       "none": "Esta vez ninguna toma llegó al listón, así que tu tempo limpio sigue igual.",
-      "offerTitle": "Buscar mi límite desde aquí",
+      "offerTitle": "Sube el tempo desde aquí",
       "offerBody": "Sube desde {{bpm}} BPM mientras llegues al listón, y guarda tu tempo limpio. Añade {{minutes}} minutos.",
-      "start": "Buscar mi límite",
-      "recap": "Límite",
+      "start": "Sube el tempo",
+      "recap": "Tempo limpio más alto",
       "rungLabel": "{{bpm}} BPM: {{met}} superadas, {{missed}} fallidas",
       "fairAsk": "¿Te parecieron justas las notas de esta subida?"
     },
@@ -453,7 +452,6 @@
         "finisher": "Tócalo sobre la banda, en bucle.",
         "drill": "El clic se acelera sobre la marcha."
       },
-      "skip": "Saltar",
       "startKeys": "Enter, Espacio o el pedal lo empiezan."
     },
     "pedal": {
@@ -574,13 +572,13 @@
       "playedClean_many": "{{count}} tomas. Tempo limpio: {{bpm}} BPM.",
       "playedClean_other": "{{count}} tomas. Tempo limpio: {{bpm}} BPM.",
       "whereYouAre": "Dónde estás",
-      "subscribe": "Suscribirme",
-      "unsubscribe": "Cancelar suscripción",
-      "subscribed": "Suscrito",
-      "subscribeHow": "Hoy planifica con cada camino al que te suscribas, hasta {{cap}}.",
-      "subscribeCap": "En esta prueba puedes seguir hasta {{cap}} caminos. Cancela uno primero; su historial se conserva.",
-      "unsubscribedNote": "No está en el plan de hoy. Tu historial se conserva; vuelve a suscribirte cuando quieras.",
-      "testOut": "Hacer examen",
+      "subscribe": "Añadir a mis rutas",
+      "unsubscribe": "Quitar de mis rutas",
+      "subscribed": "En mis rutas",
+      "subscribeHow": "Hoy planifica con tus rutas. Puedes tener hasta {{cap}}.",
+      "subscribeCap": "En esta prueba puedes tener hasta {{cap}} rutas. Quita una primero; su historial se conserva.",
+      "unsubscribedNote": "Ahora no está en tus rutas. Tu historial se conserva; vuelve a añadirla cuando quieras.",
+      "testOut": "Saltar con un examen",
       "testOutHow": "Una toma al tempo de aprobado de cada ejercicio que aún no has pasado. Pasa {{need}} de {{count}} y el paso queda hecho.",
       "testOutRetests": "Ya pasaste todos los ejercicios de aquí, así que esto los vuelve a probar todos: una toma de cada uno al tempo de aprobado.",
       "levelName": {
@@ -597,6 +595,7 @@
       "stepsDone": "{{done}} de {{of}} pasos hechos",
       "continue": "Continuar · Paso {{n}}",
       "startStep": "Empezar · Paso {{n}}",
+      "openStepPage": "Abrir paso {{n}}",
       "whereYouStart": "Dónde empiezas",
       "stateDone": "Hecho",
       "stateHere": "Estás aquí",
@@ -611,7 +610,7 @@
       "exerciseCount": "{{count}} ejercicio",
       "exerciseCount_many": "{{count}} ejercicios",
       "exerciseCount_other": "{{count}} ejercicios",
-      "levelSubscribed": "Suscrito · empiezas en el paso {{n}}",
+      "levelSubscribed": "En mis rutas · empiezas en el paso {{n}}",
       "inMix": "En mi mezcla diaria",
       "inMixHelp": "Desactivado: Hoy la deja fuera de tu mezcla diaria. Tu progreso se queda, y aún puedes elegirla para un día.",
       "focusToday": "Practicar solo esta hoy",
@@ -647,6 +646,11 @@
       "cleanMeans": "Lo más rápido a lo que llegaste al listón, durante ocho compases seguidos cualesquiera.",
       "sparkLabel": "Regularidad a lo largo de las tomas, {{title}}",
       "statMinutes": "Minutos en tomas",
+      "statSessionMinutes": "Minutos en sesiones",
+      "statSessionTime": "En sesiones",
+      "statTakeTimeOf": "{{time}} de ellos en tomas",
+      "duration": "{{h}} h {{m}} min",
+      "minutes": "{{minutes}} min",
       "statSessions": "Sesiones",
       "statTakes": "Tomas",
       "pathSparkLabel": "{{title}}: tu tempo limpio máximo, cada vez que subió",
@@ -685,7 +689,8 @@
       "runway": "Pista",
       "between": "Cambia de vista entre tomas",
       "tab": "Tablatura",
-      "keyHint": "Cambiar de vista: {{key}}"
+      "keyHint": "Cambiar de vista: {{key}}",
+      "noRunway": "Este ejercicio no tiene pista"
     },
     "practice": {
       "warmupOpeningNotes": "Primeras notas · {{notes}}",
@@ -705,11 +710,18 @@
       "watchAgain": "Ver otra vez",
       "watchSoundTitle": "Escucha una pasada a este tempo tras un compás de entrada, con las notas iluminadas al sonar. No se califica.",
       "sound": "Sonido",
-      "soundTitle": "Ver toca las notas en voz alta. Apagado: solo las ilumina.",
+      "soundTitle": "El sonido del clic, y si Ver toca las notas en voz alta.",
+      "notesAloud": "Tocar las notas en voz alta",
       "demoPlaying": "Te lo toco yo. Empieza la toma cuando estés listo.",
       "legendPlayed": "recién tocada",
+      "fretWord": "TRASTE",
+      "legendEarlyLate": "pronto / tarde",
+      "legendMissed": "fallada",
+      "legendFingersOpen": "1–4 en un punto = dedo · 0 = al aire",
+      "nextChord": "siguiente: {{chord}}",
       "beats": "Los pulsos del compás",
       "beatLabel": "pulso",
+      "chordLabel": "acorde",
       "hand": "Mano: índice en el traste {{fret}}, un dedo por traste.",
       "handShifts": "Mano: empieza con el índice en el traste {{fret}}; se desplaza por el mástil.",
       "handOpen": "Mano: posición abierta, índice sobre el traste 1.",
@@ -831,7 +843,6 @@
       "bodyOff": "Cuenta para tus minutos y tus tomas."
     },
     "ask": {
-      "graded": "Empezar toma, {{bpm}} BPM · evaluada",
       "justPlay": "Solo tocar",
       "remember": "Recordar mi elección",
       "line": "Evaluada, escucho por tu micrófono o tu entrada. O solo toca: el clic y la imagen, sin evaluar."
@@ -1008,6 +1019,65 @@
       "lastBelow": "Última toma: por debajo del listón a {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Empezar toma",
+        "startGraded": "Empezar toma · evaluada",
+        "stop": "Parar",
+        "goAgain": "Otra vez",
+        "scoring": "Evaluando…"
+      },
+      "second": {
+        "next": "Siguiente",
+        "nextTip": "Siguiente: {{title}}",
+        "restart": "Reiniciar"
+      },
+      "key": {
+        "space": "Espacio"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "El tempo queda bloqueado mientras corre una toma."
+      },
+      "caption": {
+        "firstRung": "El ejercicio se pasa a {{pass}} BPM · − para un tempo de aprendizaje",
+        "floor": "Tempo más lento · el ejercicio se pasa a {{pass}} BPM",
+        "learning": "Tempo de aprendizaje · el ejercicio se pasa a {{pass}} BPM",
+        "below": "El ejercicio se pasa a {{pass}} BPM",
+        "belowClean": "El ejercicio se pasa a {{pass}} BPM · limpio hasta ahora {{clean}}",
+        "passTempo": "Tempo para pasar",
+        "passTempoClean": "Tempo para pasar · limpio hasta ahora {{clean}}",
+        "remembered": "Pusiste {{bpm}} la última vez · el ejercicio se pasa a {{pass}} BPM",
+        "suggested": "Sugerido {{bpm}} · ",
+        "stay": "quedarse en {{bpm}}",
+        "timed": "Calentamiento · sin nota · cualquier tempo",
+        "loop": "Tempo del bucle · sin nota",
+        "short": {
+          "passes": "Ejercicio: pasa a {{pass}} BPM",
+          "learning": "Aprendizaje · ejercicio a {{pass}} BPM",
+          "floor": "Más lento · ejercicio a {{pass}} BPM",
+          "remembered": "Pusiste {{bpm}} · ejercicio a {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_one": "Cuenta si tocas el compás entero. Para cuando quieras: no se guarda nada.",
+        "counts_many": "Cuenta si tocas los {{count}} compases. Para cuando quieras: no se guarda nada.",
+        "counts_other": "Cuenta si tocas los {{count}} compases. Para cuando quieras: no se guarda nada.",
+        "tryLead": "Intento de práctica",
+        "try": "paraste en el compás {{n}} de {{of}} · {{pct}} % de notas oídas · no cuenta",
+        "try_early": "paraste en el compás {{n}} de {{of}} · {{pct}} % de notas oídas · casi siempre adelantado · no cuenta",
+        "try_late": "paraste en el compás {{n}} de {{of}} · {{pct}} % de notas oídas · casi siempre atrasado · no cuenta",
+        "tryNoPct": "paraste en el compás {{n}} de {{of}} · no cuenta",
+        "threeTries": "Tres intentos a {{bpm}}",
+        "tries_one": "{{count}} intento a {{bpm}}",
+        "tries_many": "{{count}} intentos a {{bpm}}",
+        "tries_other": "{{count}} intentos a {{bpm}}",
+        "trySlower": "¿probar {{bpm}}?",
+        "nextLink": "Siguiente: {{title}} →"
+      },
+      "scoringOverlay": "Reproduciendo…",
+      "why": "Por qué"
     }
   }
 }

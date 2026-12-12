@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "即将开始",
-    "stepBar": "第 {{step}} 级 · 第 {{bar}}/{{bars}} 小节",
+    "stepBar": "第 {{step}}/{{total}} 个速度 · 第 {{bar}}/{{bars}} 小节",
+    "tempoBar": "第 {{step}} 个速度 · 第 {{bar}}/{{bars}} 小节",
     "beatsSummary": "每小节 {{count}} 拍",
     "beatsSummary_other": "每小节 {{count}} 拍",
     "everyBars": "每 {{count}} 小节",
@@ -23,7 +24,7 @@
     "beats": "拍数",
     "repeats": "遍数",
     "countdown": "预备拍",
-    "cyclic": "上行与下行",
+    "cyclic": "往返",
     "finished": "完成！",
     "climbTitle": "爬升图",
     "climbLegend": "每个速度一列 · 每小节一格",
@@ -34,7 +35,7 @@
     "lastRunToday": "今天",
     "lastRunYesterday": "昨天",
     "lastRunDaysAgo": "{{days}} 天前",
-    "runStats": "{{steps}} 阶 · {{bars}} 小节 · {{time}}",
+    "runStats": "{{steps}} 个速度 · {{bars}} 小节 · {{time}}",
     "aboutTime": "约 {{time}}",
     "timeRemaining": "剩余 {{time}}",
     "desc": {

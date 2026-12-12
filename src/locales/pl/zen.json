@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "Zaczyna się za",
-    "rampStep": "Krok {{step}}",
+    "rampStep": "Tempo {{step}}",
+    "rampStepOf": "Tempo {{step}} z {{total}}",
     "fullscreen": "Pełny ekran",
     "exit": "Wyjdź z Zen",
     "exitHint": "Kliknij dwa razy lub naciśnij Esc, aby wyjść",

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { MutableRefObject, RefObject } from "react";
 import {
   getActiveTab,
@@ -164,6 +164,21 @@ export function useTabRouting({
       setTimeout(() => contentRef.current?.scrollTo(0, 0), 0);
     }
   }, []);
+
+  // A Session always opens at its top (w3-setup G, phone review H6). The
+  // content pane is one scroller shared by every page, so a Session opened
+  // from a Step page scrolled down to its second Exercise opened scrolled
+  // too, its title under the top bar. Before paint, so the scrolled frame is
+  // never drawn. Coming back from Settings opened over a running Session is
+  // not opening it: that keeps its place.
+  const shownRef = useRef<MainView>(opening);
+  useLayoutEffect(() => {
+    const from = shownRef.current;
+    shownRef.current = view;
+    if (view !== "session" || from === view || from === "settings") return;
+    const el = contentRef.current;
+    if (el) el.scrollTop = 0;
+  }, [view]);
 
   /**
    * Restore the tab the app was last on.

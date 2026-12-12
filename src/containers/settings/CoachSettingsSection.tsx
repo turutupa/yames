@@ -594,7 +594,7 @@ export function CoachSettingsSection({
             </p>
           )}
           <button
-            className="coach-download-btn"
+            className="coach-download-btn coach-remove-all"
             disabled={removing || removingTier !== null || modelDownloading}
             onClick={async () => {
               setRemoving(true);

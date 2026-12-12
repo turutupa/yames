@@ -19,7 +19,8 @@
  * | wound strings   | plain mixed 35% toward the accent  |                                  |
  * | inlays          | mix(board, text-primary, 16%)      | the same at 12%                  |
  * | fret numbers    | marker frets text-primary, bold, an accent dot under; others text-faint |
- * | now / next      | accent fill / accent ring on the board colour                         |
+ * | string names    | text-primary over the page, at least 4.5:1 (the flat neck, w3-neck)  |
+ * | markers         | the w3-neck mocks: `noteLook` and `MARKER_D` below                    |
  * | played on time  | --neck-hit (defaults to --feedback-perfect)                            |
  * | played off      | --neck-miss (a real red: --feedback-miss is a grey in every theme)     |
  * | shadow          | one soft black shadow under the board, dark themes only               |
@@ -48,6 +49,8 @@ export type NeckPalette = {
   num: string;
   /** The other fret numbers. */
   numFaint: string;
+  /** The strings' names beside the flat neck, on the page: text, 4.5:1 on its background. */
+  stringName: string;
   accent: string;
   accentInk: string;
   /** NOW's edge: the ink on a dark theme, the paper on a light one. */
@@ -56,12 +59,18 @@ export type NeckPalette = {
   hitInk: string;
   miss: string;
   missInk: string;
-  /** The quiet shape's outline (the rest of the pattern), and its ink. */
+  /** The quiet shape's faint disc (the board 7% toward the ink), its outline and its ink, derived on that disc. */
+  restFill: string;
   ghost: string;
   ghostInk: string;
+  /** A played note's fill: the hit colour as a tint on the board, deep enough to keep the ink digit at 4.6:1. */
+  hitTint: string;
+  /** The muted strings' cross beside a strummed NOW (text-primary taken to 3:1 on the board). */
+  mute: string;
   /** Even quieter: places that are only context. */
   dim: string;
-  /** NOW's glow, as an alpha of the accent. */
+
+  /** NOW's halo, as an alpha of the accent at half its radius (dark themes; 0 on paper, which has a hairline instead). */
   glowA: number;
   /**
    * A played note's flash, as a multiple of its full strength. On paper the
@@ -167,6 +176,15 @@ function inkOn(fill: string): string {
   return luminance(fill) > 0.2 ? mix(fill, "#000000", 0.86) : "#ffffff";
 }
 
+/** The hit colour laid on the board, 30% (dark) or 22% (paper), lighter until the ink digit reads at 4.6:1. */
+function hitTintOf(board: string, hit: string, ink: string, dark: boolean): string {
+  for (let t = dark ? 0.3 : 0.22; t > 0.05; t -= 0.02) {
+    const c = mix(board, hit, t);
+    if (contrastRatio(ink, c) >= 4.6) return c;
+  }
+  return board;
+}
+
 // ─── the palette ───
 
 /** Defaults for the two tokens a theme may not have yet (an older build's store). */
@@ -211,6 +229,8 @@ export function paletteFrom(read: (name: string) => string, light: boolean): Nec
     inlay: mix(board, ink, dark ? 0.16 : 0.12),
     num: ink,
     numFaint: faint,
+    // 5:1 against the page's flat colour, so a gradient or a card under it still leaves 4.5.
+    stringName: reach(bg, ink, 0.6, 5),
     accent,
     accentInk,
     nowEdge: dark ? ink : bg,
@@ -218,13 +238,16 @@ export function paletteFrom(read: (name: string) => string, light: boolean): Nec
     hitInk: inkOn(hit),
     miss,
     missInk: inkOn(miss),
-    // The quiet shape's rings are marks (3:1 on the board) and its finger
-    // numbers are text (4.5:1): quiet by size and weight, never by fading
-    // below what reads.
-    ghost: reach(board, ink, 0.35, 3),
-    ghostInk: reach(board, ink, 0.7, 4.5),
+    // The quiet shape is a faint disc; its ring is a mark (3:1 on that disc)
+    // and its finger number text (4.6:1): quiet by size and weight, never by
+    // fading below what reads (w3-neck mocks: derived on the disc, not the bare board).
+    restFill: mix(board, ink, 0.07),
+    ghost: reach(mix(board, ink, 0.07), ink, 0.35, 3),
+    ghostInk: reach(mix(board, ink, 0.07), ink, 0.7, 4.6),
+    hitTint: hitTintOf(board, hit, ink, dark),
+    mute: reach(board, ink, 0.35, 3),
     dim: reach(board, ink, 0.2, 3),
-    glowA: dark ? 0.45 : 0.1,
+    glowA: dark ? 0.3 : 0,
     flashA: dark ? 1 : 0.45,
     poolA: dark ? 0.08 : 0.05,
     shadowA: dark ? 0.45 : 0,
@@ -244,66 +267,132 @@ export function readNeckPalette(root: HTMLElement | null = typeof document !== "
 
 // ─── the markers ───
 
+/**
+ * How a marker is drawn, the same on the flat neck, the 3D neck and the strip
+ * (w3-neck mocks, ANNOTATIONS.md §2). Sizes are fractions of the marker's
+ * diameter, with a floor in pixels where the pixels are known (the flat neck).
+ */
 export type NoteLook = {
   fill: string;
   /** Outline colour, or null for none. */
   stroke: string | null;
-  /** Outline width, as a fraction of the drawn radius. */
-  strokeW: number;
-  /** The numeral or letter on it. */
+  /** Outline width as a fraction of the diameter, and its floor in px. */
+  ringW: number;
+  ringMin: number;
+  /** The outline is dashed (early or late: heard, but off the beat). */
+  dashed: boolean;
+  /** The numeral or letter on it, and its weight. */
   ink: string;
-  /** The drawn circle's radius, as a fraction of the marker's radius (the quiet shape is smaller). */
-  size: number;
-  /** NOW carries a soft accent glow. */
+  weight: number;
+  /** A missed note's second cue (for a red-green blind eye): a small cross on the rim. */
+  cross: boolean;
+  /** NOW on paper: an accent hairline just outside the paper edge. */
+  hairline: boolean;
+  /** NOW on a dark theme: the static halo under the markers. */
   glow: boolean;
+  /** Kept for the strip and older callers: the drawn circle's share of the marker's radius (always 1 now). */
+  size: number;
+  /** Old name of `ringW` as a fraction of the radius, for callers drawing by radius. */
+  strokeW: number;
 };
 
 /**
- * How much larger than a resting marker each kind is drawn. NOW is larger so
- * the eye lands on it first, but only so much larger that it never reaches
- * the dot on the next string at the same fret (acceptance 4, P2-9: at 1.45 it
- * covered it in the sweep). The emphasis is the accent, the edge and the glow.
+ * Each kind's diameter in string spacings (`sp`). Only NOW is a full-strength
+ * solid and the largest; NEXT and a miss are a step smaller; the rest of the
+ * shape, a played note and an early/late one are the resting size.
  */
-export const MARKER_SCALE: Partial<Record<NeckKind, number>> = { now: 1.3, next: 1.1 };
+export const MARKER_D: Readonly<Record<NeckKind, number>> = {
+  now: 0.86,
+  next: 0.78,
+  clash: 0.78,
+  aim: 0.72,
+  tone: 0.72,
+  tens: 0.72,
+  box: 0.72,
+  dim: 0.62,
+  mute: 0.72,
+};
+/** The resting marker's diameter in string spacings: what `NeckStage.project`'s `r` is the radius of. */
+export const REST_D = 0.72;
+/** An open string's token, as a share of its kind's marker (left of the nut). */
+export const OPEN_K = 0.74;
+/** The smallest digit on any marker, in px; a disc grows to hold it (open tokens included). */
+export const MIN_DIGIT_PX = 13;
+/** A NOW strum's muted strings: the cross's arm and stroke, in string spacings. */
+export const MUTE_ARM = 0.13;
+export const MUTE_STROKE = 0.045;
+/** NOW's halo: its radius in NOW radii. */
+export const HALO_K = 1.75;
 
-/** The quiet shape's dots are drawn smaller than the rest (`NoteLook.size`). */
-const QUIET_SIZE = 0.72;
+/** How much larger than a resting marker each kind is drawn (NOW, NEXT and a miss). */
+export const MARKER_SCALE: Partial<Record<NeckKind, number>> = {
+  now: MARKER_D.now / REST_D,
+  next: MARKER_D.next / REST_D,
+  clash: MARKER_D.clash / REST_D,
+};
 
 /**
  * The radius a kind of marker is drawn at, as a multiple of the resting
- * marker's radius (`NeckStage.project`'s `r`): its scale times the disc the
- * texture paints (0.94 of the quad, smaller for the quiet shape). What the
- * overlay needs to keep its words and rings off the dots.
+ * marker's radius (`NeckStage.project`'s `r`). What the overlay needs to keep
+ * its words and rings off the dots.
  */
 export function markerExtent(kind: NeckKind): number {
-  return (MARKER_SCALE[kind] ?? 1) * 0.94 * (kind === "box" || kind === "dim" ? QUIET_SIZE : 1);
+  return MARKER_D[kind] / REST_D;
+}
+
+/** A face whose figures are a serif's (shorter at a size than a condensed face's): its digit is 0.60 of the disc, not 0.64. */
+export function digitShare(numFont: string): number {
+  return /barlow|condensed|narrow|mono/i.test(numFont) ? 0.64 : 0.6;
 }
 
 /**
- * How each kind of marker looks, the same on the 3D neck, the fallback and the
- * strip (the mock's tokens): NOW solid accent with an edge and a glow, NEXT an
- * accent ring on the board, played on time and off as solid hit and miss, the
- * rest of the shape a quiet outline. Late and missed are both "off" (red), as
- * in the mock's legend.
+ * The diameter a marker is drawn at, and its digit's size, in px: the rule
+ * (`MARKER_D` × sp, × `OPEN_K` on an open string), grown until its digit is
+ * at least `MIN_DIGIT_PX` (panel round 1: every digit max(13 px, its rule)).
  */
-export function noteLook(kind: NeckKind, p: NeckPalette): NoteLook {
+export function markerPx(kind: NeckKind, sp: number, open: boolean, numFont: string): { d: number; digit: number } {
+  const k = digitShare(numFont);
+  const d = Math.max(sp * MARKER_D[kind] * (open ? OPEN_K : 1), MIN_DIGIT_PX / k);
+  return { d, digit: Math.max(MIN_DIGIT_PX, d * k) };
+}
+
+const look = (o: Partial<NoteLook> & Pick<NoteLook, "fill" | "ink">): NoteLook => {
+  const ringW = o.ringW ?? 0;
+  return { stroke: null, ringW, ringMin: 0, dashed: false, weight: 700, cross: false, hairline: false, glow: false, size: 1, strokeW: ringW * 2, ...o };
+};
+
+/**
+ * How each kind of marker looks (w3-neck mocks): NOW the accent with an edge
+ * (the ink on a dark theme, the paper and an accent hairline on a light one);
+ * NEXT an accent ring on the board; a played note quieter than NOW (a tint of
+ * the hit colour, its ring, the ink digit), dashed when it was early or late;
+ * a miss solid red with a cross; the rest of the shape a faint disc.
+ */
+export function noteLook(kind: NeckKind, p: NeckPalette, open = false): NoteLook {
+  // NEXT on an open string, beside NOW's solid open tokens (final panel G3):
+  // a hairline ring and a lighter digit, so "next" never reads as "open now"
+  // on the smallest thing on screen. Its digit keeps the 13 px floor.
+  if (open && kind === "next") return look({ fill: p.board, stroke: p.accent, ringW: 0.06, ringMin: 1.5, ink: p.accent, weight: 600 });
   switch (kind) {
     case "now":
-      return { fill: p.accent, stroke: p.nowEdge, strokeW: 0.085, ink: p.accentInk, size: 1, glow: true };
+      return look({ fill: p.accent, stroke: p.nowEdge, ringW: 0.05, ringMin: 2, ink: p.accentInk, hairline: !p.dark, glow: p.dark });
     case "next":
-      return { fill: p.board, stroke: p.accent, strokeW: 0.13, ink: p.accent, size: 1, glow: false };
+      return look({ fill: p.board, stroke: p.accent, ringW: 0.11, ringMin: 2.5, ink: p.accent });
     case "aim":
-      return { fill: p.accent, stroke: null, strokeW: 0, ink: p.accentInk, size: 1, glow: false };
+      return look({ fill: p.accent, ink: p.accentInk });
     case "tone":
-      return { fill: p.hit, stroke: null, strokeW: 0, ink: p.hitInk, size: 1, glow: false };
+      return look({ fill: p.hitTint, stroke: p.hit, ringW: 0.08, ringMin: 2, ink: p.num });
     case "tens":
+      return look({ fill: p.hitTint, stroke: p.hit, ringW: 0.08, ringMin: 2, ink: p.num, dashed: true });
     case "clash":
-      return { fill: p.miss, stroke: null, strokeW: 0, ink: p.missInk, size: 1, glow: false };
+      return look({ fill: p.miss, ink: p.missInk, cross: true });
     case "dim":
-      return { fill: p.board, stroke: p.dim, strokeW: 0.1, ink: p.ghostInk, size: QUIET_SIZE, glow: false };
+      return look({ fill: p.restFill, stroke: p.dim, ringW: 0.065, ringMin: 1.5, ink: p.ghostInk, weight: 600 });
+    case "mute":
+      return look({ fill: "transparent", stroke: p.mute, ink: p.mute });
     case "box":
     default:
-      return { fill: p.board, stroke: p.ghost, strokeW: 0.11, ink: p.ghostInk, size: QUIET_SIZE, glow: false };
+      return look({ fill: p.restFill, stroke: p.ghost, ringW: 0.065, ringMin: 1.5, ink: p.ghostInk, weight: 600 });
   }
 }
 

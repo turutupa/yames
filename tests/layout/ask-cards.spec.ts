@@ -30,7 +30,9 @@ async function cardsHold(page: Page, panel: string, where: string) {
   const items = await page.evaluate(
     (sel) =>
       [...document.querySelectorAll(`${sel} :is(.ask-turn-card, .ask-turn-card *, .ask-card-chips button)`)]
-        .filter((e) => e.getBoundingClientRect().width > 0)
+        // With the keyboard up the chip row is one line that scrolls sideways by design (leg w3-askoff):
+        // its chips past the edge are scrolled to, not cut off.
+        .filter((e) => e.getBoundingClientRect().width > 0 && !e.closest(".ask-sheet[data-typing] .ask-chip-row"))
         .map((e) => {
           const r = e.getBoundingClientRect();
           return { cls: `${e.tagName.toLowerCase()}.${e.className}`, left: r.left, right: r.right, overflow: e.scrollWidth - e.clientWidth };

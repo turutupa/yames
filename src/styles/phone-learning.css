@@ -76,6 +76,14 @@
   padding-bottom: calc(24px + var(--safe-bottom));
 }
 
+/* The bottom tab bar's words (w3-sizes H18): 13 px bold under the 21 px icons, from 10.24. Here, not in
+   shell.css (the bar's own file): 0,3,0 beats its 0,1,0. The tabs stay content-sized (shell.css
+   `.mobile-tab { flex: 1 1 auto }`), or es "Herramientas" and ru "Инструменты" would be cut at 360;
+   tests/layout/phone-tabbar-locales.spec.ts holds all 15 languages to no cut word. */
+.main-window.is-mobile .mobile-tab-label {
+  font-size: 13px;
+}
+
 /* The Neck / Runway switch on the Take screen (mvp-runway): two thumb-sized
    halves on a phone. It is locked while a Take runs, so it is only ever
    pressed between Takes, and a mis-tap there costs nothing — but it is the
@@ -210,6 +218,13 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   visibility: hidden;
 }
 
+/* Display caps read from the stand, 13 px at the least (w3-sizes H1): the ready screen's kicker
+   ("TECHNIQUE · STEP 1") and the result's "LAST TIME" over the number it moved from. */
+.main-window.is-mobile .session-page .practice-kick,
+.main-window.is-mobile .session-page .session-moved-before small {
+  font-size: 13px;
+}
+
 /* Neck · Runway · Tab across the phone's width (I18N-3): the row's whole
    width, shared out by the words' own lengths, rather than three words at
    their natural width from the right, which in Russian ran "Табулатура" off
@@ -243,8 +258,10 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   min-width: 36px;
 }
 .main-window.is-mobile .session-page .session-bar-left {
-  font-size: 12px;
-  /* "Осталось 5 мин" goes onto two short lines before it pushes Skip off. */
+  /* 14 px, read from the stand (w3-sizes H10). */
+  font-size: 14px;
+  /* "Осталось 5 мин" goes onto two short lines before it pushes Skip off. 76 px, not the mocks' 84:
+     at 84 Skip went to a row of its own in Russian at 360 (session-polish.spec, tech H-M5). */
   white-space: normal;
   max-width: 76px;
   line-height: 1.15;
@@ -337,7 +354,7 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
 .main-window.is-mobile .session-page .session-bar[data-tight] .session-bar-left {
   width: min-content;
 }
-.main-window.is-mobile .session-page .session-bar[data-tight] :is(.session-exit, .session-skip-this) {
+.main-window.is-mobile .session-page .session-bar[data-tight] :is(.session-exit, .session-skip-this, .session-coach-ask) {
   padding-left: 8px;
   padding-right: 8px;
   letter-spacing: 0;
@@ -422,32 +439,194 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   gap: 10px;
 }
 
-/* A short phone (the 640 px floor, or less once the system's bars and large
-   text take their share): the card keeps closer to the edges and its parts
+/* A short or narrow phone (the 640 px floor, or less once the system's bars
+   and large text take their share; or 360 px wide, where large text wraps): the card keeps closer to the edges and its parts
    closer together, so "Where do you start?", its four answers and the way to
    every Path still fit at Android's largest text without a scroll. */
-@media (max-height: 700px) {
+@media (max-height: 700px), (max-width: 380px) {
   .onboarding-overlay[data-mobile] {
-    padding-top: calc(8px + var(--safe-top));
-    padding-bottom: calc(8px + var(--safe-bottom));
+    padding-top: calc(4px + var(--safe-top));
+    padding-bottom: calc(4px + var(--safe-bottom));
     padding-left: calc(12px + var(--safe-left));
     padding-right: calc(12px + var(--safe-right));
   }
   .onboarding-overlay[data-mobile] .onboarding-card {
-    padding: 14px 14px 10px;
-    gap: 10px;
+    padding: 12px 14px 8px;
+    gap: 8px;
   }
   .onboarding-overlay[data-mobile] .onboarding-step {
-    gap: 8px;
+    gap: 6px;
+  }
+  /* Windows sets these faces a little taller than Linux at large text (the
+     RTX gate, 2026-11-29): the answers' second line a step smaller and the
+     answers closer, so "Where do you start?" keeps room to spare. */
+  .onboarding-overlay[data-mobile] :is(.onboarding-start-goals, .onboarding-start-levels) {
+    gap: 4px;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-start-goal-name {
+    font-size: 0.875rem;
+    line-height: 1.2;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-start-goal-paths {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+  .onboarding-overlay[data-mobile] .onboarding-step-subtitle {
+    line-height: 1.35;
+  }
+  /* The empty ring of an unchosen answer gives its width back to the words
+     (fewer of them wrap); the chosen answer keeps its filled check. */
+  .onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level):not(.selected) .onboarding-start-check {
+    display: none;
   }
   .onboarding-overlay[data-mobile] .onboarding-step-title {
     font-size: calc(24px * var(--heading-scale, 1));
   }
   .onboarding-overlay[data-mobile] :is(.onboarding-start-goal, .onboarding-start-level) {
     min-height: 48px;
-    padding: 6px 12px;
+    padding: 4px 12px;
   }
   .onboarding-overlay[data-mobile] .onboarding-start-all-toggle {
     min-height: 44px;
   }
+}
+
+/* ── A running Take on a phone (w3-neck2 mocks, A3) ─────────────────────────
+   Three header rows instead of five: [Exit][Neck · Runway · Tab][clock][input] (the switch moved up into
+   the bar by `InSessionBar`, still a thumb tall), the title on one line, then the Take's numbers and the
+   early/late strip on one row. The pips and the breadcrumb wait for the ready screen; the picture gets
+   the room (412x915: about 590 px, from 394). */
+.main-window.is-mobile .session-page .session-bar-switch:empty {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) {
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-pips {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-exit {
+  order: 0;
+}
+.main-window.is-mobile .session-page .session-bar > .session-bar-switch:not(:empty) {
+  order: 1;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+}
+/* While a Take runs the clock is not in the bar at any phone width (w3-sizes H11, option A): the bars
+   counter says how far the Take is, the switch gets the room, and the clock is back on the ready screen.
+   Under 400 px that was already so; at 11.5 px in 52 px it was too small to read from the stand above. */
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-bar-left {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-input-chip {
+  order: 3;
+}
+.main-window.is-mobile .session-page .session-bar-switch > .session-viewswitch {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+}
+.main-window.is-mobile .session-page .session-bar-switch > .session-viewswitch > button {
+  min-height: 42px;
+  padding: 2px 4px;
+  font-size: 13px;
+}
+/* Under 250 px of switch the words keep the room, as under 400 px of window. */
+@media (max-width: 439px) {
+  .main-window.is-mobile .session-page .session-bar-switch > .session-viewswitch > button > svg {
+    display: none;
+  }
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-kick {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-title {
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-head-text {
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-meta {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-meta .practice-num {
+  font-size: 26px;
+  white-space: nowrap;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-meta .practice-num small {
+  font-size: 12px;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live {
+  flex: 1 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+/* The strip beside the numbers where the row holds it, else on its own line under them. */
+/* 150 px at the least: pl "za wcześnie" at 14 px takes 72 of it and the plot keeps 70 (w3-sizes H12). */
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live .session-strip {
+  flex: 1 1 150px;
+  min-width: 150px;
+  height: 40px;
+}
+.main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live .session-strip-labels {
+  font-size: 14px;
+}
+/* The tempo is the stepper's once the transport cluster shows one (the attempt leg): never twice. */
+.main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .practice-tempo,
+.main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .session-compact-bpm {
+  display: none;
+}
+/* The Runway's own head, the same way: no kicker, the title on one line, the numbers a size down. */
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-takeinfo .session-kick {
+  display: none;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-takeinfo .session-h3 {
+  font-size: 19px;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-takeinfo-text,
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .practice-title-row {
+  min-width: 0;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact {
+  min-height: 0;
+  row-gap: 2px;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact-stat b {
+  font-size: 26px;
+}
+.main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact-coach {
+  font-size: 14px;
+}
+
+/* The Step's title is a link to its page since w3-polish2 (#179 item 3): a
+   thumb's 44 px on a phone (it was 25 px tall, w3-int). Its 5 px top margin
+   becomes padding, so the text stays put and the box meets the kicker above
+   without running over it; the rest of the thumb is under the words. */
+.main-window.is-mobile .session-page .session-where-title {
+  min-height: 44px;
+  align-items: center;
+  margin-top: 0;
+  padding-top: 5px;
+  padding-bottom: 14px;
 }

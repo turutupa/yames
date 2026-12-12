@@ -24,6 +24,7 @@ import { installShotMock } from "./mockIpc";
 import { installRouterShot } from "./routerRow";
 import { shotById, SHOTS, SHOT_THEMES } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
+import { TAKE_COUNT_IN_BARS } from "../session/take";
 import { IS_MOBILE } from "../platform";
 import { CHOSEN_VARIANT } from "../containers/session/hooks/useSessionRun";
 import { stageDebug } from "../stage3d/controller";
@@ -38,6 +39,12 @@ declare global {
     __SHOT_MANIFEST__?: { themes: readonly string[]; shots: readonly unknown[] };
     /** The language this scene was actually built in. See `?lng=` below. */
     __SHOT_LOCALE__?: string;
+    /**
+     * `stage.neck3d` for the scene's store, set by a layout spec before the
+     * page loads (`optInNeck3d` in tests/layout/fits.ts): the specs about the
+     * 3D neck opt in to it, as a player does (w3-neck). `?neck3d=` does the same.
+     */
+    __YAMES_NECK3D__?: string;
   }
 }
 
@@ -157,6 +164,17 @@ async function pressUntil(
   }
 }
 
+/** The tool's library on a phone: the header's "⋯", then Library (w3-polish2 item 7). */
+async function openPhoneLibrary(): Promise<void> {
+  const row = () => document.querySelector<HTMLElement>(".header-more-library");
+  if (!row()) {
+    document.querySelector<HTMLElement>(".main-header .header-more-wrap > button")?.click();
+    await until("the library row in the menu", () => !!row());
+  }
+  row()!.click();
+  await until("the library sheet", () => !!document.querySelector(".sheet--library"));
+}
+
 /** Wait for `check` to hold, or give up and say what never happened. */
 function until(what: string, check: () => boolean, timeoutMs = 15000): Promise<void> {
   return new Promise((resolve, reject) => {
@@ -253,7 +271,9 @@ async function drive() {
       if (stop !== "start" && stop !== "startPath" && stop !== "startLevel") {
         await until("Next", nextReady);
         button(i18n.t("onboarding.next"))!.click();
-        const start = () => button(i18n.t("onboarding.ready.start"));
+        // W7's button by its test id: its label is "Start my Session" on a
+        // computer and "Go to Today" on a phone (w3-setup D).
+        const start = () => document.querySelector<HTMLButtonElement>('[data-testid="onboarding-ready-start"]');
         if (IS_MOBILE && stop === "ready") {
           // A phone goes from "Where do you start?" straight to Ready (2026-11-28).
           await until("Ready", () => !!start(), 20000);
@@ -261,8 +281,14 @@ async function drive() {
         await until("the input step", () => !!document.querySelector('[data-step="audio-input"]'));
         const at = (id: string) => () => !!document.querySelector(`[data-step="${id}"]`);
         // The input step has no footer Skip, only its own "Skip, I'll set this up later".
+        // The coach step on a build with no model has no Skip (w3-setup D):
+        // Next goes on, keeping Off.
         const skip = () =>
-          (button(i18n.t("onboarding.skip")) ?? document.querySelector<HTMLButtonElement>('[data-testid="audio-input-skip"]'))?.click();
+          (
+            button(i18n.t("onboarding.skip")) ??
+            document.querySelector<HTMLButtonElement>('[data-testid="audio-input-skip"]') ??
+            (document.querySelector('[data-testid="coach-nomodel"]') ? button(i18n.t("onboarding.next")) : null)
+          )?.click();
         // It asks first (owner, 2026-11-18): "Should Yames listen to your
         // playing and grade it?". The question itself is `inputAsk`; the
         // tools' steps are reached by "No", the input's own screens by "Yes".
@@ -275,18 +301,26 @@ async function drive() {
           answer("no");
           await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
           button(i18n.t("onboarding.next"))!.click();
-          await until("the coach step", () => !!document.querySelector('[data-testid="coach-tier-off"]'), 20000);
+          // The step, then its answer: the choices on a build that can run a
+          // model, the one line on a build that cannot (w3-setup D).
+          await until("the coach step", () => !!document.querySelector('[data-step="coach"]'), 20000);
+          await until("the coach's answer", () => !!document.querySelector('[data-testid="coach-tier-off"], [data-testid="coach-nomodel"]'), 20000);
         } else if (stop === "handsFree") {
           answer("no");
           await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
           button(i18n.t("onboarding.next"))!.click();
           await pressUntil("Skip to hands-free", skip, at("hands-free"), 20000);
-        } else if (stop === "input" || stop === "ready") {
+        } else if (stop === "input" || stop === "ready" || stop === "hearItWork") {
           answer("yes");
           await until("the guitar heard", () => !!document.querySelector(".onboarding-input-gate.proven"), 20000);
         } else {
           answer("yes");
           await until("the trouble panel", () => !!document.querySelector('[data-testid="audio-input-trouble"]'), 20000);
+        }
+        if (stop === "hearItWork") {
+          await until("Next", () => !!button(i18n.t("onboarding.next")) && !button(i18n.t("onboarding.next"))!.disabled);
+          button(i18n.t("onboarding.next"))!.click();
+          await until("Hear it work", () => !!document.querySelector('[data-testid="hiw-start"]'), 20000);
         }
         if (stop === "ready") {
           button(i18n.t("onboarding.next"))!.click();
@@ -401,12 +435,16 @@ async function drive() {
       // the Session", session-warmup-ready at 1024, card #115). The wait is for
       // the screen itself, so a longer bound costs nothing when it is quick.
       await until("the Session", () => !!byId("session"), 45000);
-      if (stop === "timed" || stop === "timedReady") {
+      if (stop === "timed" || stop === "timedReady" || stop === "timedPaused") {
         const timedPhase = () => byId("session-timed")?.dataset.phase;
         await until("the warm-up, ready", () => timedPhase() === "timedReady");
-        if (stop === "timed") {
+        if (stop === "timed" || stop === "timedPaused") {
           byId("session-big")?.click();
           await until("the warm-up, running", () => timedPhase() === "timed");
+        }
+        if (stop === "timedPaused") {
+          byId("session-pause")?.click();
+          await until("the warm-up, paused", () => byId("session-timed")?.dataset.paused !== undefined);
         }
       } else {
         const big = () => byId("session-big") as HTMLButtonElement | null;
@@ -429,7 +467,43 @@ async function drive() {
         } else {
           await until("the Take to be ready", ready, 20000);
         }
-        if (stop !== "ready") {
+        // w3-attempt: the stepper first (to the floor, up to the pass tempo).
+        const presses = shot!.session.tempo ?? 0;
+        for (let n = 0; n < Math.abs(presses); n += 1) {
+          const step = byId(presses < 0 ? "session-slower" : "session-faster");
+          if (!step || step.getAttribute("aria-disabled") === "true") break;
+          const before = byId("session-tempo-stepper")?.textContent;
+          step.click();
+          await until("the stepper to move", () => byId("session-tempo-stepper")?.textContent !== before);
+          await until("the Take to be ready again", ready, 20000);
+        }
+        const shotWindow = window as unknown as { __SHOT_TAKE_PACE_MS__?: number; __SHOT_BEATS__?: number; __SHOT_HOLD_GRADE__?: boolean };
+        if (stop === "practiceTry" || stop === "threeTries") {
+          // Stopped part-way through the real hook path (Stop pressed while the
+          // Take runs): the Take is dropped and the ready screen says so.
+          shotWindow.__SHOT_TAKE_PACE_MS__ = 70;
+          const tries = stop === "threeTries" ? 3 : 1;
+          const bar = stop === "threeTries" ? 2 : 3;
+          for (let n = 0; n < tries; n += 1) {
+            big()?.click();
+            await until("the Take to run", () => phase() === "playing", 20000);
+            const from = shotWindow.__SHOT_BEATS__ ?? 0;
+            // The runner counts the bar the stop came in; the mock's beats run a bar ahead of it.
+            const into = from + (TAKE_COUNT_IN_BARS + bar - 2) * 4 + 1;
+            await until(`bar ${bar}`, () => (shotWindow.__SHOT_BEATS__ ?? 0) >= into, 20000);
+            big()?.click();
+            await until("the practice try", () => phase() === "ready", 20000);
+            await until("the Take to be ready", ready, 20000);
+          }
+          shotWindow.__SHOT_TAKE_PACE_MS__ = undefined;
+          await until("the practice try's line", () => !byId("session-transport-note")?.hasAttribute("data-empty"));
+        } else if (stop === "scoring") {
+          // Played to its end, and the scorer holds its answer: the frozen Take, "Scoring…".
+          shotWindow.__SHOT_HOLD_GRADE__ = true;
+          big()?.click();
+          await until("the Take to run", () => phase() === "playing", 20000);
+          await until("the scoring", () => byId("session-transport")?.dataset.state === "scoring", 30000);
+        } else if (stop !== "ready") {
           big()?.click();
           await until("the Take to run", () => !!byId("session-live"));
           if (shot!.session.band) await until("the band", () => !!byId("session-band"));
@@ -461,7 +535,8 @@ async function drive() {
               // into the count-in) waits on the ready screen of the next Take,
               // with the coach's note on this one.
               const slower = byId("session-slower") as HTMLButtonElement | null;
-              const nudge = slower && !slower.disabled ? slower : (byId("session-faster") as HTMLButtonElement | null);
+              // The stepper's − / + are `aria-disabled` when they cannot move (w3-attempt), never `disabled`.
+              const nudge = slower && slower.getAttribute("aria-disabled") !== "true" ? slower : (byId("session-faster") as HTMLButtonElement | null);
               nudge?.click();
               await until("the next Take to be ready", ready, 20000);
             }
@@ -516,27 +591,25 @@ async function drive() {
      * rather than in every jam scene's step list, because the jam driver
      * below is the thing that needs it.
      */
-    // The phone's library button is only drawn while a tool is open, and the
-    // restore that opens this scene's tool lands a moment after the mount
-    // (M7): wait for one of the two doors rather than for the first frame.
+    // The phone's library is in the header's "⋯" while a tool is open
+    // (w3-polish2 item 7), and the restore that opens this scene's tool lands
+    // a moment after the mount (M7): wait for the tool's header, or the rows.
+    const phone = !!document.querySelector(".mobile-tabs");
     await until(
-      "the library or the library button",
-      () =>
-        !document.querySelector(".mobile-tabs") ||
-        !!document.querySelector(".mobile-tab-library") ||
-        !!document.querySelector(rows),
+      "the library or the tool's menu",
+      () => !phone || !!document.querySelector(".main-header .header-more-wrap > button") || !!document.querySelector(rows),
     );
-    const libraryTab = document.querySelector<HTMLElement>(".mobile-tab-library");
-    if (libraryTab && !document.querySelector(rows)) {
-      libraryTab.click();
-      await until("the library sheet", () => !!document.querySelector(".sheet--library"));
+    let openedSheet = false;
+    if (phone && !document.querySelector(rows)) {
+      await openPhoneLibrary();
+      openedSheet = true;
     }
     await until("the jam library", () => document.querySelectorAll(rows).length > shot!.jam!.row);
     (document.querySelectorAll(rows)[shot!.jam!.row] as HTMLElement).click();
     await until("the jam stage", () => !!document.querySelector(".jam-view"));
-    // Loading from the sheet does not close it; the sheet's own toggle does.
-    if (libraryTab && document.querySelector(".sheet--library")) {
-      libraryTab.click();
+    // Loading from the sheet does not close it; its scrim does.
+    if (openedSheet && document.querySelector(".sheet--library")) {
+      document.querySelector<HTMLElement>(".sheet-scrim")?.click();
       await until("the library sheet to close", () => !document.querySelector(".sheet--library"));
     }
 
@@ -1192,10 +1265,16 @@ async function drive() {
     // anchor: "Open widget" carries it too and is drawn first, before the
     // tool view the Zen button waits for has mounted — so the old wait
     // pressed the widget and the Zen canvas never came (QA 2026-11-17 #26).
-    const zenButton = '.rail-action[data-action="zen"], .mobile-tab-zen';
+    // The phone's is in the header's "⋯" (w3-polish2 item 7): open the menu
+    // first when the row is not drawn yet.
+    const zenButton = '.rail-action[data-action="zen"], .header-more-zen';
     await pressUntil(
       "the Zen button",
-      () => document.querySelector<HTMLButtonElement>(zenButton)?.click(),
+      () => {
+        const zen = document.querySelector<HTMLButtonElement>(zenButton);
+        if (zen) zen.click();
+        else document.querySelector<HTMLButtonElement>(".main-header .header-more-wrap > button")?.click();
+      },
       () => !!document.querySelector("[data-zen-style]"),
     );
   }

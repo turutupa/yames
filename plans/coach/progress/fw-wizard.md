@@ -166,3 +166,20 @@ Review panel, round 2 (same three, the owner's quote, shots at 360x640):
 
 Pictures at 360x640, every phone step: `fw-shots/wizard/after2/phone-firstrun-*-{ember,mono,ivory}.png`; strips in
 `fw-shots/wizard/review2/`.
+
+## Third pass (2026-11-29): room to spare on Windows too
+
+The RTX gate on fixwave2 c757e3b1 failed "firstrun-start(-harmony) in ivory at 360x640, large text": Ivory's body face
+is Georgia, which the DGX's Linux lacks (it set Liberation Serif, Times-narrow), so the answers wrapped on Windows
+only; Android sets Noto Serif, wide like Georgia.
+
+- `wizard-fit.spec.ts` sets Ivory's body face to Georgia, else DejaVu Serif (wider than both), and requires 24 px to
+  spare under every step (the overlay's inner height less the card's), at every size, theme, text size and Paths
+  track. It reproduced the RTX failures and a cut Step name on Ready. `YAMES_FIT_REPORT=<file>` lists the room per step.
+- A short (max-height 700px) or narrow (max-width 380px) phone: tighter overlay, card and step spacing; answers 4 px
+  apart and 4 px padded; names 0.875rem at line-height 1.2, the Paths line 0.75rem; an unchosen answer's empty ring
+  hidden (the chosen one keeps check, border and tint). Ready wraps a Step's name and role instead of cutting them.
+  Nothing is hidden that the player needs.
+- Least room now: 28 px (Choose a Path, Technique, Ivory, 360x640, 1.3x); the start step 39 px (it was -1 in Ember).
+- Gates: DGX layout (wizard-fit, wizard-shots, firstrun, phone-*, theme-faces, paths-prereq, settings, tour) 642
+  passed; RTX `gates-rtx.sh fw-wizard --no-node wizard-fit` at 0eb9a208: PASS, 160 passed.

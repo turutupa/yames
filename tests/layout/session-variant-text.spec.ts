@@ -16,7 +16,10 @@ async function howLines(page: Page) {
   await expect(more.first()).toBeVisible();
   await settleAnimations(page);
   return page.evaluate(() => {
-    const panel = document.querySelector<HTMLElement>('[data-testid="session-how"]')!.getBoundingClientRect();
+    // The panel the lines are drawn in: HOW's strip over the band since
+    // w3-attempt (card #188: `.session-how-body`, the band's width), else HOW.
+    const how = document.querySelector<HTMLElement>('[data-testid="session-how"]')!;
+    const panel = (how.querySelector<HTMLElement>(".session-how-body") ?? how).getBoundingClientRect();
     const lines = [...document.querySelectorAll<HTMLElement>('[data-testid="session-how"] [data-testid="session-how-more"]')];
     const outside = lines
       .map((el) => ({ el, r: el.getBoundingClientRect() }))
@@ -44,9 +47,15 @@ test("two keys of one Exercise say their own second line", async ({ page }) => {
   expect(texts[0]).toMatch(/^In B flat\b/);
 });
 
+// A theory Take has no runway (w3-neck shows it the neck), so this is a
+// mechanics Exercise's key-move: Funk Lines' B minor vamp played in D minor,
+// whose second line names its own frets (9 and 10; the G minor key says 2 and 3).
 test("the runway's ready notes carry the variant's lines", async ({ page }) => {
   await openShot(page, "session-variant-runway", { width: 1400, height: 900 });
-  await expect(page.locator('.session-runway-notes [data-testid="session-how-more"]').first()).toHaveText(/^In B flat\b/);
+  await expect(page.locator(".session-runway-notes")).toBeVisible();
+  await expect(page.locator('.session-runway-notes [data-testid="session-how-more"]').first()).toHaveText(
+    /reaches back to fret 9 on the D string.*fret 10 for bar 1/,
+  );
 });
 
 test("the key chooser beside the title plays another key, from the keyboard too (card #93)", async ({ page }) => {

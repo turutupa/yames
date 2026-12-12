@@ -127,7 +127,8 @@ async function walk(page: Page, where: string) {
         big: document.querySelector('[data-testid="session-big"]')?.textContent ?? "",
       }));
       expect(calm.alarms, `${at}: an input alarm in the tour's Session`).toEqual([]);
-      if (IN_ENGLISH) expect(calm.big, `${at}: the big button`).toMatch(/^Start take, \d+ BPM$/);
+      // No tempo on a play label since w3-attempt: the stepper beside it carries it.
+      if (IN_ENGLISH) expect(calm.big, `${at}: the big button`).toMatch(/^Start take(?! ·)/);
     }
     // The bubble never covers what it points at.
     for (const ring of m.rings) {
@@ -193,10 +194,70 @@ test.describe("Show me around, on a phone", () => {
 });
 
 /**
+ * A target just under the phone's sticky top bar (card #163, fw-phonebar): the
+ * page scrolls under the bar, so a target whose top is a little above the bar's
+ * bottom is on screen by the window's measure and hidden by the bar. The tour
+ * must scroll it clear, as it does one above the window.
+ */
+test.describe("Show me around, under the phone's top bar", () => {
+  test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+  test("scrolls a target out from under the sticky bar", async ({ page }) => {
+    test.slow();
+    // Short, so Today has room to scroll.
+    await openShot(page, "tour-learn", { width: 390, height: 560 });
+    await page.evaluate(() => {
+      document.documentElement.style.setProperty("--safe-top", "32px");
+      document.documentElement.style.setProperty("--safe-bottom", "24px");
+    });
+    const plan = targetOf(LEARN_STOPS[0]);
+    expect(LEARN_STOPS[0].view).toBe("today");
+    expect(LEARN_STOPS[1].view).toBe("today");
+    await stopSettled(page, 0);
+    await page.locator(".tour-btn-primary").click();
+    await stopSettled(page, 1);
+    // Put the first stop's target 24px under the bar's bottom edge, then go back to it.
+    const placed = await page.evaluate((sel) => {
+      const scroller = document.querySelector(".main-content")!;
+      const bar = document.querySelector(".main-header")!.getBoundingClientRect();
+      const el = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().height > 0)!;
+      const want = scroller.scrollTop + el.getBoundingClientRect().top - (bar.bottom - 24);
+      // Room to scroll that far whatever the fonts make of Today's height: on
+      // Windows the page ended 1.8 px short of it (RTX gate 781e2385). Below
+      // everything, so nothing the tour points at moves.
+      if (scroller.scrollHeight - scroller.clientHeight < want) {
+        const room = document.createElement("div");
+        room.style.height = `${Math.ceil(want - (scroller.scrollHeight - scroller.clientHeight)) + 40}px`;
+        room.setAttribute("aria-hidden", "true");
+        scroller.appendChild(room);
+      }
+      scroller.scrollTop = want;
+      return { want, got: scroller.scrollTop, top: el.getBoundingClientRect().top, barBottom: bar.bottom };
+    }, plan);
+    expect(Math.round(placed.got), `Today cannot scroll that far: ${JSON.stringify(placed)}`).toBe(Math.round(placed.want));
+    expect(placed.top, "the target is not under the bar").toBeLessThan(placed.barBottom);
+    expect(placed.top, "the target is above the window, which the tour already handled").toBeGreaterThanOrEqual(0);
+    await page.locator(".tour-card-nav .tour-btn-ghost").click();
+    await stopSettled(page, 0);
+    await expect(async () => {
+      const m = await page.evaluate((sel) => {
+        const bar = document.querySelector(".main-header")!.getBoundingClientRect();
+        const el = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().height > 0)!;
+        const r = el.getBoundingClientRect();
+        return { top: r.top, barBottom: bar.bottom, ring: document.querySelector(".tour-ring")!.getBoundingClientRect().top };
+      }, plan);
+      expect(m.top, `the target is still under the bar ${JSON.stringify(m)}`).toBeGreaterThanOrEqual(m.barBottom - 0.5);
+      expect(m.ring, `the spotlight is still on the bar ${JSON.stringify(m)}`).toBeGreaterThanOrEqual(m.barBottom - 12);
+    }).toPass({ timeout: 6_000, intervals: [150, 350, 700] });
+  });
+});
+
+/**
  * The result on a phone, in every theme (owner, 2026-11-18): the big button on
  * one line ("Go again, up to 90 BPM" took two in Aurora at 390 px), the
- * number inside its column (Neon's "87%" ran off the screen), and Slower,
- * Faster and Move on sharing a row ("Move on" wrapped alone in Neon).
+ * number inside its column (Neon's "87%" ran off the screen), and the result's
+ * own secondaries sharing a row ("Move on" wrapped alone in Neon; since
+ * w3-attempt Slower, Faster and Next are the cluster's, and the row is Up to N,
+ * the loop and the eyes' Take).
  */
 test.describe("the result's big button on a phone", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
@@ -210,9 +271,17 @@ test.describe("the result's big button on a phone", () => {
         await page.waitForTimeout(150);
         const m = await page.evaluate(() => {
           const el = document.querySelector('[data-testid="session-big"]')!;
-          const range = document.createRange();
-          range.selectNodeContents(el);
-          const lines = new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size;
+          // Its words' lines: the text alone. The cluster's play button (w3-attempt)
+          // holds an icon and a key hint beside the label, at tops of their own.
+          const tops = new Set<number>();
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            if (!(n.textContent ?? "").trim()) continue;
+            const range = document.createRange();
+            range.selectNodeContents(n);
+            for (const r of range.getClientRects()) if (r.width > 0 && r.height > 0) tops.add(Math.round(r.top + r.height / 2));
+          }
+          const lines = [...tops].sort((a, b) => a - b).filter((t, i, all) => i === 0 || t - all[i - 1] > 4).length;
           // "78 → 87%": its words inside its own column, not off the screen.
           const moved = document.querySelector(".session-moved")!.getBoundingClientRect();
           const pair = document.createRange();
@@ -226,7 +295,7 @@ test.describe("the result's big button on a phone", () => {
         });
         if (m.lines !== 1) wrapped.push(`${theme}: the big button takes ${m.lines} lines`);
         if (m.numberOut > 1) wrapped.push(`${theme}: the number runs ${Math.round(m.numberOut)}px past its column`);
-        if (m.count <= 3 && m.rows !== 1) wrapped.push(`${theme}: the ${m.count} nudges take ${m.rows} rows`);
+        if (m.count > 0 && m.count <= 3 && m.rows !== 1) wrapped.push(`${theme}: the ${m.count} nudges take ${m.rows} rows`);
         if (m.cut.length) wrapped.push(`${theme}: cut nudges ${m.cut.join(", ")}`);
       }
       expect(wrapped).toEqual([]);

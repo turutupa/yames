@@ -133,6 +133,16 @@ export function cleanTempoOf(
   return progress.ceilings.find((c) => c.exerciseKey === key)?.cleanBpm ?? null;
 }
 
+/**
+ * Whether a Take's clean tempo raises the stored one. The stored clean tempo
+ * is the FASTEST ever clean: a slower clean Take (a learning tempo under the
+ * ladder, w3-attempt) never lowers it, here or in the store (`MAX` in
+ * `save_path_take`).
+ */
+export function raisesCleanTempo(cleanBefore: number | null, cleanBpm: number | null): boolean {
+  return cleanBpm !== null && (cleanBefore === null || cleanBpm > cleanBefore);
+}
+
 /** The player answered "no" to "Was this grade fair?" for this Take. */
 export function isMarkedNotFair(take: PathTakeRow): boolean {
   return factsOf(take).fair === "no";

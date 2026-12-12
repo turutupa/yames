@@ -47,7 +47,6 @@
     "delete": "Delete",
     "newPreset": "New preset",
     "newDrill": "New drill",
-    "unsaved": "Unsaved",
     "titleSongs": "Songs"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "Turn on to have the coach listen to your playing here. It uses your audio input until you turn it off or leave Songs.",
     "countIn": "Count-in",
     "backToStart": "Back to the start",
-    "setUpInput": "Set up input"
+    "setUpInput": "Set up input",
+    "inputDone": "Done",
+    "inputNamed": "Input: {{name}}"
   },
   "rail": {
     "label": "Modes and library",

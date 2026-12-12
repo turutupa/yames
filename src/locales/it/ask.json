@@ -392,6 +392,12 @@
         "cleanNone": "Non hai ancora un tempo pulito su questo esercizio.",
         "cleanNotFair": "I take che hai segnato come non equi non contano per questo.",
         "cleanMine": "I tuoi esercizi non sono in un percorso, quindi non cito un tempo pulito per loro."
+      },
+      "pointer": {
+        "lead": "La cosa più vicina nei tuoi percorsi:",
+        "also": "Anche:",
+        "openStep": "Apri questa tappa",
+        "openPath": "Apri questo percorso"
       }
     },
     "source": {

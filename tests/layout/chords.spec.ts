@@ -1,5 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, settleAnimations, MOBILE_URL } from "./fits";
+import { openShot, settleAnimations, MOBILE_URL, optInNeck3d } from "./fits";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /**
  * A chord Path on the screen (card #74).
@@ -36,7 +39,8 @@ async function neck(page: Page): Promise<{ mode: string; dots: Dot[] }> {
 }
 
 /** The places drawn as the chord itself: everything but NEXT's outline. */
-const shapeOf = (dots: Dot[]) => dots.filter((d) => d.kind !== "next").map((d) => d.key).sort();
+// The places a chord's fingers are on: not NEXT's, and not a strum's muted strings (w3-neck mocks).
+const shapeOf = (dots: Dot[]) => dots.filter((d) => d.kind !== "next" && d.kind !== "mute").map((d) => d.key).sort();
 
 for (const { name, size, phone } of SIZES) {
   test.describe(`a chord Exercise on a ${name}`, () => {

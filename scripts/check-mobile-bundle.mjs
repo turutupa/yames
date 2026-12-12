@@ -68,6 +68,11 @@ const FORBIDDEN = [
   ["connect_midi_device", "MIDI"],
   ["set_always_on_top", "window management"],
   ["check_update", "the in-app updater"],
+  // The desktop updater's own commands since "Get beta updates" (card #156):
+  // the phone has none (the Android test build installs an APK instead, with
+  // `beta_update_install`, hence the quotes: the names as invoked).
+  ['"update_check"', "the desktop updater (update_check)"],
+  ['"update_install"', "the desktop updater (update_install)"],
   // The card itself was deleted in leg c2a2 (DESIGN 7, 8: "No new component is
   // named CoachCard"); the name stays here so none comes back. What replaced
   // it in the tools (the line and the note under the stage, ToolCoach) and its

@@ -8,9 +8,6 @@ interface MobileTabBarProps {
   setView: (v: MainView) => void;
   /** Where Settings returns you to, exactly as the rail's own button does. */
   prevTab: { current: AppTab };
-  libraryOpen: boolean;
-  onToggleLibrary: () => void;
-  onZen: () => void;
 }
 
 /**
@@ -33,17 +30,16 @@ interface MobileTabBarProps {
  * a mode of the screen you are already looking at — so a hairline separates
  * them and neither ever carries `aria-current`.
  *
- * Zen is here because the rail was the only way into it on a phone: the other
- * two are a keyboard shortcut and a double-click, and `M03-GAPS` is explicit
- * that double-tap is the zoom gesture. Fullscreen ships in mobile v1
- * (plan §1), so it needs a door.
- *
  * **The revamp (M7, the MVP).** The destinations are the rail's own places
  * now — Today, Paths, Progress, Tools — and Settings. The five tools live
  * behind Tools, exactly as they do under the rail's Tools group, and the
- * Tools tab stays lit while one of them is open. The library and Zen are only
- * there while a tool is open: they are about what the tools play, and on
- * Today or a Session they would be two buttons that do nothing useful.
+ * Tools tab stays lit while one of them is open.
+ *
+ * **Five tabs, always (w3-polish2 item 7).** The library and Zen used to join
+ * the bar while a tool was open, which squeezed it and moved Settings about
+ * 90px left inside every tool: thumb memory missed and hit Progress. They live
+ * at the top of the header's "⋯" menu on a tool now (`MainHeader`), and this
+ * bar never changes shape.
  */
 
 const settingsIcon = (
@@ -52,24 +48,6 @@ const settingsIcon = (
     <line x1="4" y1="16" x2="20" y2="16" />
     <circle cx="10" cy="8" r="2.4" />
     <circle cx="15" cy="16" r="2.4" />
-  </>
-);
-
-/* A stack of cards — the same thing the library holds, and distinct from the
-   Tools tab's tiles beside it. */
-const libraryIcon = (
-  <>
-    <rect x="3" y="4" width="18" height="7" rx="2" />
-    <line x1="6" y1="15" x2="18" y2="15" />
-    <line x1="6" y1="19" x2="18" y2="19" />
-  </>
-);
-
-const zenIcon = (
-  <>
-    <path d="M12 22c4-4 8-7.5 8-12a8 8 0 1 0-16 0c0 4.5 4 8 8 12z" />
-    <path d="M12 2v20" />
-    <path d="M4.5 10c2.5 1 5 1 7.5 0s5-1 7.5 0" />
   </>
 );
 
@@ -114,22 +92,14 @@ export function MobileTabBar({
   view,
   setView,
   prevTab,
-  libraryOpen,
-  onToggleLibrary,
-  onZen,
 }: MobileTabBarProps) {
   const { t } = useTranslation();
   const current = tabFor(view);
-  // The library and Zen belong to the tools: shown while one is open (or, from
-  // Settings, while one is underneath it).
-  const covered: AppTab = view === "settings" ? prevTab.current : view;
-  const toolOpen = !isLearnTab(covered);
 
   return (
-    // The rail's own name, deliberately: this bar carries the same three
-    // things it did — the modes, the library, and Zen — so a second string
-    // saying the same thing in fifteen languages would only be a second thing
-    // to keep in step.
+    // The rail's own name, deliberately: this bar carries the rail's places,
+    // so a second string saying the same thing in fifteen languages would only
+    // be a second thing to keep in step.
     <nav className="mobile-tabs" aria-label={t("rail.label")}>
       {TABS.map((tab) => (
         <button
@@ -155,33 +125,6 @@ export function MobileTabBar({
           {tab.id === "progress" && <ProgressDot view={view} />}
         </button>
       ))}
-
-      {toolOpen && (
-      <>
-      <span className="mobile-tabs-split" aria-hidden="true" />
-
-      <button
-        type="button"
-        className={`mobile-tab mobile-tab-library ${libraryOpen ? "active" : ""}`}
-        aria-label={t("tabs.library")}
-        aria-expanded={libraryOpen}
-        onClick={onToggleLibrary}
-      >
-        <Glyph>{libraryIcon}</Glyph>
-        <span className="mobile-tab-label">{t("mobileTabs.library")}</span>
-      </button>
-
-      <button
-        type="button"
-        className="mobile-tab mobile-tab-zen"
-        aria-label={t("tooltip.zen")}
-        onClick={onZen}
-      >
-        <Glyph>{zenIcon}</Glyph>
-        <span className="mobile-tab-label">{t("mobileTabs.zen")}</span>
-      </button>
-      </>
-      )}
     </nav>
   );
 }

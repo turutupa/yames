@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { act, render, renderHook } from "@testing-library/react";
+import { act, fireEvent, render, renderHook } from "@testing-library/react";
 import { buildTake } from "../../../session/take";
 import { ALT } from "../../../session/testKit";
 import { PracticeTab } from "./PracticeTab";
@@ -124,13 +124,19 @@ function control(over: Partial<WatchControl> = {}): WatchControl {
 
 describe("the Watch and Sound buttons", () => {
   it("say Sound in words and in their state (acceptance 5, P2-7)", () => {
+    // Sound opens a menu now (w3-setup E2): the button says so, and the state
+    // is the menu's check item, "Play the notes aloud".
     const { getByTestId, rerender } = render(<WatchControls watch={control()} />);
     const sound = getByTestId("practice-sound");
-    expect(sound).toHaveAttribute("aria-pressed", "true");
+    expect(sound).toHaveAttribute("aria-haspopup", "menu");
     expect(sound).toHaveAttribute("aria-label", "Sound");
     expect(sound.textContent).toContain("Sound");
+    expect(sound).toHaveAttribute("data-on", "");
+    fireEvent.click(sound);
+    expect(getByTestId("practice-notes-aloud")).toHaveAttribute("aria-checked", "true");
     rerender(<WatchControls watch={control({ soundOn: false })} />);
-    expect(getByTestId("practice-sound")).toHaveAttribute("aria-pressed", "false");
+    expect(getByTestId("practice-notes-aloud")).toHaveAttribute("aria-checked", "false");
+    expect(getByTestId("practice-sound")).not.toHaveAttribute("data-on");
   });
 
   it("Watch says Stop while it shows, and again after a demo", () => {

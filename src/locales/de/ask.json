@@ -368,6 +368,12 @@
         "cleanNone": "Du hast bei dieser Übung noch kein sauberes Tempo.",
         "cleanNotFair": "Takes, die du als nicht fair markiert hast, zählen dafür nicht.",
         "cleanMine": "Deine eigenen Übungen gehören zu keinem Pfad, deshalb nenne ich dafür kein sauberes Tempo."
+      },
+      "pointer": {
+        "lead": "Am nächsten dran in deinen Pfaden:",
+        "also": "Außerdem:",
+        "openStep": "Diesen Schritt öffnen",
+        "openPath": "Diesen Pfad öffnen"
       }
     },
     "source": {

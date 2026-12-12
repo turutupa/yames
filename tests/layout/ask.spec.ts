@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, settleAnimations, notHitTestable, noSidewaysScroll, MOBILE_URL } from "./fits";
+import { openShot, settleAnimations, notHitTestable, noSidewaysScroll, MOBILE_URL, openTool } from "./fits";
 
 /**
  * Ask, the one coach panel (leg c2a1; DESIGN 3.2, 3.3; mocks 02, 08, 11, 15).
@@ -260,8 +260,9 @@ test.describe("Ask on a phone", () => {
       const s = (await sheet.boundingBox())!;
       expect(s.height / size.height, "92% high").toBeGreaterThan(0.88);
       expect(s.height / size.height).toBeLessThan(0.95);
-      // Head: the selector, then the context line; no model, the honest sentence.
-      await expect(page.locator(".ask-sheet .ask-head .coach-model-button")).toBeVisible();
+      // Head: the context line; no model, the honest sentence. Leg w3-askoff: a phone has no model to
+      // choose, so the lone "Off" selector is not drawn in the head.
+      await expect(page.locator(".ask-sheet .ask-head .coach-model-button")).toHaveCount(0);
       await expect(page.locator(".ask-sheet .ask-empty")).toBeVisible();
       await expect(page.locator(".ask-sheet .ask-footer")).toBeVisible();
       for (const sel of [".ask-input", ".ask-send", ".sheet-close"]) {
@@ -277,7 +278,9 @@ test.describe("Ask on a phone", () => {
       await expect(page.locator(".ask-sheet .ask-footer")).toBeHidden();
       await page.locator(".sheet--ask .ask-input").fill("why is 90 slow?");
       await page.keyboard.press("Enter");
+      // Leg w3-askoff: still a plain line (the fallback), never a Path pointer.
       await expect(page.locator(".ask-sheet .ask-turn-app")).toBeVisible();
+      await expect(page.locator(".ask-sheet [data-testid=ask-pointer]")).toHaveCount(0);
       await shot(page, `${theme}-phone-sheet-typing`);
 
       // Closed by its close button.
@@ -285,6 +288,18 @@ test.describe("Ask on a phone", () => {
       await expect(sheet).toHaveCount(0);
     });
   }
+
+  test("the Songs bar keeps the word Ask (w3-polish ph-ask-songs)", async ({ page }) => {
+    // Songs' bar is a mode bar, and its "shed the words below 1440" rule
+    // used to reach the phone's Ask: the glyph alone, on that one screen.
+    await openShot(page, "phone-today-returning", { width: 412, height: 915 });
+    await openTool(page, "songs");
+    await expect(page.locator(".main-header[data-mode-bar]")).toBeVisible();
+    const label = page.locator('[data-testid="header-ask"] .context-chip-label');
+    await expect(label).toHaveText("Ask");
+    const box = (await label.boundingBox())!;
+    expect(box.width, "the word is drawn, not clipped to a pixel").toBeGreaterThan(12);
+  });
 
   test("in landscape it is the 360 px drawer", async ({ page }) => {
     await openShot(page, "phone-today-returning", { width: 844, height: 390 });

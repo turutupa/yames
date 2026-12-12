@@ -62,6 +62,7 @@
   "coachModel": {
     "label": "Model trenera",
     "button": "Model trenera: {{choice}}, {{state}}",
+    "chip": "<k>{{label}}:</k> {{choice}}",
     "entry": "{{tier}} · {{model}} · {{size}}",
     "name": "{{tier}} · {{model}}",
     "offHint": "Żaden model językowy nie jest wczytany. Trener nadal działa według własnych reguł.",

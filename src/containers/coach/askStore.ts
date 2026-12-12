@@ -19,6 +19,7 @@ import type { PathTakeRow } from "../../ipc";
 import type { PathDoc } from "../../paths/format";
 import type { ToolBody } from "./askTools";
 import type { CardBody } from "./askCards";
+import type { PointerItem } from "./askOff";
 
 export type AskTurn =
   /** What a tool did, would do, could not do, or will not do (leg t1b1, `askTools.ts`). */
@@ -37,7 +38,13 @@ export type AskTurn =
    * chip follows it (`restsHere`), so nothing offers to start or open practice
    * under it. Write such an answer with `restTurn`, never as a plain `app` turn.
    */
-  | { id: string; kind: "app"; text: string; rest?: true }
+  | { id: string; kind: "app"; text: string; rest?: true; canDo?: true }
+  /**
+   * Leg w3-askoff (model off): "Closest match in your Paths:", the first a card with its own goal
+   * quoted and one button that opens it, the rest "Also:" links (`askOff.ts`). `canDo` on an `app`
+   * turn: the fallback that says what works here.
+   */
+  | { id: string; kind: "pointer"; pointers: readonly PointerItem[] }
   /** "Now looking at: Progress": the screen changed mid-conversation. */
   | { id: string; kind: "divider"; text: string }
   /** The model is choosing an answer (leg c3b2a): "Looking for more… Stop". `waiting` (leg advw): the
@@ -342,9 +349,24 @@ export function settleAskTurn(id: string, next: AskTurnChange): void {
   applyAskTurn(id, next);
 }
 
+/** Turns written while a Take ran (leg w3-askoff: a typed "start"'s record), appended when it ends. */
+let heldAppends: AskTurn[] = [];
+
+/** A new turn, appended now, or while a Take runs, when it ends (nothing of Ask commits during a Take). */
+export function appendAskTurnAfterTake(turn: AskTurn): void {
+  if (takeRunning()) {
+    heldAppends.push(turn);
+    return;
+  }
+  appendAskTurn(turn);
+}
+
 /** The Take is over: apply what was held during it. */
 export function releaseHeldAsk(): void {
-  if (held.length === 0 || takeRunning()) return;
+  if ((held.length === 0 && heldAppends.length === 0) || takeRunning()) return;
+  const appends = heldAppends;
+  heldAppends = [];
+  if (appends.length > 0) set({ turns: [...state.turns, ...appends] });
   const pending = held;
   held = [];
   for (const { id, next } of pending) applyAskTurn(id, next);
@@ -383,6 +405,7 @@ export function __resetAskStoreForTests(): void {
   sender = null;
   takeRunning = () => false;
   held = [];
+  heldAppends = [];
   placedAtOpen = null;
   nextId = 0;
   notebookSource = null;

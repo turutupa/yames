@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, openTool, switchLanguage, MOBILE_URL } from "./fits";
+import { openShot, openTool, switchLanguage, MOBILE_URL, IN_ENGLISH } from "./fits";
 
 /**
  * The bar the Stop button lives on, with a routine on it (M12).
@@ -25,7 +25,7 @@ const PHONES = [
 async function openRunningSetlist(page: Page, size: { width: number; height: number }) {
   await openShot(page, "metronome", size);
   await openTool(page, "setlist");
-  await page.click(".mobile-tab-library");
+  await openPhoneLibrary(page);
   await page.waitForSelector(".sheet--library");
   await page.click(".preset-sidebar-item.setlist-item");
   await page.waitForSelector(".setlist-paragraph");
@@ -91,11 +91,37 @@ test.describe("the transport with a routine on it, on a phone", () => {
     });
   }
 
+  // w3-polish2 item 12: "Up and down" is "Round trip". Below 780px the
+  // transport hides the drill's loop switch, so at 360 it lives in the plan's
+  // Options window: the word and its switch fit there, in every row's box.
+  test("fits Round trip in the drill's Options at 360px", async ({ page }) => {
+    test.skip(!IN_ENGLISH, "finds the row by its English words");
+    await openShot(page, "metronome", { width: 360, height: 800 });
+    await openTool(page, "drill");
+    await page.getByText("Options", { exact: true }).first().click();
+    const row = page.locator(".drill-popover-row", { has: page.locator(".drill-popover-label-text", { hasText: /^Round trip$/ }) });
+    await expect(row).toBeVisible();
+    const m = await row.evaluate((el) => {
+      const label = el.querySelector(".drill-popover-label-text")!;
+      const r = el.getBoundingClientRect();
+      const kids = [...el.children].map((c) => c.getBoundingClientRect());
+      return {
+        clipped: label.scrollWidth > label.clientWidth + 1,
+        right: Math.max(r.right, ...kids.map((k) => k.right)),
+        rowRight: r.right,
+        vw: innerWidth,
+      };
+    });
+    expect(m.clipped, '"Round trip" is cut').toBe(false);
+    expect(Math.round(m.right), "the row runs past its own box").toBeLessThanOrEqual(Math.round(m.rowRight) + 1);
+    expect(Math.round(m.right), "the row runs off the screen").toBeLessThanOrEqual(m.vw);
+  });
+
   test("keeps them on the screen at 360px in Brazilian Portuguese", async ({ page }) => {
     await openShot(page, "metronome", { width: 360, height: 800 });
     await switchLanguage(page, "pt-BR");
     await openTool(page, "setlist");
-    await page.click(".mobile-tab-library");
+    await openPhoneLibrary(page);
     await page.waitForSelector(".sheet--library");
     await page.click(".preset-sidebar-item.setlist-item");
     await page.waitForSelector(".setlist-paragraph");
@@ -103,3 +129,9 @@ test.describe("the transport with a routine on it, on a phone", () => {
     await expectTransportOnScreen(page, "pt-BR @ 360");
   });
 });
+
+/** The tool's library on a phone: "⋯", then Library (w3-polish2 item 7). */
+async function openPhoneLibrary(page: Page) {
+  await page.click(".main-header .header-more-wrap > button");
+  await page.click(".header-more-menu .header-more-library");
+}

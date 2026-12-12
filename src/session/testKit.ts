@@ -1,6 +1,6 @@
 /** Fixtures for the session tests: hand-built rows and a real pack. Not shipped. */
 import type { ExerciseCeilingRow, PathStateRow, PathTakeRow } from "../ipc";
-import type { PathDoc } from "../paths/format";
+import type { Exercise, PathDoc } from "../paths/format";
 import type { PlayerProgress, TakeFacts } from "./progress";
 
 const PACKS = import.meta.glob("../paths/packs/alternate-picking.json", { eager: true });
@@ -75,4 +75,13 @@ export function state(fields: Partial<PathStateRow> = {}): PathStateRow {
 export function progress(fields: Partial<PlayerProgress> = {}): PlayerProgress {
   const takes = [...(fields.takes ?? [])].sort((a, b) => b.startedAt - a.startedAt);
   return { states: [state()], ceilings: [], ...fields, takes };
+}
+
+/** The pack's first Exercise on a ladder of these graded rungs (w3-attempt: the learning tempos under it). */
+export function onLadder(rungs: number[], passAt: number | null = rungs[rungs.length - 1] ?? null): Exercise {
+  const base = ALT.steps[0].exercises[0];
+  return {
+    ...base,
+    tempo: { ...base.tempo, rungs: rungs.map((bpm) => ({ bpm, grading: "graded" as const })), passAtBpm: passAt },
+  };
 }

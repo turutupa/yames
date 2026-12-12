@@ -34,11 +34,14 @@ export function ToolsSettingsSection({
       <p className="settings-section-intro">{t("settings.tools.hint")}</p>
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.general.buttonFlash")}</label>
+          <label id="setting-button-flash-label">{t("settings.general.buttonFlash")}</label>
           <span className="setting-hint">{t("settings.general.buttonFlashHint")}</span>
         </div>
         <button
           className={`toggle-btn setting-switch ${buttonFlash ? "active" : ""}`}
+          role="switch"
+          aria-checked={buttonFlash}
+          aria-labelledby="setting-button-flash-label"
           onClick={() => {
             const next = !buttonFlash;
             setButtonFlash(next);
@@ -50,11 +53,14 @@ export function ToolsSettingsSection({
       </div>
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.general.activeBorder")}</label>
+          <label id="setting-active-border-label">{t("settings.general.activeBorder")}</label>
           <span className="setting-hint">{t("settings.general.activeBorderHint")}</span>
         </div>
         <button
           className={`toggle-btn setting-switch ${activeBorder ? "active" : ""}`}
+          role="switch"
+          aria-checked={activeBorder}
+          aria-labelledby="setting-active-border-label"
           onClick={() => {
             const next = !activeBorder;
             setActiveBorder(next);
@@ -66,11 +72,14 @@ export function ToolsSettingsSection({
       </div>
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.general.drillAutoCollapse")}</label>
+          <label id="setting-drill-auto-collapse-label">{t("settings.general.drillAutoCollapse")}</label>
           <span className="setting-hint">{t("settings.general.drillAutoCollapseHint")}</span>
         </div>
         <button
           className={`toggle-btn setting-switch ${drillAutoCollapse ? "active" : ""}`}
+          role="switch"
+          aria-checked={drillAutoCollapse}
+          aria-labelledby="setting-drill-auto-collapse-label"
           onClick={() => {
             const next = !drillAutoCollapse;
             setDrillAutoCollapse(next);

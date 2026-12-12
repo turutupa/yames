@@ -161,11 +161,13 @@
       "finisherRemove": "Zdejmij z dzisiaj",
       "finisherRemoveLabel": "Zdejmij {{jam}} z dzisiejszej sesji. Sam jam zostaje.",
       "finisherRemoved": "Zdjęto {{jam}} z dzisiejszej sesji. Sam jam zostaje.",
+      "mineRemoveLabel": "Zdejmij {{title}} z dzisiaj. Zostaje w Moich ćwiczeniach.",
+      "mineRemoved": "Zdjęte z dzisiaj. Zostaje w Moich ćwiczeniach.",
       "reason": {
         "firstEver": "Twoje pierwsze. Trzymaj się dokładnie klika; szybkość przyjdzie później.",
         "newExercise": "Nowe dla ciebie. Powoli i czysto.",
         "newStep": "Czas na coś nowego: {{step}}.",
-        "nextInStep": "{{step}}: następne ćwiczenie.",
+        "nextInStep": "Następne w „{{step}}”.",
         "nextInStepAgain": "I kolejne po nim.",
         "climb": "Ostatnio czysto przy {{bpm}} BPM, więc odrobinę szybciej.",
         "passedKeepGoing": "To już masz. Krótkie powtórzenie, żeby zostało.",
@@ -179,7 +181,7 @@
         "reviewDue": "Zaliczone {{days}} dni temu. Dwa podejścia, żeby było świeże.",
         "reviewDueNoClean": "Zaliczone {{days}} dni temu. Dwa podejścia, żeby było świeże.",
         "reviewDueSlipped": "Ostatnio się rozjechało, więc o szczebel niżej.",
-        "reviewDueLeft": "{{step}}: niedokończone. Warto domknąć.",
+        "reviewDueLeft": "„{{step}}”: niedokończone. Warto domknąć.",
         "finisher": "Zagraj z zespołem, w tempie, które już masz opanowane.",
         "finisherJam": "{{jam}}, jam wybrany na dzisiejszy finał.",
         "placement": "Krótka wspinaczka, żeby sprawdzić, gdzie zaczynasz. Zalicz, a przeskoczysz krok.",
@@ -312,7 +314,8 @@
       "newFromSiblingNoClean": "Nowe. Zaczyna się od {{bpm}} BPM, wyliczone z twoich podejść w {{sibling}}.",
       "focusChosen": "Na dziś wybrano {{path}}, więc cała sesja pochodzi z tej ścieżki.",
       "chosenToday": "Jedno z twoich własnych ćwiczeń, dodane przez ciebie do dzisiejszej sesji.",
-      "playedUngraded": "Tam, gdzie skończyłeś: {{bpm}} BPM."
+      "playedUngraded": "Tam, gdzie skończyłeś: {{bpm}} BPM.",
+      "yourTempo": "Ostatnio ustawiłeś {{bpm}} BPM, więc zaczynamy od tego tempa."
     },
     "bar": {
       "summary": "Poprzeczka: {{even}}% równości i {{heard}}% usłyszanych nut, przy {{bpm}} BPM."
@@ -325,9 +328,6 @@
       "timeUp": "Czas minął",
       "pathStep": "{{path}}, krok {{step}}",
       "bpm": "BPM",
-      "playTake": "Zacznij podejście, {{bpm}} BPM",
-      "endTake": "Zakończ podejście",
-      "goAgain": "Jeszcze raz, {{bpm}} BPM",
       "next": "Dalej: {{title}}",
       "finish": "Zakończ sesję",
       "done": "Gotowe",
@@ -354,20 +354,17 @@
       "skip": "Pomiń to",
       "skipped": "Pominięte",
       "honestTiming": "Słucham twojego timingu, nie wysokości dźwięków. Kierunku kostki nie słyszę, tego pilnujesz sam.",
-      "goAgainUp": "Jeszcze raz, w górę do {{bpm}} BPM",
       "slowerFloor": "To już najwolniejsze tempo tego ćwiczenia",
       "fasterCeiling": "To już najszybsze tempo tego ćwiczenia",
       "tempoLocked": "Test gra się w tempie zaliczenia, więc się nie zmienia",
       "previous": "Wstecz",
-      "previousFirst": "To pierwszy blok, przed nim nic nie ma",
-      "playUngraded": "Start, {{bpm}} BPM"
+      "previousFirst": "To pierwszy blok, przed nim nic nie ma"
     },
     "result": {
       "kick": "Podejście {{take}} · {{title}} · {{bpm}} BPM · takty: {{bars}}",
       "barMet": "Poprzeczka przeskoczona",
       "cleanFirst": "Czyste tempo: {{bpm}} BPM.",
       "cleanMoved": "Czyste tempo: z {{from}} na {{bpm}} BPM.",
-      "moveOn": "Idź dalej",
       "upTo": "W górę do {{bpm}} BPM",
       "fairAsk": "Czy ta ocena była uczciwa?",
       "fairYes": "Tak",
@@ -389,20 +386,22 @@
       "barHeld": "Takt {{n}}: utrzymany",
       "barSlipped": "Takt {{n}}: rozjechał się",
       "barThin": "Takt {{n}}: za mało nut, by ocenić",
-      "barMeasured": "{{bar}}, mierzony"
+      "barMeasured": "{{bar}}, mierzony",
+      "decidedDone": "Zaliczone · ćwiczenie skończone",
+      "decidedClean": "Czysto przy {{bpm}} BPM"
     },
     "edge": {
-      "kick": "Znajdź mój limit",
+      "kick": "Podkręć tempo",
       "how": "Po każdym podejściu, które przeskoczy poprzeczkę, idzie o szczebel w górę, a gdy któreś nie przeskoczy, tempo zostaje. Dwa pudła przy jednym tempie kończą próbę.",
       "climb": "Dotychczasowa wspinaczka",
-      "reached": "Twój limit do tej pory: {{bpm}} BPM",
-      "done": "Twój dzisiejszy limit: {{bpm}} BPM",
+      "reached": "Najwyższe czyste tempo do tej pory: {{bpm}} BPM",
+      "done": "Twoje najwyższe czyste tempo dziś: {{bpm}} BPM",
       "slipped": "Przy {{bpm}} BPM poprzeczka nie została przeskoczona.",
       "none": "Tym razem żadne podejście nie przeskoczyło poprzeczki, więc twoje czyste tempo zostaje bez zmian.",
-      "offerTitle": "Znajdź mój limit od tego miejsca",
+      "offerTitle": "Podkręć tempo od tego miejsca",
       "offerBody": "Idzie w górę od {{bpm}} BPM, dopóki przeskakujesz poprzeczkę, i zapisuje twoje czyste tempo. Dodaje {{minutes}} min.",
-      "start": "Znajdź mój limit",
-      "recap": "Limit",
+      "start": "Podkręć tempo",
+      "recap": "Najwyższe czyste tempo",
       "rungLabel": "{{bpm}} BPM: zaliczone {{met}}, niezaliczone {{missed}}",
       "fairAsk": "Czy oceny tej wspinaczki były uczciwe?"
     },
@@ -469,7 +468,6 @@
         "finisher": "Graj to na tle zespołu, w pętli.",
         "drill": "Klik przyspiesza w trakcie."
       },
-      "skip": "Pomiń",
       "startKeys": "Enter, spacja lub pedał to uruchamia."
     },
     "pedal": {
@@ -600,13 +598,13 @@
       "playedClean_many": "{{count}} podejść. Czyste tempo: {{bpm}} BPM.",
       "playedClean_other": "{{count}} podejścia. Czyste tempo: {{bpm}} BPM.",
       "whereYouAre": "Gdzie jesteś",
-      "subscribe": "Subskrybuj",
-      "unsubscribe": "Anuluj subskrypcję",
-      "subscribed": "Subskrybowane",
-      "subscribeHow": "Dziś planuje z każdej ścieżki, którą subskrybujesz, do {{cap}}.",
-      "subscribeCap": "W tym teście możesz śledzić do {{cap}} ścieżek. Najpierw anuluj jedną; jej historia zostanie.",
-      "unsubscribedNote": "Nie ma w dzisiejszym planie. Historia zostaje; subskrybuj ponownie w każdej chwili.",
-      "testOut": "Zalicz krok",
+      "subscribe": "Dodaj do moich ścieżek",
+      "unsubscribe": "Usuń z moich ścieżek",
+      "subscribed": "W moich ścieżkach",
+      "subscribeHow": "Dzisiaj planuje z twoich ścieżek. Możesz mieć ich do {{cap}}.",
+      "subscribeCap": "W tym teście możesz mieć do {{cap}} ścieżek. Najpierw usuń jedną; jej historia zostanie.",
+      "unsubscribedNote": "Teraz nie ma jej w twoich ścieżkach. Historia zostaje; dodaj ją ponownie w każdej chwili.",
+      "testOut": "Pomiń przez test",
       "testOutHow": "Jedno podejście w tempie zaliczenia każdego ćwiczenia, którego jeszcze nie zaliczyłeś. Zalicz {{need}} z {{count}} i krok jest zrobiony.",
       "testOutRetests": "Zaliczyłeś tu każde ćwiczenie, więc to sprawdzi je wszystkie ponownie: po jednym podejściu w tempie zaliczenia.",
       "levelName": {
@@ -623,6 +621,7 @@
       "stepsDone": "Ukończone kroki: {{done}} z {{of}}",
       "continue": "Dalej · Krok {{n}}",
       "startStep": "Zacznij · Krok {{n}}",
+      "openStepPage": "Otwórz krok {{n}}",
       "whereYouStart": "Gdzie zaczynasz",
       "stateDone": "Zrobione",
       "stateHere": "Tu jesteś",
@@ -638,7 +637,7 @@
       "exerciseCount_few": "{{count}} ćwiczenia",
       "exerciseCount_many": "{{count}} ćwiczeń",
       "exerciseCount_other": "{{count}} ćwiczenia",
-      "levelSubscribed": "Subskrybowane · start od kroku {{n}}",
+      "levelSubscribed": "W moich ścieżkach · start od kroku {{n}}",
       "inMix": "W moim codziennym miksie",
       "inMixHelp": "Wyłączone: Dziś pomija tę ścieżkę w codziennym miksie. Postępy zostają i nadal można ją wybrać na jeden dzień.",
       "focusToday": "Ćwicz dziś tylko tę",
@@ -675,6 +674,11 @@
       "cleanMeans": "Najszybsze tempo, przy którym przeskoczyłeś poprzeczkę przez dowolne osiem taktów z rzędu.",
       "sparkLabel": "Równość w kolejnych podejściach, {{title}}",
       "statMinutes": "Minuty w podejściach",
+      "statSessionMinutes": "Minuty w sesjach",
+      "statSessionTime": "W sesjach",
+      "statTakeTimeOf": "w tym {{time}} w podejściach",
+      "duration": "{{h}} h {{m}} min",
+      "minutes": "{{minutes}} min",
       "statSessions": "Sesje",
       "statTakes": "Podejścia",
       "pathSparkLabel": "{{title}}: twoje najwyższe czyste tempo, za każdym razem, gdy rosło",
@@ -714,7 +718,8 @@
       "runway": "Pas",
       "between": "Zmieniaj widok między podejściami",
       "tab": "Tabulatura",
-      "keyHint": "Zmień widok: {{key}}"
+      "keyHint": "Zmień widok: {{key}}",
+      "noRunway": "To ćwiczenie nie ma pasa"
     },
     "practice": {
       "warmupOpeningNotes": "Pierwsze nuty · {{notes}}",
@@ -734,11 +739,18 @@
       "watchAgain": "Pokaż ponownie",
       "watchSoundTitle": "Posłuchaj jednego przebiegu w tym tempie po takcie odliczania, nuty podświetlają się, gdy brzmią. Bez oceniania.",
       "sound": "Dźwięk",
-      "soundTitle": "Pokaż gra nuty na głos. Wyłączone: tylko je podświetla.",
+      "soundTitle": "Dźwięk kliku i to, czy Pokaż gra nuty na głos.",
+      "notesAloud": "Graj nuty na głos",
       "demoPlaying": "Gram to dla ciebie. Zacznij podejście, gdy będziesz gotowy.",
       "legendPlayed": "właśnie zagrana",
+      "fretWord": "PRÓG",
+      "legendEarlyLate": "za wcześnie / za późno",
+      "legendMissed": "pominięta",
+      "legendFingersOpen": "1–4 na kropce = palec · 0 = pusta struna",
+      "nextChord": "następny: {{chord}}",
       "beats": "Miary taktu",
       "beatLabel": "miara",
+      "chordLabel": "akord",
       "hand": "Ręka: palec wskazujący na progu {{fret}}, jeden palec na próg.",
       "handShifts": "Ręka: zacznij palcem wskazującym na progu {{fret}}; przesuwa się wzdłuż gryfu.",
       "handOpen": "Ręka: pozycja otwarta, palec wskazujący nad progiem 1.",
@@ -860,7 +872,6 @@
       "bodyOff": "Liczy się do twoich minut i podejść."
     },
     "ask": {
-      "graded": "Zacznij podejście, {{bpm}} BPM · z oceną",
       "justPlay": "Po prostu graj",
       "remember": "Zapamiętaj mój wybór",
       "line": "Z oceną słucham przez twój mikrofon lub wejście. Albo po prostu graj: klik i obraz, bez oceny."
@@ -1042,6 +1053,67 @@
       "lastBelow": "Ostatnie podejście: poniżej poprzeczki przy {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Zacznij podejście",
+        "startGraded": "Zacznij · z oceną",
+        "stop": "Stop",
+        "goAgain": "Jeszcze raz",
+        "scoring": "Ocenianie…"
+      },
+      "second": {
+        "next": "Dalej",
+        "nextTip": "Dalej: {{title}}",
+        "restart": "Od nowa"
+      },
+      "key": {
+        "space": "Spacja"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Tempo jest zablokowane, gdy trwa podejście."
+      },
+      "caption": {
+        "firstRung": "Ćwiczenie zaliczasz przy {{pass}} BPM · − dla tempa do nauki",
+        "floor": "Najwolniejsze tempo · ćwiczenie zaliczasz przy {{pass}} BPM",
+        "learning": "Tempo do nauki · ćwiczenie zaliczasz przy {{pass}} BPM",
+        "below": "Ćwiczenie zaliczasz przy {{pass}} BPM",
+        "belowClean": "Ćwiczenie zaliczasz przy {{pass}} BPM · czysto do tej pory {{clean}}",
+        "passTempo": "Tempo zaliczenia",
+        "passTempoClean": "Tempo zaliczenia · czysto do tej pory {{clean}}",
+        "remembered": "Ostatnio ustawiono {{bpm}} · ćwiczenie zaliczasz przy {{pass}} BPM",
+        "suggested": "Sugerowane {{bpm}} · ",
+        "stay": "zostań przy {{bpm}}",
+        "timed": "Rozgrzewka · bez oceny · dowolne tempo",
+        "loop": "Tempo pętli · bez oceny",
+        "short": {
+          "passes": "Ćwiczenie zaliczone przy {{pass}} BPM",
+          "learning": "Nauka · ćwiczenie przy {{pass}} BPM",
+          "floor": "Najwolniej · ćwiczenie przy {{pass}} BPM",
+          "remembered": "Ustawiono {{bpm}} · ćwiczenie przy {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_one": "Liczy się, gdy zagrasz cały takt. Możesz przerwać w każdej chwili: nic się nie zapisze.",
+        "counts_few": "Liczy się, gdy zagrasz wszystkie {{count}} takty. Możesz przerwać w każdej chwili: nic się nie zapisze.",
+        "counts_many": "Liczy się, gdy zagrasz wszystkie {{count}} taktów. Możesz przerwać w każdej chwili: nic się nie zapisze.",
+        "counts_other": "Liczy się, gdy zagrasz wszystkie {{count}} taktu. Możesz przerwać w każdej chwili: nic się nie zapisze.",
+        "tryLead": "Próba ćwiczebna",
+        "try": "przerwano w takcie {{n}} z {{of}} · usłyszano {{pct}}% nut · nie liczy się",
+        "try_early": "przerwano w takcie {{n}} z {{of}} · usłyszano {{pct}}% nut · głównie za wcześnie · nie liczy się",
+        "try_late": "przerwano w takcie {{n}} z {{of}} · usłyszano {{pct}}% nut · głównie za późno · nie liczy się",
+        "tryNoPct": "przerwano w takcie {{n}} z {{of}} · nie liczy się",
+        "threeTries": "Trzy próby przy {{bpm}}",
+        "tries_one": "{{count}} próba przy {{bpm}}",
+        "tries_few": "{{count}} próby przy {{bpm}}",
+        "tries_many": "{{count}} prób przy {{bpm}}",
+        "tries_other": "{{count}} próby przy {{bpm}}",
+        "trySlower": "spróbować {{bpm}}?",
+        "nextLink": "Dalej: {{title}} →"
+      },
+      "scoringOverlay": "Odsłuch…",
+      "why": "Dlaczego"
     }
   }
 }

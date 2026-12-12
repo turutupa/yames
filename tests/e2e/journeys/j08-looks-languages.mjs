@@ -64,7 +64,7 @@ export default {
         const here = (wrong ? null : await w.exerciseHere()) ?? (await import("../lib/exercises.mjs")).placementExercise((await import("../lib/exercises.mjs")).loadPath("rhythm-foundations"));
         // The big button by its test id: its words are the language's.
         const t0 = Date.now() - 1000;
-        const r = await w.playTake(here.exercise, "good", { startTestId: "session-big", bpmRe: /(\d+) ?BPM/ });
+        const r = await w.playTake(here.exercise, "good", { startTestId: "session-big", bpmRe: /Start take|Go again/ });
         s.keep("result", r.text.split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 18).join(" / "));
         s.keep("englishLeft", englishLines(await d.text()));
         // Findings 2 and 28 in this language: the big number (when it is the extra notes) is the count

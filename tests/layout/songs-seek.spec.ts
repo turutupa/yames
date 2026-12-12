@@ -45,20 +45,26 @@ test.beforeAll(() => {
   fs.mkdirSync(OUT, { recursive: true });
 });
 
-/** What the engraving is currently drawn at. */
+/**
+ * What the engraving is currently drawn at, as a multiple of the fit
+ * (w3-sizes I.1: the tab is fitted to the stage, and − / + step from there,
+ * so 0.8, 1 and 1.4 are two steps down, fit, and four up).
+ */
 async function zoomOf(page: import("@playwright/test").Page): Promise<number> {
   return page.evaluate(() => {
     const api = (window as unknown as { __SONGS_TAB_API__?: any }).__SONGS_TAB_API__;
-    return api?.settings?.display?.scale ?? -1;
+    const fit = Number(document.querySelector(".songs-tab-viewport")?.getAttribute("data-fit") ?? NaN);
+    const scale = api?.settings?.display?.scale ?? -1;
+    return fit > 0 ? Math.round((scale / fit) * 1000) / 1000 : -1;
   });
 }
 
 /**
  * Press the head's own − / + until the music is drawn at `want`.
  *
- * Pressed rather than poked: every press destroys the `AlphaTabApi` and
- * engraves the piece again, which is the half of this bug that only appears
- * after a re-engrave.
+ * Pressed rather than poked: every press re-draws the piece at the new scale
+ * (in place since w3-sizes I.1), which is the half of this bug that only
+ * appears after a re-engrave.
  */
 async function setZoom(page: import("@playwright/test").Page, want: number) {
   for (let i = 0; i < 12; i++) {

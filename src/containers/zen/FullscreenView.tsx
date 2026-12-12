@@ -10,6 +10,7 @@ import { useFirstTimeHint } from "../onboarding/hints/useFirstTimeHint";
 import { shouldHintZenFirst } from "../onboarding/hints/triggers";
 import { IS_MOBILE } from "../../platform";
 import "../../styles/fullscreen.css";
+import { ladderTotal, rampLadder } from "../drill/ladder";
 
 /**
  * What Zen shows over a jam: the chord, the next one, the place in the form.
@@ -78,6 +79,10 @@ export function FullscreenView({
 }: FullscreenViewProps) {
   const { t } = useTranslation();
   const ramp = state.speedRamp;
+  // "Tempo 6 of 16" on the Drill's own ladder, or "Tempo 23" where the count
+  // passes it (Round trip, Adaptive): the Drill's gate (w3-polish2 item 5).
+  const zenLadder = rampLadder(ramp);
+  const zenTotal = ladderTotal(ramp, ramp.currentStep, zenLadder.length);
   /**
    * Zen for jams (JAM_MODE §4.7): the chord and the beat, nothing else.
    *
@@ -315,7 +320,11 @@ export function FullscreenView({
         <div className="fs-center">
           {activeTab === "drill" && (
             <div className="fs-ramp-info" style={{ visibility: ramp.active && !(ramp.warmupCount < ramp.warmupBeats) ? "visible" : "hidden" }}>
-              <span className="fs-ramp-step">{t("zen.rampStep", { step: ramp.currentStep + 1 })}</span>
+              <span className="fs-ramp-step">
+                {zenTotal !== null
+                  ? t("zen.rampStepOf", { step: ramp.currentStep + 1, total: zenTotal })
+                  : t("zen.rampStep", { step: ramp.currentStep + 1 })}
+              </span>
               <span className="fs-ramp-target">→ {ramp.targetBpm}</span>
             </div>
           )}
@@ -388,35 +397,9 @@ export function FullscreenView({
         {activeTab === "drill" && (
           <div className="fs-ramp-progress" onDoubleClick={(e) => e.stopPropagation()}>
             {(() => {
-              // Compute steps from ramp config
-              const steps: number[] = [];
-              let bpm = ramp.startBpm;
-              let dir: "up" | "down" = "up";
-              steps.push(bpm);
-              for (let i = 0; i < 200; i++) {
-                if (ramp.mode === "zigzag") {
-                  if (dir === "up") {
-                    bpm = Math.min(bpm + ramp.increment, ramp.targetBpm);
-                    if (bpm >= ramp.targetBpm) { steps.push(bpm); break; }
-                    dir = "down";
-                  } else {
-                    bpm = Math.max(bpm - ramp.decrement, ramp.startBpm);
-                    dir = "up";
-                  }
-                } else {
-                  if (dir === "up") {
-                    bpm = Math.min(bpm + ramp.increment, ramp.targetBpm);
-                    if (bpm >= ramp.targetBpm) {
-                      steps.push(bpm);
-                      if (ramp.cyclic) { dir = "down"; continue; } else { break; }
-                    }
-                  } else {
-                    bpm = Math.max(bpm - ramp.increment, ramp.startBpm);
-                    if (bpm <= ramp.startBpm) { steps.push(bpm); break; }
-                  }
-                }
-                steps.push(bpm);
-              }
+              // The Drill's own ladder (`ladder.ts`, w3-polish2 item 5): this
+              // was a second, older copy that knew no descending plan.
+              const steps = zenLadder;
               return (
                 <div className="fs-ramp-grid">
                   {(() => {

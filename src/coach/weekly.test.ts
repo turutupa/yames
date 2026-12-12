@@ -6,10 +6,10 @@
  */
 import { describe, expect, it } from "vitest";
 import type { CleanTempoSpanRow, PathTakeRow } from "../ipc";
-import { countsTowardCleanTempo, type TakeFacts } from "../session/progress";
+import { countsTowardCleanTempo, isMarkedNotFair, type TakeFacts } from "../session/progress";
 import type { Exercise, PathDoc } from "../paths/format";
 import { ALT, DAY, NOW, progress, take } from "../session/testKit";
-import { weekTotals, type Weekday } from "../session/totals";
+import { sessionSecondsFrom, weekTotals, type Weekday } from "../session/totals";
 import { MY_EXERCISES_PATH_ID } from "../session/myExercises";
 import { bpmMilestones, lookBack, LOOK_BACK_MIN_SESSIONS, MILESTONE_BPM_UP } from "./weekly";
 import { plateausNow } from "./nudges";
@@ -91,6 +91,10 @@ describe("lookBack", () => {
     // Three Sessions: the fourth holds only the Take marked not fair.
     expect(look.counts.sessions).toBe(3);
     expect(look.counts.takes).toBe(4);
+    // w3-sizes I.3: the time in Sessions, from the same fair Takes, never under the minutes in Takes.
+    const fair = week().filter((t) => !isMarkedNotFair(t) && t.startedAt >= lastWeek.start && t.startedAt < lastWeek.end);
+    expect(look.counts.sessionMinutes).toBe(Math.round(sessionSecondsFrom(fair, [ALT]) / 60));
+    expect(look.counts.sessionMinutes).toBeGreaterThanOrEqual(look.counts.minutes);
     expect(look.canHearBoth).toBe(false);
   });
 

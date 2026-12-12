@@ -143,7 +143,8 @@ describe("finding 19: the placement result, one Take, one set of numbers", () =>
     expect(judgedBars(PLACEMENT.measures)).toEqual({ from: 3, to: 6 });
     expect(shownWindow(PLACEMENT.grade, PLACEMENT.measures)).toEqual({ from: 3, to: 6 });
     const kick = decidedKick(PLACEMENT, t);
-    expect(kick).toContain("session.result.decidedPass");
+    // A pass under the pass tempo reads as a clean tempo, not as the Exercise passed (w3-attempt v3, item 1).
+    expect(kick).toContain('session.result.decidedClean{"bpm":60}');
     expect(kick).toContain('session.result.judgedBars{"from":3,"to":6}');
   });
 
@@ -306,7 +307,7 @@ describe("finding 19: the Exercise's result follows the same rule", () => {
     // The window's count is the big number, and the words over it name the window.
     expect(shownValue(decidingCheck(extras.grade, extras.measures)!, extras.measures)).toBe(3);
     expect(decidedKick(extras, t)).toBe('session.result.decidedMiss · session.result.judgedBars{"from":5,"to":8}');
-    expect(decidedKick(CLEAN, t)).toBe('session.result.decidedPass · session.result.barChipCount{"bar":2} · session.result.judgedBars{"from":1,"to":4}');
+    expect(decidedKick(CLEAN, t)).toBe('session.result.decidedClean{"bpm":60} · session.result.barChipCount{"bar":2} · session.result.judgedBars{"from":1,"to":4}');
   });
 });
 
@@ -525,5 +526,15 @@ describe("finding 20: one rounding of evenness on every screen", () => {
     // The recap quotes the first Take's before (99); the result of the third its last time (100).
     expect(recapNumber([first, third]).before).toBe(99);
     expect(displayValue({ metric: "timingEvenness", value: third.previousValue })).toBe(100);
+  });
+});
+
+describe("w3-attempt v3 item 1: a pass under the pass tempo does not read like passing the Exercise", () => {
+  it("the Exercise passed: Passed · exercise done", () => {
+    const done = { ...CLEAN, grade: { ...CLEAN.grade, passesExercise: true } };
+    expect(decidedKick(done, t).startsWith("session.result.decidedDone")).toBe(true);
+  });
+  it("a clean Take under the pass tempo: Clean at 60 BPM", () => {
+    expect(decidedKick(CLEAN, t).startsWith('session.result.decidedClean{"bpm":60}')).toBe(true);
   });
 });

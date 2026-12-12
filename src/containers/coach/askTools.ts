@@ -83,7 +83,17 @@ export type UndoState = {
   issued?: number;
   /** What came of the press: the undo's own receipt, or why it could not. */
   note?: Line;
+  /**
+   * Leg w3-askoff: Ask's own Undo of a tempo set several rungs at once (`setRung`), not the
+   * runner's: its call is never run, only read (`bpm` back to, `at` the tempo it guards).
+   * Good while the tempo is still `at`, on the ready screen, on this Exercise, with no Take
+   * (`localRungGood`); retired like a chip's (`noteAskUndos`, `noteAskTake`, `noteAskToolView`).
+   */
+  local?: LocalRung;
 };
+
+/** Leg w3-askoff: a tempo change Ask makes itself through the host's `setRung`. */
+export type LocalRung = { from: number; to: number; exerciseId: string };
 
 export type ToolBody =
   | {
@@ -111,6 +121,10 @@ export type ToolBody =
       via?: "model";
       /** Why the last press did nothing, while it stays pressable (something sounds now: c3b2ab, M2). */
       note?: Line;
+      /** Leg w3-askoff: the app's facts drawn above the line ("This Exercise goes from 60 to 120 BPM."). */
+      facts?: readonly Line[];
+      /** Leg w3-askoff: Ask's own proposal (never the runner's): its press is `setRung`, with Ask's Undo. */
+      local?: LocalRung;
     }
   | { kind: "refusal"; line: Line; choices: readonly ToolChoice[] }
   | { kind: "yours"; item: NeverItem };
@@ -136,6 +150,7 @@ export function __setAskToolsForTests(host: CoachToolHost | null, ctx: CoachCont
   contextOf = ctx === null ? null : typeof ctx === "function" ? ctx : () => ctx;
   jamTakeHold = null;
   keyRepeating = false;
+  lastToolView = null;
 }
 
 function where(): { host: CoachToolHost; ctx: CoachContext } | null {
@@ -322,13 +337,25 @@ export function runAskCall(call: ToolCall, said: string): string {
   return id;
 }
 
-function runAskCallAs(id: string, call: ToolCall): void {
+function runAskCallAs(id: string, call: ToolCall, facts?: readonly Line[]): void {
   const at = where();
   if (!at) {
     appendAskTurn({ id, kind: "tool", body: unavailable() });
     return;
   }
-  writeOutcome(id, runCoachTool(call, at.host, at.ctx), at);
+  writeOutcome(id, runCoachTool(call, at.host, at.ctx), at, facts);
+}
+
+/**
+ * Leg w3-askoff: `runAskCall` with the app's facts above a proposal's line
+ * ("This Exercise is 2 bars long, so bar 3 is bar 1 again."). Anything but a
+ * proposal is written as `runAskCall` writes it, without them.
+ */
+export function runAskCallWithFacts(call: ToolCall, said: string, facts: readonly Line[]): string {
+  if (said.trim()) appendAskTurn({ id: askTurnId(), kind: "user", text: said.trim() });
+  const id = askTurnId();
+  runAskCallAs(id, call, facts);
+  return id;
 }
 
 /**
@@ -346,6 +373,30 @@ export function modelCallBody(call: ToolCall): ToolBody | null {
   if (!outcome.ok) return null;
   if ("proposal" in outcome) return { ...(bodyOf(outcome, at.host, at.ctx) as ToolBody & { kind: "proposal" }), via: "model" };
   return findTool(call.tool)?.kind === "read" ? bodyOf(outcome, at.host, at.ctx) : null;
+}
+
+/** The view or the Session's step moved (`noteAskToolView`): who must forget something (leg w3-askoff: a typed "start"). */
+const toolViewListeners = new Set<() => void>();
+
+export function onAskToolView(fn: () => void): () => void {
+  toolViewListeners.add(fn);
+  return () => toolViewListeners.delete(fn);
+}
+
+/** Only a real move: the same view and step said again (the host says it on every open) changes nothing. */
+let lastToolView: { view: MainView; step: number | null | undefined } | null = null;
+
+function tellToolView(view: MainView, step: number | null | undefined): void {
+  const before = lastToolView;
+  lastToolView = { view, step };
+  if (before && before.view === view && before.step === step) return;
+  for (const fn of [...toolViewListeners]) {
+    try {
+      fn();
+    } catch {
+      // A listener's failure is not the view's.
+    }
+  }
 }
 
 /** A Take, a count-in or a jam take's recording starting: who must stop (the model's turn, leg c3b2a). */
@@ -378,14 +429,15 @@ function tellTakeStart(): void {
   }
 }
 
-function writeOutcome(id: string, outcome: RunOutcome, at: { host: CoachToolHost; ctx: CoachContext }): void {
+function writeOutcome(id: string, outcome: RunOutcome, at: { host: CoachToolHost; ctx: CoachContext }, facts?: readonly Line[]): void {
   // `explain_screen`'s answer is a help entry (leg c2cb): drawn as the app's words, not as something done.
   if (outcome.ok && !("proposal" in outcome) && isHelpLine(outcome.receipt)) {
     appendAskTurn({ id, kind: "card", card: helpCard(outcome.receipt) });
     return;
   }
   retireOlderMakes(outcome);
-  appendAskTurn({ id, kind: "tool", body: bodyOf(outcome, at.host, at.ctx) });
+  const body = bodyOf(outcome, at.host, at.ctx);
+  appendAskTurn({ id, kind: "tool", body: body.kind === "proposal" && facts && facts.length > 0 ? { ...body, facts } : body });
   followLater(id, outcome);
 }
 
@@ -486,6 +538,11 @@ export function noteAskUndos(): void {
     const undo = turn.body.undo;
     if (!undo?.chip || undo.state !== "live") continue;
     if (undo.issued !== undefined && now - undo.issued < CHIP_UNDO_SETTLE_MS) continue;
+    if (undo.local) {
+      if (at && localRungGood(undo.local.to, undo.local, at)) continue;
+      retire(turn.id, turn.body, undo);
+      continue;
+    }
     if (at && undoStillGood(undo.call, at.host, at.ctx)) continue;
     if (at && stackedBehind(undo.call, turn.id, at, now)) continue;
     retire(turn.id, turn.body, undo);
@@ -752,6 +809,10 @@ export function pressProposal(id: string): void {
     setBody(id, unavailable());
     return;
   }
+  if (turn.body.local) {
+    pressLocalRung(id, turn.body.local, at);
+    return;
+  }
   const result = confirmCoachTool(turn.body.proposal, at.host, at.ctx);
   // Not now (it would stop what started sounding since it was shown): it stays, and says why.
   if (!result.ok && result.why === "notNow" && proposalOpen(turn.body.proposal)) {
@@ -770,7 +831,8 @@ export function pressProposal(id: string): void {
 export function notNowProposal(id: string): void {
   const turn = turnOf(id);
   if (!turn || turn.body.kind !== "proposal" || turn.body.state !== "open") return;
-  dismissProposal(turn.body.proposal);
+  // Ask's own proposal (leg w3-askoff) was never the runner's to dismiss.
+  if (!turn.body.local) dismissProposal(turn.body.proposal);
   setBody(id, { ...turn.body, state: "dismissed" });
 }
 
@@ -795,6 +857,10 @@ export function pressUndo(id: string): void {
   }
   const at = where();
   if (!at) return;
+  if (undo.local) {
+    pressLocalUndo(id, body, undo, undo.local, at);
+    return;
+  }
   const result = runCoachUndo(undo.call, at.host, at.ctx);
   if (result.ok) {
     // An Undo the app finishes a moment later (leg t2c: the store's write) says it is at it, and
@@ -829,6 +895,7 @@ export function pressUndo(id: string): void {
  * Session; omitted: not known), never per beat.
  */
 export function noteAskToolView(view: MainView, step?: number | null): void {
+  tellToolView(view, step);
   for (const turn of getAskState().turns) {
     if (turn.kind !== "tool") continue;
     if (turn.body.kind === "proposal") {
@@ -837,7 +904,7 @@ export function noteAskToolView(view: MainView, step?: number | null): void {
       const viewMoved = body.view == null || body.view !== view;
       const stepMoved = step !== undefined && body.step != null && step !== body.step;
       if (!viewMoved && !stepMoved) continue;
-      dismissProposal(body.proposal);
+      if (!body.local) dismissProposal(body.proposal);
       setBody(turn.id, { ...body, state: "expired" });
       continue;
     }
@@ -925,4 +992,135 @@ export function __clearPointTimersForTests(): number {
   for (const timer of pointTimers) window.clearTimeout(timer);
   pointTimers.clear();
   return pending;
+}
+
+// ---------------------------------------------------------------------------
+// Ask's own tempo change (leg w3-askoff, Ask with the model Off)
+// ---------------------------------------------------------------------------
+
+/**
+ * Whether a tempo change Ask made itself is still where it was: the Session's
+ * tempo is `bpm`, between Takes on an Exercise's ready (or, before the change,
+ * result) screen, the same Exercise, no Take running. Reads only.
+ */
+function localRungGood(bpm: number, rung: LocalRung, at: { host: CoachToolHost; ctx: CoachContext }, phases: readonly string[] = ["ready"]): boolean {
+  const run = at.ctx.run;
+  if (!run || !phases.includes(run.phase) || run.bpm !== bpm) return false;
+  if (at.ctx.exercise?.id !== rung.exerciseId) return false;
+  try {
+    return !takeRunning(at.ctx) && !at.host.jamTakeRunning();
+  } catch {
+    return false;
+  }
+}
+
+/** The receipt of a tempo Ask set itself, with Ask's own Undo (no clock: retired like a chip's). */
+function localReceipt(rung: LocalRung, at: { host: CoachToolHost; ctx: CoachContext }): ToolBody {
+  const now = Date.now();
+  const step = at.ctx.run && at.ctx.run.phase !== "idle" ? at.ctx.run.stepIndex : null;
+  return {
+    kind: "receipt",
+    receipt: line("coachTools.receipt.setTempo", { from: rung.from, to: rung.to }),
+    undo: {
+      call: { tool: "set_tempo", args: { bpm: rung.from, at: rung.to } },
+      label: line("coachTools.undo.generic"),
+      kind: "confirm",
+      view: viewOf(at.host),
+      until: null,
+      state: "live",
+      chip: true,
+      step,
+      issued: now,
+      local: rung,
+    },
+  };
+}
+
+/** The tempo to `rung.to` now, through `setRung`; false when it could not (nothing written). */
+function setLocalRung(rung: LocalRung, at: { host: CoachToolHost; ctx: CoachContext }, phases: readonly string[]): boolean {
+  if (!localRungGood(rung.from, rung, at, phases)) return false;
+  let done: string;
+  try {
+    done = at.host.setRung(rung.to);
+  } catch {
+    return false;
+  }
+  if (done !== "done") return false;
+  // A typed tempo and a chip's press retire each other's Undo (DECISIONS round 2, 2).
+  retireSameUndos({ tool: "set_tempo", args: {} });
+  return true;
+}
+
+/**
+ * A typed "60 bpm" several rungs from the tempo on a Take's ready screen
+ * (DECISIONS "Session"): done at once through `setRung`, with the receipt and
+ * one Ask-local Undo back to the tempo before. False when it is not good here
+ * (nothing written).
+ */
+export function setRungAtOnce(rung: LocalRung, said: string): boolean {
+  const at = where();
+  if (!at || !setLocalRung(rung, at, ["ready"])) return false;
+  if (said.trim()) appendAskTurn({ id: askTurnId(), kind: "user", text: said.trim() });
+  appendAskTurn({ id: askTurnId(), kind: "tool", body: localReceipt(rung, at) });
+  return true;
+}
+
+/**
+ * Ask's own proposal of a rung (an asked tempo off the ladder, to its nearest
+ * end; several rungs on a result screen): the existing proposal card, `facts`
+ * above its line, and a press that is `setRung` with Ask's Undo.
+ */
+export function proposeLocalRung(rung: LocalRung, said: string, facts: readonly Line[] = []): string {
+  if (said.trim()) appendAskTurn({ id: askTurnId(), kind: "user", text: said.trim() });
+  const id = askTurnId();
+  const at = where();
+  const body: ToolBody = {
+    kind: "proposal",
+    proposal: { tool: "set_tempo", args: { bpm: rung.to }, line: line("coachTools.propose.setTempo", { from: rung.from, to: rung.to }) },
+    state: "open",
+    view: at ? viewOf(at.host) : null,
+    step: at?.ctx.run?.stepIndex ?? null,
+    ...(facts.length > 0 ? { facts } : {}),
+    local: rung,
+  };
+  appendAskTurn({ id, kind: "tool", body });
+  return id;
+}
+
+/** The app's facts alone, with nothing to press ("This Exercise goes from 60 to 120 BPM." at that end already). */
+export function writeFactLine(fact: Line, said: string): string {
+  if (said.trim()) appendAskTurn({ id: askTurnId(), kind: "user", text: said.trim() });
+  const id = askTurnId();
+  appendAskTurn({ id, kind: "tool", body: { kind: "refusal", line: fact, choices: [] } });
+  return id;
+}
+
+function pressLocalRung(id: string, rung: LocalRung, at: { host: CoachToolHost; ctx: CoachContext }): void {
+  const turn = turnOf(id);
+  if (!turn || turn.body.kind !== "proposal") return;
+  if (!setLocalRung(rung, at, ["ready", "result"])) {
+    // The tempo, the screen or the Exercise moved since: it has gone, as the runner's would.
+    setBody(id, { kind: "refusal", line: line("coachTools.why.refused.proposal"), choices: [] });
+    return;
+  }
+  setBody(id, localReceipt(rung, at));
+}
+
+function pressLocalUndo(id: string, body: ToolBody & { kind: "receipt" }, undo: UndoState, rung: LocalRung, at: { host: CoachToolHost; ctx: CoachContext }): void {
+  const back: LocalRung = { from: rung.to, to: rung.from, exerciseId: rung.exerciseId };
+  if (!localRungGood(rung.to, rung, at)) {
+    setBody(id, { ...body, undo: { ...undo, state: "refused", note: line("coachTools.ui.undoGone") } });
+    return;
+  }
+  let done: string;
+  try {
+    done = at.host.setRung(back.to);
+  } catch {
+    done = "failed";
+  }
+  if (done !== "done") {
+    setBody(id, { ...body, undo: { ...undo, state: "refused", note: line("coachTools.ui.undoGone") } });
+    return;
+  }
+  setBody(id, { ...body, undo: { ...undo, state: "done", note: line("coachTools.receipt.setTempo", { from: back.from, to: back.to }) } });
 }

@@ -45,6 +45,14 @@
 .main-content:has(> .session-page:not([data-neck3d])) {
   background: var(--l-backdrop, var(--bg-primary));
 }
+/* Today, Paths and Progress never show the neck (only a Session does), so
+   the stage paints nothing under them even where it can draw 3D
+   (`data-neck3d` means "can", not "is showing"): they wear the backdrop
+   themselves, or the browser's own page colour shows (w3-polish2 S1). After
+   the transparent rule at the top of this file, at the same specificity. */
+.main-content:is([data-view="today"], [data-view="paths"], [data-view="progress"]) {
+  background: var(--l-backdrop, var(--bg-primary));
+}
 .main-content[data-view="today"] > .view-transition-wrapper,
 .main-content[data-view="paths"] > .view-transition-wrapper,
 .main-content[data-view="progress"] > .view-transition-wrapper,
@@ -92,6 +100,7 @@
   --l-mech: var(--accent-2, #8cc2ff);
   --l-on-tone: color-mix(in srgb, var(--l-tone) 14%, #000);
   --l-on-tens: color-mix(in srgb, var(--l-tens) 14%, #000);
+  --l-on-clash: color-mix(in srgb, var(--l-clash) 14%, #000);
   /* Shadows: black on a dark theme, a soft ink on a light one (below). */
   --l-shade: #000;
   /* The 1 px highlight along a filled button's top edge. */
@@ -106,6 +115,9 @@
   --l-fill-hover: var(--btn-fill-hover);
   --l-fill-active: var(--btn-fill-active);
   --l-panel-on: color-mix(in srgb, var(--l-panel-solid) 84%, transparent);
+  /* An Off switch's ring and knob (w3-polish2 #180 item 10): Settings' recipe
+     (`--ui-control-edge`), 3:1 or more against the card in all 13 themes. */
+  --l-control-edge: color-mix(in srgb, var(--l-ink) 60%, var(--l-panel-solid));
   --l-met-fill: color-mix(in srgb, var(--l-tone) 28%, var(--l-bg));
   --l-miss-fill: color-mix(in srgb, var(--l-clash) 30%, var(--l-bg));
   /* A note's words on the neck ("start here", "next"): on a pill of
@@ -160,6 +172,7 @@
   --l-shade: color-mix(in srgb, var(--text-primary) 40%, transparent);
   --l-on-tone: #fff;
   --l-on-tens: #fff;
+  --l-on-clash: #fff;
   --l-tone-text: color-mix(in oklab, var(--l-tone) 72%, var(--text-primary));
 }
 /* Ember is the learning side's own palette, kept to the value: the theme this
@@ -185,6 +198,7 @@
   --l-mech: #8cc2ff;
   --l-on-tone: #06170d;
   --l-on-tens: #06162a;
+  --l-on-clash: #240b11;
   --l-panel-on: rgba(50, 35, 18, 0.84);
   --l-met-fill: rgba(22, 84, 52, 0.88);
   --l-miss-fill: rgba(100, 28, 38, 0.9);
@@ -704,12 +718,14 @@
   color: var(--l-tone-text);
   border-color: color-mix(in srgb, var(--l-tone) 50%, transparent);
 }
-/* Following a Path is the accent's, not the pass colour's: a green tag read
-   as a grade, and sat off the palette in Ember (acceptance P2-9). */
+/* Following a Path wears the neutral tag, as the mock drew it (w3-polish2
+   final panel, designer #2): never the pass colour's green, which read as a
+   grade (acceptance P2-9), and no longer the accent, which competed with the
+   card's orange Continue under it. The base .session-tag style, said here so
+   the hook stays. */
 .session-tag[data-badge="subscribed"] {
-  color: var(--l-amber);
-  border-color: color-mix(in srgb, var(--l-amber) 50%, transparent);
-  background: color-mix(in srgb, var(--l-amber) 10%, transparent);
+  color: var(--l-quiet);
+  border-color: var(--l-line2);
 }
 .session-glass {
   background: var(--l-panel);
@@ -1204,9 +1220,24 @@
     transform: none;
   }
 }
-.session-page .session-today-tools .session-link {
+/* "Here for the tools? Open Tools": one line, one size, one baseline
+   (w3-polish today-tools-link). The footnote's link rule further down
+   (`.session-page .session-footnote .session-link`: 13.5 px, a 40 px box, and
+   44 under `(pointer: coarse)`) has the same weight and comes later, so it
+   won, and the link sat a size up and a line down. One more class wins it on
+   every pointer. The phone's 44 px tap box (`.is-mobile`, below) still wins
+   this, centred on the line. */
+/* And a word space between them, not the footnote's 10 px column gap (the
+   space typed between them is trimmed inside a flex line). */
+.session-page .session-footnote.session-today-tools {
+  column-gap: 0.3em;
+}
+.session-page .session-footnote.session-today-tools .session-link {
   display: inline;
+  min-height: 0;
   padding: 0;
+  font-size: inherit;
+  line-height: inherit;
   vertical-align: baseline;
 }
 @media (max-width: 980px) {
@@ -1257,6 +1288,10 @@
  * with the window instead of sitting as a small island in the middle of it.
  * Both columns widen, the gap between them opens, and the type steps up one
  * size, so the plan reads from across the room; past ~2400 px it stops.
+ *
+ * Wave 3 (leg `scale`) leaves this block exactly as beta.24 had it, so a
+ * window 1700-1799 wide or 860-999 tall looks as it did. From the desk tier
+ * up (1800x1000) the caps further down ("A large window shows more") win.
  */
 @media (min-width: 1700px) and (min-height: 860px) {
   .session-today {
@@ -1628,6 +1663,53 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 6px 10px;
+}
+/* "✓ In my Paths" as a fact, and a quiet "Remove from my Paths" beside it
+   that wraps under it in a long language (w3-polish2 #179 item 1). */
+.session-subscribe[data-mine] {
+  justify-content: space-between;
+  gap: 0 12px;
+}
+.session-mine-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 15px/1.2 var(--l-body);
+  color: var(--l-ink);
+}
+.session-mine-state svg {
+  flex: none;
+  fill: none;
+  stroke: var(--l-tone);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.session-page .session-link.session-mine-remove {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  background: none;
+  white-space: normal;
+  text-align: left;
+  font-family: var(--l-body);
+}
+@media (max-width: 480px), (pointer: coarse) {
+  .session-page .session-link.session-mine-remove {
+    min-height: 44px;
+  }
+}
+.main-window.is-mobile .session-page .session-link.session-mine-remove {
+  min-height: 44px;
+}
+/* The daily mix sits inside "In my Paths", under a hairline. */
+.session-path-mix {
+  border-top: 1px solid var(--l-line);
+  margin-top: 4px;
+  padding-top: 6px;
 }
 
 /* ── A running Session ─────────────────────────────────────────────────── */
@@ -2265,6 +2347,19 @@
   align-self: flex-start;
   margin-top: 8px;
 }
+/* It plays, so it names what it plays on a second line (w3-polish2 #179 item 3). */
+.session-page .session-path-continue[data-plays] {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding-block: 6px;
+}
+.session-path-continue-what {
+  font: 600 13px/1.1 var(--l-display);
+  letter-spacing: 0.03em;
+  opacity: 0.85;
+}
 /* "In my daily mix" and "Practise only this today", above the card's own hit box. */
 .session-path-today {
   position: relative;
@@ -2304,31 +2399,39 @@
   text-align: left;
   cursor: pointer;
 }
+/* Off is hollow: a 1.5 px ring and a small knob in the same ink, 3:1 or more
+   in every theme; On is filled, the accent with its ink (Settings' language,
+   w3-polish2 #180 item 10). The size stays 36 x 20. */
 .session-mixswitch-track {
   position: relative;
   flex: none;
   width: 36px;
   height: 20px;
   border-radius: 10px;
-  border: 1px solid var(--l-line2);
+  border: 0;
   background: color-mix(in srgb, var(--l-bg) 72%, transparent);
-  transition: background 0.2s var(--l-ease), border-color 0.2s var(--l-ease);
+  box-shadow: inset 0 0 0 1.5px var(--l-control-edge);
+  transition: background 0.2s var(--l-ease), box-shadow 0.2s var(--l-ease);
 }
 .session-mixswitch-thumb {
   position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 14px;
-  height: 14px;
+  top: 4px;
+  left: 4px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--l-quiet);
+  background: var(--l-control-edge);
   transition: transform 0.2s var(--l-ease), background 0.2s var(--l-ease);
 }
 .session-mixswitch[data-on] .session-mixswitch-track {
-  border-color: transparent;
+  box-shadow: none;
   background: var(--l-amber);
 }
 .session-mixswitch[data-on] .session-mixswitch-thumb {
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
   transform: translateX(16px);
   background: var(--l-amber-ink);
 }
@@ -2566,10 +2669,41 @@
   grid-column: 1;
   grid-row: 1;
 }
-.session-where-title {
+/* The Step's title is the way to its page (the big button plays): a link,
+   underlined, with a chevron (w3-polish2 #179 item 3). */
+.session-page .session-where-title {
+  display: inline-flex;
+  align-items: baseline;
+  align-self: flex-start;
+  gap: 6px;
+  max-width: 100%;
   margin: 5px 0 2px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--l-ink);
   font: 600 22px/1.12 var(--l-display);
   letter-spacing: 0.01em;
+  text-align: left;
+  cursor: pointer;
+}
+.session-where-title-text {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in srgb, var(--l-wash) 35%, transparent);
+}
+.session-where-chev {
+  font: 600 20px/1 var(--l-display);
+  color: var(--l-quiet);
+}
+.session-page .session-where-title:hover .session-where-title-text {
+  text-decoration-color: currentColor;
+}
+.session-page .session-where-title:focus-visible {
+  outline: 2px solid var(--l-amber);
+  outline-offset: 3px;
+  border-radius: 6px;
 }
 .session-page .session-where .session-big {
   margin-top: 12px;
@@ -2577,6 +2711,17 @@
   font-size: 25px;
   text-wrap: balance;
   padding-inline: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+}
+/* What Start plays, named under it, as on Today's Start. */
+.session-where-go-what {
+  font: 600 14px/1.15 var(--l-display);
+  letter-spacing: 0.04em;
+  opacity: 0.92;
 }
 .session-step-list {
   display: flex;
@@ -2870,11 +3015,15 @@
   font-size: 20px;
 }
 .session-exercise-purpose {
+  margin-bottom: 2px;
+}
+/* Two lines and a tooltip on a computer. A phone has no hover to read the
+   rest by, so there the purpose shows whole (w3-polish ph-step-purpose). */
+.main-window:not(.is-mobile) .session-exercise-purpose {
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
-  margin-bottom: 2px;
 }
 .session-exercise-tempo {
   color: var(--l-ink);
@@ -2892,6 +3041,24 @@
   font-size: 16px;
   min-height: 40px;
   padding: 4px 14px;
+}
+/* A phone: Hear it and Play this side by side, Push the tempo full width
+   under them, a designed 2+1 in every theme and language (w3-polish2 #179
+   item 4), rather than whatever wrap the words make. */
+@media (max-width: 480px) {
+  .session-page .session-exercise-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: stretch;
+  }
+  .session-page .session-exercise-actions > :nth-child(3),
+  .session-page .session-exercise-actions > :only-child {
+    grid-column: 1 / -1;
+  }
+  .session-page .session-exercise-actions > * {
+    width: auto;
+    min-width: 0;
+  }
 }
 /* My exercises (DESIGN 13): a line and a tempo, Play and Remove beside them;
    under them when the column is narrow. */
@@ -3059,6 +3226,10 @@
    its longest word: in a wide face on a 360 px phone (Neon's Orbitron)
    "SESSIONS" ran out of a third of the row and over the next tile, so there
    the third tile takes a row of its own instead. */
+/* "All time" over the tiles, close to them (w3-polish2 extra 13). */
+.session-page .session-stat-kick {
+  margin-bottom: -6px;
+}
 .session-stat-row {
   display: flex;
   flex-wrap: wrap;
@@ -3082,6 +3253,44 @@
   font: 600 13px/1.2 var(--l-display);
   letter-spacing: 0.12em;
   text-transform: uppercase;
+}
+/* w3-sizes I.3: the first tile is the time in Sessions, and the minutes in
+   Takes sit under its label as the part of it they are ("7 min of it in
+   Takes"). From two hours the number carries small, quiet units ("20 h 40
+   min"), so the digits stay the thing read. */
+.session-stat-sub {
+  color: var(--l-quiet);
+  font: 500 14px/1.3 var(--l-body);
+}
+.session-num-unit {
+  font: 600 0.42em/1 var(--l-display);
+  color: var(--l-quiet);
+  margin: 0 0.12em;
+}
+/* Phone: the first tile takes the whole row, its number at the left and the
+   label and the line under it beside it, so "7 min of it in Takes" stays one
+   line; Sessions and Takes share the row under it. Hung off the phone build,
+   not a width, so a 620 px desktop window keeps its one row of three. */
+.main-window.is-mobile .session-stat-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+.main-window.is-mobile .session-stat-lead {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 14px;
+  row-gap: 4px;
+  align-items: center;
+}
+.main-window.is-mobile .session-stat-lead .session-num {
+  grid-row: 1 / span 2;
+}
+.main-window.is-mobile .session-stat-lead .session-stat-label {
+  align-self: end;
+}
+.main-window.is-mobile .session-stat-lead .session-stat-sub {
+  align-self: start;
 }
 .session-prog-paths {
   display: grid;
@@ -3673,14 +3882,16 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.session-viewswitch button:hover:not([data-on], :disabled) {
+.session-viewswitch button:hover:not([data-on], :disabled, [aria-disabled="true"]) {
   color: var(--l-ink);
   background: color-mix(in srgb, var(--l-wash) 6%, transparent);
 }
-.session-viewswitch button:disabled {
+.session-viewswitch button:disabled,
+.session-viewswitch button[aria-disabled="true"] {
   cursor: default;
 }
-.session-viewswitch button:disabled:not([data-on]) {
+.session-viewswitch button:disabled:not([data-on]),
+.session-viewswitch button[aria-disabled="true"] {
   opacity: 0.45;
 }
 .session-viewswitch[data-locked] {
@@ -3700,19 +3911,20 @@
      which fill a note rather than outline it. */
   --lane-1: #d59bff;
   --lane-2: #ffd36b;
-  --lane-3: #ff9f5a;
+  /* A light peach, away from the accent orange NOW is filled with (w3-neck). */
+  --lane-3: color-mix(in oklab, #ff9f5a 55%, #fff);
   --lane-4: #f1e3c4;
   --lane-5: #7fd6d0;
   --lane-6: #ff8fa3;
 }
 /* On paper the same six hues, taken down toward the ink until they read as lines and labels. */
 :root[data-theme-group="light"] .session-body[data-view="runway"] {
-  --lane-1: color-mix(in oklab, #b45ee8 70%, var(--text-primary));
-  --lane-2: color-mix(in oklab, #b88600 70%, var(--text-primary));
-  --lane-3: color-mix(in oklab, #d4621a 70%, var(--text-primary));
-  --lane-4: color-mix(in oklab, #8a7a58 70%, var(--text-primary));
-  --lane-5: color-mix(in oklab, #1f8f86 70%, var(--text-primary));
-  --lane-6: color-mix(in oklab, #d0405e 70%, var(--text-primary));
+  --lane-1: color-mix(in oklab, #b45ee8 67%, var(--text-primary));
+  --lane-2: color-mix(in oklab, #b88600 67%, var(--text-primary));
+  --lane-3: color-mix(in oklab, #d4621a 67%, var(--text-primary));
+  --lane-4: color-mix(in oklab, #8a7a58 67%, var(--text-primary));
+  --lane-5: color-mix(in oklab, #1f8f86 67%, var(--text-primary));
+  --lane-6: color-mix(in oklab, #d0405e 67%, var(--text-primary));
 }
 .session-body[data-view="runway"] > .session-slot {
   flex: 45 1 0;
@@ -3835,7 +4047,8 @@
   top: 0;
   bottom: 0;
   left: 0;
-  background: linear-gradient(90deg, color-mix(in srgb, var(--l-bg) 55%, transparent), color-mix(in srgb, var(--l-bg) 15%, transparent));
+  /* A light shade, so results stay readable (w3-neck mocks: .38 to .06). */
+  background: linear-gradient(90deg, color-mix(in srgb, var(--l-bg) 38%, transparent), color-mix(in srgb, var(--l-bg) 6%, transparent));
   pointer-events: none;
   z-index: 2;
 }
@@ -3880,10 +4093,29 @@
   border-color: var(--l-tens);
   color: var(--l-on-tens);
 }
+/* A missed note (w3-neck mocks, item 10): solid red, its number in the ink a
+   red carries (`inkOn`); a missed strum is the whole column, its cross once, on
+   the column's top chip. */
 .runway-note[data-state="clash"] {
-  background: transparent;
+  background: var(--l-clash);
   border-color: var(--l-clash);
-  color: var(--l-clash);
+  color: var(--l-on-clash);
+}
+.runway-note[data-state="clash"][data-top]::after {
+  content: "";
+  position: absolute;
+  left: calc(50% + var(--note, 32px) * 0.37);
+  top: calc(50% - var(--note, 32px) * 0.37);
+  width: max(10px, calc(var(--note, 32px) * 0.34));
+  height: max(10px, calc(var(--note, 32px) * 0.34));
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  box-sizing: border-box;
+  border: max(1.5px, calc(var(--note, 32px) * 0.048)) solid var(--l-clash);
+  background:
+    linear-gradient(45deg, transparent 43%, var(--l-clash) 43% 57%, transparent 57%) center / 60% 60% no-repeat,
+    linear-gradient(-45deg, transparent 43%, var(--l-clash) 43% 57%, transparent 57%) center / 60% 60% no-repeat,
+    color-mix(in srgb, var(--l-bg) 92%, var(--l-panel-solid));
 }
 /* Early/late: a dot under the note, left for early, right for late. */
 .runway-dot {
@@ -4024,7 +4256,8 @@
   align-items: center;
   gap: 10px;
   color: var(--l-quiet);
-  font-size: 13px;
+  /* 14 px, the phone's body floor (w3-sizes H15). */
+  font-size: 14px;
   min-width: 0;
   max-width: 100%;
 }
@@ -4563,10 +4796,11 @@
    the height the framed neck, its numbers and the beat dots use, and sits in
    the middle of the room that is left. */
 @media (orientation: portrait) and (max-width: 480px) {
+  /* w3-neck2 (mocks, A3): the flat neck no longer stays a 0.45-of-the-width band in a portrait slot
+     (`zoomSpacing`), so the slot takes the room the three-row header leaves, and the board grows into it. */
   .session-body[data-phase="playing"] > .session-practice-hero.practice-neck {
-    flex: 0 0 auto;
-    height: clamp(230px, 64vw, 270px);
-    margin-block: auto;
+    flex: 1 1 0;
+    min-height: clamp(230px, 64vw, 270px);
   }
 }
 /* The Take's low row with no small tab in it any more: the words alone. */
@@ -5532,9 +5766,10 @@
   border-top-color: color-mix(in srgb, var(--lane) 16%, transparent);
   border-top-style: dashed;
 }
+/* A string the Exercise does not play: the same size as a played one's name
+   (w3-neck: 12 px before), quieter, in the page's quiet ink at 3:1 or more. */
 .runway-names span[data-context] {
-  font-size: 12px;
-  opacity: 0.45;
+  color: var(--l-faint);
 }
 .runway-lane:not([data-context]) {
   border-top-width: 2px;
@@ -5921,7 +6156,7 @@ button.session-input-chip:hover {
 }
 /* fin1: today's finisher's "Remove from today", in Swap's cell. Words, no
    icon (a cross or a bin would read as deleting the jam), and the words stay
-   on a phone too, where Swap is its icon alone; they wrap inside the cell. */
+   on a phone too; they wrap inside the cell. */
 .session-page .session-swap-btn.session-remove-btn {
   width: auto;
   min-width: 48px;
@@ -5938,6 +6173,14 @@ button.session-input-chip:hover {
 .session-page .session-swap-btn.session-remove-btn:disabled {
   opacity: 0.6;
   cursor: default;
+}
+/* "Taken off today. It stays in My exercises. Undo" on one line, Undo level
+   with the words (w3-polish2 #179 item 8). */
+.session-page .session-mine-removed {
+  align-items: center;
+}
+.session-page .session-mine-removed .session-link {
+  margin-top: 0;
 }
 /* The same words beside the note when the finisher has no place in the plan,
    and Undo in the receipt: quiet links, a finger's height. */
@@ -6153,9 +6396,9 @@ button.session-input-chip:hover {
   }
 }
 /*
- * A narrow list (a phone, a narrow window): the button is its icon alone, a
- * 44 px square, so the title keeps the width it needs. Its name is still its
- * label for a screen reader, and its tooltip for a pointer.
+ * A narrow list (a phone, a narrow window): a tighter button, 44 px at least,
+ * its word smaller under the icon (w3-polish2 extra 20: the icon alone read
+ * as a repeat sign), so the title keeps the width it needs.
  *
  * Asked of the list's own width, and under 440 px: Today's column is 560 px
  * at most, so the old 560 took the word away wherever Ask was docked beside
@@ -6175,14 +6418,18 @@ button.session-input-chip:hover {
   .session-plan-row[data-swap] .session-plan-here {
     right: 8px;
   }
+  /* The word stays under the glyph (w3-polish2 extra 20): ⇄ alone reads as
+     a repeat sign. Smaller, and the button as wide as its word, 44 px at least. */
   .session-page .session-swap-btn {
     min-width: 44px;
-    width: 44px;
+    width: auto;
     min-height: 44px;
-    padding: 0;
+    padding: 4px 4px;
   }
-  .session-swap-btn-word {
-    display: none;
+  /* Swap's word only: the two "Remove from today" keep their 10.5px (final panel, tech #2). */
+  .session-swap-btn:not(.session-remove-btn) .session-swap-btn-word {
+    font-size: 9.5px;
+    letter-spacing: 0.06em;
   }
 }
 /* On a phone the strings are closer than the pill is tall: a smaller pill
@@ -6417,6 +6664,244 @@ button.session-input-chip:hover {
   font-size: 15px;
 }
 
+/* ── w3-neck: the neck's overlay, its key, the Runway and the view switch,
+   as the panel-approved mocks draw them (fw-shots/w3-neck/mocks) ─────────── */
+/* NOW's approach ring: a solid thin accent line (dashed means early or late). */
+.session-page .practice-neck-over .practice-ring,
+.session-page .practice-neck-over .practice-ring[data-ready] {
+  border: 2px solid var(--l-amber);
+  box-shadow: none;
+  opacity: 0.9;
+}
+/* The chord tag: "next: C" on a pill of the page, edged in the accent, a fixed
+   minimum width so the words can change without a measure; placed by its
+   top-left corner (NeckInstruction). */
+.session-page .practice-neck-over .practice-next-tag {
+  transform: none;
+  box-sizing: border-box;
+  min-width: 5.6em;
+  height: 1.44em;
+  padding: 0 0.6em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font: 600 var(--tag-fs, 13px) / 1 var(--l-body);
+  color: var(--l-ink);
+  background: var(--l-bg);
+  border-radius: 0.72em;
+  box-shadow: 0 0 0 1.5px var(--l-amber);
+  text-shadow: none;
+}
+.session-page .practice-neck-over .practice-next-tag b {
+  font: inherit;
+  letter-spacing: 0;
+  text-transform: none;
+}
+/* The key under the neck: the neck's own markers, small, with their words. */
+.session-page .practice-legend {
+  font-size: var(--legend-fs, 14px);
+  gap: 0.5em 1.1em;
+  align-items: center;
+  color: var(--l-quiet);
+}
+.session-page .practice-legend > span:not([data-k="shift"])::before {
+  display: none;
+}
+.session-page .practice-legend > span {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+}
+.practice-legend-mark {
+  flex: none;
+  width: 1.45em;
+  height: 1.45em;
+  margin-right: 0.35em;
+  overflow: visible;
+}
+.session-page .practice-legend [data-k="fingers"] {
+  color: var(--l-ink);
+  font-weight: 600;
+}
+.practice-legend-narrow {
+  display: none;
+}
+@media (max-width: 700px) {
+  .practice-legend-wide {
+    display: none;
+  }
+  .practice-legend-narrow {
+    display: inline;
+  }
+}
+
+/* The Runway: chips sized from the lanes (`--note`), string names that grow
+   with them, a light hit line on a static band, NOW's chips filled. */
+.runway {
+  --names-fs: clamp(15px, calc(var(--note, 32px) * 0.42), 34px);
+  --strum-mark: calc(var(--note, 32px) * var(--strum-k, 0.46));
+}
+.runway .runway-names {
+  width: calc(var(--names-fs) * 1.5 + 14px);
+}
+.runway .runway-names span,
+.runway .runway-names span[data-context] {
+  font: 700 var(--names-fs) / 1 var(--l-display);
+}
+.runway .runway-note {
+  border-width: max(2.5px, calc(var(--note, 32px) * 0.075));
+  font-size: calc(var(--note, 32px) * 0.56);
+}
+.runway .runway-note[data-now] {
+  background: var(--l-amber);
+  border-color: var(--text-primary, var(--l-ink));
+  border-width: max(2px, calc(var(--note, 32px) * 0.05));
+  color: var(--l-amber-ink);
+}
+:root[data-theme-group="light"] .runway .runway-note[data-now] {
+  border-color: var(--l-bg);
+  box-shadow: 0 0 0 1.8px var(--l-amber);
+}
+/* In the glyph's 10-unit box: 0.06 of a chip at a mark 0.46 chips wide, 2 px at the smallest. */
+.runway .runway-strum svg {
+  stroke-width: 1.35;
+}
+.runway .runway-strum {
+  top: calc(var(--chip-mid, 50%) - var(--note, 32px) / 2 - var(--note, 32px) * 0.12);
+}
+.runway .runway-strum[data-single] {
+  --strum-k: 0.38;
+}
+.runway .runway-chord {
+  position: absolute;
+  top: calc(var(--chip-mid, 50%) - var(--note, 32px) / 2 - var(--note, 32px) * 0.12);
+  transform: translate(calc(var(--strum-mark) / 2 + var(--note, 32px) * 0.14), -100%);
+  font: 700 max(14px, calc(var(--note, 32px) * 0.42)) / 1 var(--l-display);
+  color: var(--l-ink);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 1;
+}
+/* No room right of the mark (a phone): centred above it (final panel D4). */
+.runway .runway-chord[data-above] {
+  transform: translate(-50%, calc(-100% - var(--strum-mark) - 4px));
+}
+.runway .runway-hit {
+  width: calc(var(--note, 32px) * 1.1);
+  border-left: 0;
+  box-shadow: none;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-amber) 16%, transparent), transparent);
+}
+:root[data-theme-group="light"] .runway .runway-hit {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--l-amber) 10%, transparent), transparent);
+}
+.runway .runway-hit::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: max(3px, calc(var(--note, 32px) * 0.05));
+  transform: translateX(-50%);
+  background: var(--l-amber);
+}
+.runway .runway-legend {
+  font-size: clamp(13px, calc(var(--note, 32px) * 0.22), 20px);
+  color: var(--l-quiet);
+  gap: 1em;
+}
+.runway .runway-legend .runway-strumkey svg {
+  width: 0.9em;
+  height: 0.9em;
+}
+
+/* The view switch (item 24): a Runway a theory Take has not got is struck
+   through, and while the switch is live the reason is said under it, out of
+   the header's flow; locked, the lit view keeps the ink. */
+.session-viewswitch {
+  position: relative;
+}
+.session-viewswitch button {
+  position: relative;
+}
+.session-viewswitch button:focus-visible {
+  outline: 2px solid var(--l-amber);
+  outline-offset: 2px;
+}
+.session-viewswitch button[aria-disabled="true"] {
+  opacity: 0.42;
+}
+.session-viewswitch-strike {
+  position: absolute;
+  left: 9px;
+  right: 9px;
+  top: 50%;
+  border-top: 1.5px solid var(--l-quiet);
+  transform: rotate(-8deg);
+  pointer-events: none;
+}
+.session-viewswitch-why {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  font: 500 13px/1.3 var(--l-body);
+  color: var(--l-quiet);
+  white-space: nowrap;
+  pointer-events: none;
+}
+/* Locked (w3-neck mocks §3; final panel D1): a dashed edge and no track
+   fill, the lit view in the ink on a 10% wash inside a 1 px line ring. As
+   specific as the segmented control's own rules, which drew a solid edge on
+   the card's fill over these. */
+.session-viewswitch[data-locked],
+.session-page .session-viewswitch[data-locked] {
+  border-style: dashed;
+  border-color: var(--l-line2);
+  background: transparent;
+}
+.session-viewswitch[data-locked] button[data-on],
+.session-page .session-viewswitch[data-locked] button[data-on] {
+  color: var(--l-ink);
+  background: color-mix(in srgb, var(--l-ink) 10%, transparent);
+  box-shadow: inset 0 0 0 1px var(--l-line2);
+  opacity: 1;
+}
+.session-viewswitch[data-locked] button:not([data-on]) {
+  opacity: 0.6;
+}
+.session-viewswitch[data-locked] button[aria-disabled="true"]:not([data-on]) {
+  opacity: 0.42;
+}
+/* The neck's foot on a desktop: the beat a third of the way in, the key on
+   the right, in one row that never overlaps (the key is wider with its markers). */
+@media (min-width: 701px) {
+  .session-page .practice-neck-foot {
+    justify-content: flex-start;
+  }
+  .session-page .practice-neck-foot > .practice-beats-label {
+    margin-left: max(0px, calc(36% - 120px));
+  }
+  .session-page .practice-foot-end {
+    position: static;
+    margin-left: auto;
+  }
+}
+/* The hit line runs behind the chips (w3-neck mocks), so NOW's digit is never crossed by it. */
+.runway .runway-lanes {
+  isolation: isolate;
+}
+.runway .runway-hit {
+  z-index: -1;
+}
+/* The past's shade is drawn under the chips (w3-neck final panel D3): it
+   quiets the lanes behind the line, never a result's number. */
+.runway .runway-past {
+  z-index: 0;
+}
+.runway .runway-strip {
+  z-index: 1;
+}
+
 /* A how-to's further lines (a variant's key and frets among them): under the
    first, whole, a step quieter (card #79). */
 .session-how-more {
@@ -6427,4 +6912,1260 @@ button.session-input-chip:hover {
 .session-runway-notes > .session-how-more {
   flex-basis: 100%;
   margin-top: 0;
+}
+
+/* ── A large window shows more, not bigger (wave 3, leg `scale`) ─────────
+   The owner, on a 32-inch QHD (2560x1440 at ~92 ppi, the same pixel size as
+   a 24-inch 1080p): "it was too zoomed in. I wanted to be able to see more
+   from further away. Fit more stuff on screen." Type keeps its size; a large
+   window adds columns, every column has a cap, and a page centres past its
+   cap, so a zoomed-out window (67% of 2560 is 3820 CSS px) is not one long
+   line either. The approved spec is the designer's (fw-shots/w3-scale/mocks,
+   PANEL-1.md and NOTES.md); the tiers, in CSS px of the webview, so the
+   player's zoom (settings/uiZoom.ts) moves a window between them:
+
+     L  laptop  everything below D: beta.24, unchanged.
+     D  desk    (min-width: 1800px) and (min-height: 1000px)
+     W  wide    D and min-width 2400px
+     T  tall    D and min-height 1300px
+
+   D needs the height too: a 2000x900 window keeps the laptop's stacking.
+   Only for a computer's window (`.main-window:not(.is-mobile)`). The library
+   pages (Progress, a Step, Tools) fall back to L with Ask docked beside them
+   (`.main-body[data-ask]` takes ~420 px back); Today and a Session answer to
+   the window. Keep D in step with DESK_QUERY in src/hooks/useDeskTier.ts. */
+
+/* Today: the pair one step up at D and held there (hero 420 | 72 | plan 860;
+   W 440 | 88 | 900); the type at its D size, never larger. On a tall window
+   (T) the block sits at an offset computed from the window's height only,
+   never from the plan's length: a longer plan grows downward and the hero
+   never moves (owner, 2026-11-19: "the list on the right shouldn't move the
+   content on the left"). 540 is the hero beside a three-part plan, 94 the
+   title bar and the header above the page. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-today {
+    --today-hero: 420px;
+    --today-plan: 860px;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(280px, var(--today-hero)) 72px
+      minmax(0, var(--today-plan)) minmax(0, 1fr);
+    padding-top: clamp(32px, 8vh, 120px);
+  }
+  .main-window:not(.is-mobile) .session-today .session-mega {
+    font-size: calc(98px * var(--heading-scale, 1));
+  }
+  .main-window:not(.is-mobile) .session-today-minutes {
+    font-size: 56px;
+  }
+  .main-window:not(.is-mobile) .session-today-from {
+    font-size: 16px;
+  }
+  .main-window:not(.is-mobile) .session-page .session-today-hero .session-today-start {
+    min-height: 96px;
+    font-size: 44px;
+  }
+  .main-window:not(.is-mobile) .session-today-start-next {
+    font-size: 16px;
+  }
+  .main-window:not(.is-mobile) .session-today-hero .session-seg[data-tour="today-start"] button {
+    padding: 12px 8px;
+    font-size: 28px;
+  }
+  .main-window:not(.is-mobile) .session-today-plan .session-plan-item {
+    grid-template-columns: 30px minmax(0, 1fr) auto;
+    padding: 16px 16px 16px 18px;
+  }
+  .main-window:not(.is-mobile) .session-today-plan .session-plan-title {
+    font-size: 22px;
+  }
+  .main-window:not(.is-mobile) .session-today-plan .session-plan-why {
+    font-size: 15px;
+  }
+  .main-window:not(.is-mobile) .session-today .session-plan-meta {
+    font-size: 12.5px;
+  }
+  .main-window:not(.is-mobile) .session-today-plan .session-plan-mins {
+    font-size: 26px;
+  }
+  /* Swap, a step up with the rows: 52 px square (48 at L). */
+  .main-window:not(.is-mobile) .session-today-plan .session-swap-btn {
+    min-width: 52px;
+    min-height: 52px;
+  }
+}
+@media (min-width: 2400px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-today {
+    --today-hero: 440px;
+    --today-plan: 900px;
+    grid-template-columns:
+      minmax(0, 1fr) minmax(280px, var(--today-hero)) 88px
+      minmax(0, var(--today-plan)) minmax(0, 1fr);
+  }
+}
+@media (min-width: 1800px) and (min-height: 1300px) {
+  .main-window:not(.is-mobile) .session-today {
+    padding-top: clamp(120px, calc((100vh - 94px - 540px) / 2), 520px);
+  }
+}
+
+/* Paths: it already adds columns (auto-fill, 340 px minimum); the page stops
+   at 2560 px and centres, so a zoomed-out window does not run ten cards to a
+   row. */
+.main-window:not(.is-mobile) .session-page[data-testid="paths"] {
+  max-width: 2560px;
+  margin-inline: auto;
+}
+
+/* Progress at D: the three totals beside the title (glanced at, they cost no
+   height), the week | the Paths; at W the tools' runs a third column. Capped
+   at 2400 px and centred. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page {
+    display: grid;
+    grid-template-columns: minmax(420px, 560px) minmax(0, 1fr);
+    /* The title row, then the left column's blocks, then a row that takes
+       whatever height the Paths column has beyond them. */
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    column-gap: 12px;
+    row-gap: 12px;
+    align-items: start;
+    align-content: start;
+    max-width: 2400px;
+    margin-inline: auto;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > * {
+    grid-column: 1;
+    max-width: none;
+    min-width: 0;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-rise:first-child {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    align-self: end;
+    min-width: 0;
+    /* Clear of the totals beside it (three tiles of 150-180 px). */
+    padding-inline-end: calc(3 * 180px + 2 * 12px + 24px);
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-rise:first-child .session-why {
+    max-width: none;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: end;
+    align-self: end;
+    width: auto;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(150px, max-content));
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-label {
+    white-space: nowrap;
+  }
+  /* The first tile's label and the line under it may wrap past 220 px
+     instead of pushing the row into the title (w3-sizes I.3 P5: tr in Ivory
+     measured 1 px from the edge, and a wide face such as Neon's is wider). */
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-lead :is(.session-stat-label, .session-stat-sub) {
+    white-space: normal;
+    max-width: 220px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-stat-tile {
+    padding: 12px 14px 10px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .session-stat-row .session-num {
+    font-size: 36px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > :is(.session-prog-paths, .session-prog-empty) {
+    grid-column: 2;
+    grid-row: 2 / -1;
+    margin-top: 0;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .tool-runs {
+    margin-top: 0;
+  }
+  /* No tool runs yet: one line, not a column of instructions (the
+     guitarist on the panel). The intro and "Nothing here yet." stay. */
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page .tool-runs-empty p + p {
+    display: none;
+  }
+}
+@media (min-width: 2400px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page {
+    grid-template-columns: minmax(420px, 520px) minmax(0, 1fr) minmax(420px, 560px);
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-progress-page > .tool-runs {
+    grid-column: 3;
+    grid-row: 2 / -1;
+  }
+}
+
+/* A Step at D: the side column 440 px with the Technique notes open in it
+   (PathsView.tsx moves them there: useDeskLibrary), the page capped at
+   2304 px and centred, an Exercise's description read in full (the
+   guitarist on the panel: no "..." cutting off what it asks). Two by two
+   only at W, below. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page {
+    max-width: 2304px;
+    margin-inline: auto;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-stepgrid {
+    grid-template-columns: minmax(0, 1fr) 440px;
+    column-gap: 32px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-exercise-purpose {
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-side > .session-notes > summary {
+    padding: 16px 20px 4px;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-side > .session-notes > summary::before,
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-side > .session-notes > summary > .session-quiet {
+    display: none;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-side > .session-notes .session-notes-body {
+    max-width: none;
+    padding: 4px 20px 18px;
+  }
+}
+
+/* A Step at W: the Exercises two by two (each at most 900 px). At D they
+   stay one to a row beside the notes: two-up at 1920 left each card's words
+   a 260 px column (the panel's guitarist: nine lines, the PASSED badge
+   dropping, "Find my edge" alone on a line). */
+@media (min-width: 2400px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-step-main {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 900px));
+    gap: 12px;
+    align-items: stretch;
+    align-content: start;
+  }
+  .main-window:not(.is-mobile) .main-body:not([data-ask]) .session-step-page .session-step-main > :not(.session-exercise) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A Session at D: the neck's slot is held to 720 px (its beat row and map
+   included). The camera fits the six strings to the slot's height, so an
+   unheld slot drew fewer, larger frets as the window grew: at 2560x1440 the
+   notes of a Take were 110 px dots (143 px for the one to play), at a 67%
+   zoom 187 px. Held at 720, a Take's dots are 70 px (91 px for the one to
+   play) at 2560x1440 and at 3820x2149 alike, and 1920x1080 keeps exactly
+   what it had (its slot is 720 px unheld). The designer's 500 px drew 46 px
+   dots, too small to read from the guitar (the panel's guitarist): it waits
+   for the neck leg's exercise-framed camera. Below D nothing changes.
+   Nothing else in a Session moves here: where the actions sit is the
+   `attempt` leg's (the deck is a proposal to it). */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-body > .practice-neck {
+    max-height: 720px;
+  }
+}
+
+/* w3-neck2 (fw-shots/w3-neck2/mocks, A1): at D the held slot grows with the
+   window's height, 720 px at 1920x1080 (unchanged) to 900 px from 1440 px
+   tall: at 2560x1440 resting dots ~81 px and the note to play ~96 px, inside
+   the guitarist's range (46 too small, 110 too big), where 720 px left 360 px
+   empty under everything. While a Take plays the neck takes the free height's
+   middle (auto margins), so the empty band is split above and below it
+   instead of all at the bottom. The beat dots and their label follow the
+   string spacing (`--neck-sp`, written by NeckInstruction on a resize). */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-body > .practice-neck {
+    max-height: clamp(720px, calc(100vh - 540px), 900px);
+  }
+  /* w3-attempt (v3 item 5, the same box): centred on ready, a practice try,
+     scoring, a loop and a timed step too, not only while playing. */
+  .main-window:not(.is-mobile) .session-body:is([data-phase="playing"], [data-phase="ready"], [data-phase="listening"], [data-phase="looping"], [data-phase="timedReady"], [data-phase="timed"]) > .practice-neck {
+    margin-block: auto;
+  }
+  /* The band is still the body's last row, but its own `margin-top: auto`
+     took a third of the free height, so the neck sat high (38 px above, 64
+     under at 2560x1440, w3-int). The neck's two margins split it alone. */
+  .main-window:not(.is-mobile) .session-body:is([data-phase="playing"], [data-phase="ready"], [data-phase="listening"], [data-phase="looping"], [data-phase="timedReady"], [data-phase="timed"]) > .practice-neck ~ .session-dock {
+    margin-top: 0;
+  }
+  .main-window:not(.is-mobile) .practice-neck .practice-beats {
+    gap: clamp(12px, calc(0.125 * var(--neck-sp, 0px)), 16px);
+  }
+  .main-window:not(.is-mobile) .practice-neck .practice-beats i {
+    width: clamp(13px, calc(0.16 * var(--neck-sp, 0px)), 20px);
+    height: clamp(13px, calc(0.16 * var(--neck-sp, 0px)), 20px);
+  }
+  .main-window:not(.is-mobile) .session-page .practice-neck-foot > .practice-beats-label {
+    font-size: clamp(11px, calc(0.125 * var(--neck-sp, 0px)), 15px);
+  }
+}
+
+/* w3-neck2 (mocks, A2): the Tab at D. Its numbers are the neck's resting digits' size (42 px, 56 from
+   2400 px wide; PracticeTab's `desk`), its strings 1.6 numbers apart, and the panel holds the staff
+   rather than a laptop's 440 px: at 2560x1440 the staff is ~632 px. The block takes the free height's
+   middle while a Take plays, as the neck does. */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-page .practice-tab:not([data-compact]) {
+    max-height: 540px;
+  }
+  .main-window:not(.is-mobile) .session-body[data-phase="playing"] > .practice-tab:not([data-compact]) {
+    margin-top: auto;
+  }
+  .main-window:not(.is-mobile) .session-body[data-phase="playing"] > .practice-tab:not([data-compact]) + .practice-fretstrip {
+    margin-bottom: auto;
+  }
+}
+@media (min-width: 2400px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-page .practice-tab:not([data-compact]) {
+    max-height: 700px;
+  }
+}
+
+/* w3-neck2 (mocks, C1; card #183): the chord under the hand, by name, at the foot's start, in the grammar
+   of "FRET" and "BEAT": the word quiet, the name about 1.3 of the marked fret numbers so it anchors the
+   row (26 px at 1440, 40 at 2560). Chord Exercises only; written when NOW moves. On a phone it takes the
+   key's place at the row's end (a chord Exercise needs "1-4 = fingers" least). */
+.session-page .practice-chord {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+}
+.session-page .practice-chord-label {
+  font: 600 11px/1 var(--l-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l-quiet);
+}
+.session-page .practice-chord-name {
+  font: 700 clamp(20px, calc(0.29 * var(--neck-sp, 0px) + 7.5px), 44px) / 1 var(--l-display);
+  color: var(--l-ink);
+}
+.session-page .practice-chord-name:empty {
+  visibility: hidden;
+}
+@media (max-width: 700px) {
+  .session-page .practice-chord {
+    order: 10;
+    margin-left: auto;
+  }
+  .session-page .practice-chord-name {
+    font-size: 24px;
+  }
+  .session-page .practice-chord-label {
+    /* Display caps, 13 px at the least on a phone (w3-sizes H14). */
+    font-size: 13px;
+  }
+  .session-page .practice-neck-foot:has(.practice-chord) .practice-legend [data-k="fingers"] {
+    display: none;
+  }
+}
+
+/* w3-neck2 (mocks, C3 + C2; card #183): a strum that repeats the shape before it in its bar is dots on
+   the strings it strikes (0.34 of a chip; NOW's 1.25 of that, the accent's) joined by a stem, the pick
+   mark over it; the bar's first strum keeps its chips and numbers. A full strum marks the lanes it leaves
+   silent with a quiet x (the neck's muted string). The chord being played is pinned at the hit line while
+   its repeats pass (`runway-nowchord`). */
+.runway .runway-note[data-repeat] {
+  --dot: max(8px, calc(var(--note, 32px) * 0.34));
+  width: var(--dot);
+  height: var(--dot);
+  margin: calc(var(--dot) / -2) 0 0 calc(var(--dot) / -2);
+  border-width: 0;
+  background: var(--lane);
+  font-size: 0;
+}
+.runway .runway-note[data-repeat][data-now] {
+  --dot: max(10px, calc(var(--note, 32px) * 0.425));
+  background: var(--l-amber);
+  border: max(1.5px, calc(var(--note, 32px) * 0.035)) solid var(--text-primary, var(--l-ink));
+}
+.runway .runway-note[data-repeat][data-state="tone"] { background: var(--l-tone); }
+.runway .runway-note[data-repeat][data-state="tens"] { background: var(--l-tens); }
+.runway .runway-note[data-repeat][data-state="clash"] { background: var(--l-clash); }
+.runway .runway-note[data-repeat] .runway-dot {
+  display: none;
+}
+.runway .runway-note[data-repeat][data-state="clash"][data-top]::after {
+  left: calc(50% + var(--dot) * 0.75);
+  top: calc(50% - var(--dot) * 0.75);
+  width: max(10px, calc(var(--dot) * 0.9));
+  height: max(10px, calc(var(--dot) * 0.9));
+}
+.runway .runway-stem {
+  position: absolute;
+  width: max(2px, calc(var(--note, 32px) * 0.05));
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--l-ink) 32%, transparent);
+  pointer-events: none;
+}
+.runway .runway-stem[data-now] { background: var(--l-amber); }
+.runway .runway-stem[data-state="tone"] { background: var(--l-tone); }
+.runway .runway-stem[data-state="tens"] { background: var(--l-tens); }
+.runway .runway-stem[data-state="clash"] { background: var(--l-clash); }
+.runway .runway-mute {
+  position: absolute;
+  --arm: max(5px, calc(var(--note, 32px) * 0.13));
+  width: calc(var(--arm) * 2);
+  height: calc(var(--arm) * 2);
+  margin: calc(var(--arm) * -1) 0 0 calc(var(--arm) * -1);
+  --st: max(2px, calc(var(--note, 32px) * 0.04));
+  background:
+    linear-gradient(45deg, transparent calc(50% - var(--st) / 2), var(--l-runway-mute, color-mix(in srgb, var(--l-ink) 45%, transparent)) calc(50% - var(--st) / 2) calc(50% + var(--st) / 2), transparent calc(50% + var(--st) / 2)),
+    linear-gradient(-45deg, transparent calc(50% - var(--st) / 2), var(--l-runway-mute, color-mix(in srgb, var(--l-ink) 45%, transparent)) calc(50% - var(--st) / 2) calc(50% + var(--st) / 2), transparent calc(50% + var(--st) / 2));
+  pointer-events: none;
+}
+.runway .runway-nowchord {
+  z-index: 4;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--l-panel-solid, var(--l-bg)) 88%, transparent);
+}
+.runway .runway-nowchord[hidden] {
+  display: none;
+}
+/* On a phone the pinned chord sits over its mark, as the columns' names do there (final panel D4). */
+.main-window.is-mobile .runway .runway-nowchord {
+  transform: translate(-50%, calc(-100% - var(--strum-mark) - 4px));
+}
+/* Lanes under 44 px (a 360 px phone): the per-chip early/late dot touches the next lane; the header's
+   strip has the timing (w3-neck2 A3). */
+.runway[data-tight] .runway-dot {
+  display: none;
+}
+
+/* ── w3-attempt: the bottom band and the transport cluster ─────────────────
+   fw-shots/w3-attempt/mocks/SPEC.md (pass 4) and plans/coach/progress/
+   w3-attempt-design.md v3. One cluster, `[Next / Restart] [− 80 BPM +] [PLAY]`,
+   bottom right, the same three rects in every state at a given window size:
+   ready, a practice try, playing, scoring, every result, a loop, a timed step.
+
+   The band (`.session-dock`) is the body's last row, pushed down by
+   `margin-top: auto` and sticky at the page's bottom padding, so the cluster is
+   at the window's bottom whether the page fits or scrolls. The cluster is
+   bottom-anchored in the band: what grows (the ready note, the ask's "Just
+   play") grows upward, never moving the play slot. */
+.session-dock {
+  flex: none;
+  position: sticky;
+  bottom: 20px;
+  z-index: 6;
+  margin-top: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  column-gap: 24px;
+  min-height: 128px;
+}
+.session-dock-left {
+  min-width: 0;
+  align-self: end;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.session-dock-left:empty {
+  display: block;
+}
+.session-transport {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  width: 788px;
+  max-width: 100%;
+  font: 500 16px/24px var(--l-body);
+  color: var(--l-quiet);
+}
+/* The note row is reserved on a desktop even when empty, so the play slot's
+   y never depends on it. */
+.session-transport-note {
+  box-sizing: border-box;
+  width: 100%;
+  height: 24px;
+  margin-bottom: 2px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: right;
+}
+.session-transport-note b {
+  color: var(--l-ink);
+  font-weight: 600;
+}
+.session-transport-row {
+  display: flex;
+  align-items: center;
+  margin: 6px 0;
+}
+.session-transport-caption {
+  box-sizing: border-box;
+  align-self: flex-start;
+  width: 432px;
+  height: 24px;
+  display: flex;
+  justify-content: flex-end;
+  align-items: baseline;
+  white-space: nowrap;
+}
+.session-page .session-transport-link {
+  margin-left: 2px;
+  padding: 0 2px;
+  border-radius: 4px;
+  font: inherit;
+  color: var(--l-btn-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: transparent;
+}
+.session-page .session-transport-link:is(:hover, :focus-visible) {
+  background: var(--l-btn);
+}
+.session-page .session-transport kbd {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid currentColor;
+  border-radius: 5px;
+  background: transparent;
+  color: inherit;
+  font: 600 11px/1.3 var(--l-body);
+  letter-spacing: 0.02em;
+  opacity: 0.75;
+}
+
+/* The second slot: Next (kicker + title) or Restart. Keeps its 220 px empty. */
+.session-second {
+  flex: none;
+  width: 220px;
+  height: 44px;
+  margin-right: 32px;
+}
+.session-page .session-second-btn {
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--l-btn);
+  color: var(--l-btn-ink);
+  text-align: left;
+  transition: transform 0.12s ease, opacity 0.12s ease;
+}
+.session-page .session-second-btn:hover:not([aria-disabled="true"]) {
+  background: var(--l-btn-hover);
+}
+.session-page .session-second-btn[data-tone="accent"] {
+  background: var(--l-amber);
+  color: var(--l-amber-ink);
+}
+.session-page .session-second-btn[data-tone="accent"]:hover:not([aria-disabled="true"]) {
+  background: var(--l-fill-hover);
+}
+.session-page .session-second-btn[data-guard] {
+  opacity: 0.45;
+}
+.session-page .session-second-btn[data-kind="restart"] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 600 18px/1.1 var(--l-display);
+  letter-spacing: 0.03em;
+}
+.session-second-kick {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 600 11px/1.2 var(--l-display);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.session-second-arrow {
+  display: none;
+}
+.session-transport-keys {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: auto;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.session-second-title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font: 600 17px/1.15 var(--l-display);
+  letter-spacing: 0.02em;
+}
+
+/* The stepper: − | 80 BPM | +, 180 × 44; the number in a fixed 3ch box. */
+.session-tempo-stepper {
+  box-sizing: border-box;
+  flex: none;
+  width: 180px;
+  height: 44px;
+  margin-right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px;
+  border: 1px solid var(--l-line2);
+  border-radius: 12px;
+  background: var(--l-panel);
+}
+.session-page .session-tempo-btn {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--l-btn);
+  color: var(--l-btn-ink);
+  font: 700 22px/1 var(--l-display);
+}
+.session-page .session-tempo-btn:hover:not([aria-disabled="true"]) {
+  background: var(--l-btn-hover);
+}
+.session-page .session-tempo-btn[aria-disabled="true"] {
+  background: transparent;
+  color: var(--l-faint);
+  opacity: 0.45;
+  cursor: default;
+}
+.session-tempo-num {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  color: var(--l-ink);
+}
+.session-tempo-num b {
+  display: inline-block;
+  width: 3ch;
+  text-align: right;
+  font: 700 30px/1 var(--l-num);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+.session-tempo-num small {
+  font: 600 12px/1 var(--l-body);
+  letter-spacing: 0.06em;
+  color: var(--l-quiet);
+}
+
+/* The play slot: 340 × 66, one line that shrinks to fit (never an ellipsis). */
+.session-play-slot {
+  flex: none;
+  width: 340px;
+  height: 66px;
+}
+.session-page .session-transport .session-big {
+  box-sizing: border-box;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  height: 66px;
+  min-height: 66px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 0 18px;
+  border-radius: 14px;
+  font: 700 30px/1.05 var(--l-display);
+  white-space: nowrap;
+  text-wrap: nowrap;
+  overflow: hidden;
+}
+.session-page .session-transport .session-big[data-tone="tonal"] {
+  background: var(--l-btn);
+  color: var(--l-btn-ink);
+}
+.session-page .session-transport .session-big[data-tone="tonal"]:hover:not([aria-disabled="true"]) {
+  background: var(--l-btn-hover);
+}
+.session-play-icon {
+  flex: none;
+}
+.session-play-label {
+  flex: 0 1 auto;
+  min-width: 0;
+  white-space: nowrap;
+}
+.session-page .session-transport .session-big > kbd {
+  position: absolute;
+  right: 18px;
+  top: 50%;
+  translate: 0 -50%;
+  /* Full ink on the solid fill: at 0.75 "Space" read 3.9:1 on Ivory's
+     gold, under AA for its 11 px (session-contrast, w3-int). */
+  opacity: 1;
+}
+.session-play-busy {
+  width: 18px;
+  height: 18px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: session-spin 0.9s linear infinite;
+}
+@keyframes session-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+/* AskStart: "Just play" the play slot's size, stacked above it (the cluster is
+   bottom-anchored, so resolving the choice removes a row and nothing moves). */
+.session-transport-ask {
+  display: grid;
+  grid-template-columns: 432px 340px;
+  column-gap: 16px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+.session-transport-askwords {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  text-align: right;
+  line-height: 20px;
+}
+.session-transport-askwords > p {
+  margin: 0;
+}
+.session-transport-ask > .session-big {
+  height: 66px;
+}
+
+/* Scoring: the Take's own screen, frozen, with "Listening back…" over it. */
+.session-page .session-count.session-scoring {
+  font: 700 18px/1 var(--l-display);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--l-ink);
+  text-shadow: none;
+}
+
+/* ≤ 1366 wide: room for a wrapped chip row (German) in the band. */
+@media (max-width: 1366px) and (min-width: 481px) {
+  .session-dock {
+    min-height: 160px;
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-dock {
+    min-height: 208px;
+  }
+}
+
+/* A phone (≤ 480): the cluster is the fixed block at the bottom of every
+   phase: row 1 [Next / Restart] [− 80 +], row 2 the play slot, full width.
+   The note and the caption stack upward from row 1, never while a Take,
+   scoring or a loop runs (the slim block). The band's left side is page
+   content again. */
+@media (max-width: 480px) {
+  .session-dock {
+    display: contents;
+  }
+  /* Fixed to the screen, not sticky in the page: the page sits inside the
+     shell's 14 px gutter, and the block is the screen's full width. */
+  .session-transport {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 6;
+    flex: none;
+    box-sizing: border-box;
+    width: auto;
+    max-width: none;
+    margin: 0;
+    padding: 10px 16px calc(12px + var(--safe-bottom, 0px));
+    align-items: stretch;
+    background: var(--l-bg);
+    box-shadow: 0 -14px 18px -4px var(--l-bg);
+    font-size: 16px;
+    line-height: 22px;
+  }
+  .session-transport-note {
+    order: 1;
+    height: auto;
+    margin: 0 0 4px;
+    white-space: normal;
+    text-align: left;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+  .session-transport-note[data-empty] {
+    display: none;
+  }
+  .session-transport-caption {
+    order: 2;
+    width: auto;
+    height: auto;
+    margin-bottom: 4px;
+    align-self: stretch;
+    white-space: normal;
+    text-align: right;
+    flex-wrap: wrap;
+  }
+  .session-transport-caption[data-empty] {
+    display: none;
+  }
+  .session-transport-row {
+    order: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 164px;
+    column-gap: 24px;
+    row-gap: 8px;
+    margin: 0;
+  }
+  .session-transport-ask {
+    order: 0;
+  }
+  .session-second {
+    width: auto;
+    margin: 0;
+  }
+  .session-tempo-stepper {
+    width: 164px;
+    margin: 0;
+  }
+  .session-play-slot {
+    grid-column: 1 / -1;
+    width: auto;
+    height: 60px;
+  }
+  .session-page .session-transport .session-big {
+    height: 60px;
+    min-height: 60px;
+  }
+  .session-page .session-transport kbd {
+    display: none;
+  }
+  .session-second-title {
+    display: none;
+  }
+  .session-second-arrow {
+    display: inline;
+  }
+  .session-page .session-second-btn {
+    align-items: center;
+  }
+  .session-second-kick {
+    font: 600 18px/1.1 var(--l-display);
+    letter-spacing: 0.03em;
+    text-transform: none;
+  }
+  /* The page scrolls clear of the block: its height with a two-line note and
+     a wrapped caption, or the slim block's. */
+  .main-window .session-page.session-run:has(.session-transport) {
+    padding-bottom: 240px;
+  }
+  .main-window .session-page.session-run:has(.session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"])) {
+    /* The slim block (134) and its 14 px fade, and air. */
+    padding-bottom: 164px;
+  }
+  /* The slim block: no note line, no caption while a Take, scoring or a loop runs. */
+  .session-transport:is([data-state="playing"], [data-state="scoring"], [data-state="loop"]) > :is(.session-transport-note, .session-transport-caption) {
+    display: none;
+  }
+  /* AskStart: the ask's words over the block; the two answers share the
+     play row as halves, the graded one on the left (in the play slot). */
+  .session-transport[data-ask] .session-transport-ask {
+    display: contents;
+  }
+  .session-transport-askwords {
+    order: 0;
+    align-items: flex-start;
+    margin-bottom: 4px;
+    text-align: left;
+    line-height: 22px;
+  }
+  .session-transport[data-ask] .session-transport-ask > .session-big {
+    position: absolute;
+    right: 16px;
+    bottom: calc(12px + var(--safe-bottom, 0px));
+    width: calc(50% - 20px);
+    height: 60px;
+    min-height: 60px;
+  }
+  .session-transport[data-ask] .session-play-slot {
+    padding-right: calc(50% + 4px);
+  }
+  /* The ask's line is said once (w3-int): the page's header already says it
+     over the picture (card #188's meta line), so the block keeps only
+     "Remember my choice" and the answers, and leaves the picture its room. */
+  .session-page:has(.session-input-note[data-testid="session-ask-note"]) .session-transport-askwords > p {
+    display: none;
+  }
+  /* A half too narrow for its label at the 16 px floor ("Start take ·
+     graded" at 360, w3-int): two lines rather than cut words. */
+  .session-page .session-transport[data-ask] .session-big {
+    white-space: normal;
+    text-wrap: balance;
+  }
+  .session-page .session-transport[data-ask] .session-play-label {
+    white-space: normal;
+    line-height: 1.1;
+    text-align: center;
+  }
+}
+@media (max-width: 380px) {
+  .session-transport-row {
+    grid-template-columns: minmax(0, 1fr) 150px;
+  }
+  .session-tempo-stepper {
+    width: 150px;
+  }
+}
+
+/* The compact ready note in the band (card #188, SPEC "The compact ready
+   note"): a 3 px rule and no box, the headline at 20 px, chips 32 px at 13 px
+   that wrap; then one line, "Hand: …" (ellipsis) · HOW ⌄ · WHY ⌄. HOW and WHY
+   open as a strip over the band (its full width, at most 84 px), so they cover
+   the ruler, the foot row and the map, never the board. At D the reasons show
+   inline and there is no WHY. */
+@media (min-width: 481px) {
+  .session-dock-left > .coach-note {
+    gap: 6px;
+    max-width: none;
+    padding: 0 0 0 14px;
+    border: 0;
+    border-left: 3px solid var(--accent-2);
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .session-dock-left > .coach-note .coach-note-head {
+    font-size: 20px;
+    line-height: 1.3;
+  }
+  .session-dock-left > .coach-note .coach-block-source {
+    display: none;
+  }
+  .session-dock-left > .coach-note .coach-chips {
+    gap: 6px;
+  }
+  .session-dock-left > .coach-note .coach-chip {
+    min-height: 32px;
+    padding: 4px 10px;
+    font-size: 13px;
+  }
+  .session-why-pop {
+    position: absolute;
+    z-index: 8;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    display: none;
+    max-height: 84px;
+    overflow: auto;
+    padding: 8px 14px;
+    border: 1px solid var(--l-line2);
+    border-radius: 10px;
+    background: var(--l-panel-solid);
+    color: var(--l-quiet);
+    font-size: 15px;
+    line-height: 1.45;
+  }
+  .session-why-pop[data-open] {
+    display: block;
+  }
+  .session-ready-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+    padding-left: 17px;
+  }
+  .session-ready-line > .practice-hand {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .session-ready-line > .session-how {
+    flex: none;
+  }
+  .session-dock .session-ready-line > .session-how > .session-how-body {
+    position: absolute;
+    z-index: 8;
+    left: 0;
+    right: 0;
+    bottom: calc(100% + 6px);
+    max-width: none;
+    max-height: 84px;
+    overflow: auto;
+    padding: 8px 14px;
+    border: 1px solid var(--l-line2);
+    border-radius: 10px;
+    background: var(--l-panel-solid);
+  }
+  .session-page .session-why-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 28px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: none;
+    color: var(--l-quiet);
+    font: 600 12px/1 var(--font-display, inherit);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .session-page .session-why-toggle::after {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  .session-page .session-why-toggle[aria-expanded="true"]::after {
+    transform: translateY(1px) rotate(-135deg);
+  }
+  .session-page .session-why-toggle:hover {
+    color: var(--l-ink);
+  }
+}
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-window:not(.is-mobile) .session-why-pop {
+    position: static;
+    display: block;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  .main-window:not(.is-mobile) .session-page .session-why-toggle {
+    display: none;
+  }
+  .main-window:not(.is-mobile) .session-dock-left > .coach-note .coach-note-head {
+    font-size: 24px;
+  }
+  .main-window:not(.is-mobile) .session-dock-left > .coach-note .coach-chip {
+    min-height: 38px;
+    font-size: 15px;
+  }
+}
+/* A phone's ready screen scrolls: the reasons stay inline, no WHY. */
+@media (max-width: 480px) {
+  .session-page .session-why-toggle {
+    display: none;
+  }
+  .session-ready-line {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+}
+/* Under a laptop's width (a narrow window, a tablet): the band's note goes
+   over the cluster rather than beside it, and the cluster gives its second
+   slot the room it lacks. The mocks start at 1280. */
+@media (min-width: 481px) and (max-width: 1279px) {
+  .session-dock {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .session-transport {
+    justify-self: end;
+  }
+}
+@media (min-width: 481px) and (max-width: 860px) {
+  .session-transport {
+    width: 100%;
+  }
+  .session-transport-row {
+    width: 100%;
+  }
+  .session-second {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-right: 16px;
+  }
+  .session-play-slot {
+    flex: 0 1 340px;
+    min-width: 0;
+  }
+  .session-transport-caption {
+    width: auto;
+    align-self: stretch;
+  }
+  .session-transport-ask {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  }
+  /* The play slot is under 340 px here: its key hint ran under the label
+     ("Start take" over "Space" at 620, w3-int). The label keeps the room. */
+  .session-page .session-transport .session-big > kbd {
+    display: none;
+  }
+}
+/* The view's entrance (`fade-scale`, fill-mode both in shell.css) leaves an
+   identity transform on the Session's page once it has finished, and a
+   transformed ancestor turns the phone's `position: fixed` cluster into one
+   fixed to the page (x 31 in the shell's gutter, under the fold at 360x640).
+   On a phone the entrance keeps nothing after it ends; and while it runs it
+   is a fade only (w3-int): a scale (or a theme's blur) for its 200 ms put
+   the cluster at the page's foot, under the fold, then snapped it back. */
+@media (max-width: 480px) {
+  .view-transition-wrapper > .session-page.session-run {
+    animation-name: fade-in;
+    animation-fill-mode: backwards;
+  }
+}
+/* WHY's strip lies over the foot row (SPEC: never over the board): it lets
+   presses through, so Watch and Sound under it still answer on a first meet. */
+.session-why-pop {
+  pointer-events: none;
+}
+/* Under a laptop's width a result's column can run past the window: the band
+   follows it in the page there rather than sticking over it. */
+@media (min-width: 481px) and (max-width: 1279px) {
+  /* Under a laptop's width (the mocks start at 1280) a result's column runs
+     past the window: the cluster leads the page there, on the first screen,
+     rather than sticking over the column. */
+  .session-body:is([data-testid="session-between"], [data-testid="session-result"], [data-testid="session-no-catch"], [data-testid="session-ungraded"]) > .session-dock {
+    position: static;
+    order: -1;
+    margin-top: 0;
+    min-height: 0;
+  }
+  /* The band's reserve is for the same box at 1280 and up. */
+  .session-dock {
+    min-height: 0;
+  }
+}
+/* The Runway's band and top row as the mocks draw them (w3-attempt): its notes
+   column starts at the band's left edge, and the tempo leads the top row
+   (80 BPM, then the pass mark and Listening, or the live numbers). */
+.session-dock > .session-runway-notes.session-dock-left {
+  flex-wrap: nowrap;
+  align-items: stretch;
+}
+/* Where the band is `display: contents` (a phone, a narrow window) the notes
+   are a row of the Session's column, and their 260 px basis (a width, in the
+   old action row) became a height that took the picture's room (w3-int: a
+   325 px Runway and 240 px of nothing under the cue at 412x915; a 94 px neck
+   on the Runway's ready screen at 620x780). In the band's grid it is moot. */
+.session-dock > .session-runway-notes.session-dock-left {
+  flex: 0 1 auto;
+}
+.session-compact > .session-compact-bpm {
+  order: -1;
+  margin-left: 0;
+}
+/* Final panel (w3-attempt): on a short phone the Take's cue is the mock's
+   small one line (ellipsis), and a running warm-up's block drops the caption
+   (the kicker says "not graded" already), so the picture's notes clear the
+   block; the page reserves the block's height exactly. */
+/* A short phone asking before the first Take (w3-int, card #67's rule: the
+   block never covers Watch at 360x640): the caption steps aside while the
+   question is open, as it does for a running warm-up; it is back with Start. */
+@media (max-width: 480px) and (max-height: 760px) {
+  .session-transport[data-ask] > .session-transport-caption {
+    display: none;
+  }
+}
+@media (max-width: 480px) and (max-height: 760px) {
+  .session-body > .session-dock > .session-dock-left {
+    align-self: stretch;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .main-window .session-dock-left .coach-order {
+    align-self: stretch;
+    max-width: 100%;
+    font-size: 16px;
+    font-weight: 500;
+    gap: 8px;
+  }
+  .session-dock-left .coach-order > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 480px) {
+  .session-transport:is([data-state="timedRunning"], [data-state="timedPaused"]) > .session-transport-caption {
+    display: none;
+  }
+  .main-window .session-page.session-run:has(.session-transport:is([data-state="timedRunning"], [data-state="timedPaused"])) {
+    padding-bottom: 182px;
+  }
+}
+/* The caption's one-line phone form (final panel): the long one at 481 and up. */
+.session-caption-short {
+  display: none;
+}
+@media (max-width: 480px) {
+  .session-transport-caption:has(> .session-caption-short) > .session-caption-long {
+    display: none;
+  }
+  .session-caption-short {
+    display: inline;
+  }
+  .session-transport-caption {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+}
+/* Under a laptop's width a Take's band note is page content (over the cluster),
+   and the cluster alone sticks: nothing of the note sticks over the picture. */
+@media (min-width: 481px) and (max-width: 1279px) {
+  .session-body:is([data-testid="session-take"], [data-testid="session-timed"], [data-testid="session-loop-screen"]) > .session-dock {
+    display: contents;
+  }
+  .session-body:is([data-testid="session-take"], [data-testid="session-timed"], [data-testid="session-loop-screen"]) > .session-dock > .session-transport {
+    position: sticky;
+    bottom: 20px;
+    z-index: 6;
+    align-self: flex-end;
+    margin-top: auto;
+  }
+}
+/* A phone's − / + are a thumb's 44 px (the learning side's rule): the stepper's
+   edge is drawn inside its box so the buttons can fill it. */
+@media (max-width: 480px) {
+  .session-tempo-stepper {
+    padding: 0;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--l-line2);
+  }
+  .session-page .session-tempo-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+  /* The phone's caps floor (w3-sizes H: 13 px), read from the stand. */
+  .session-tempo-num small {
+    font-size: 13px;
+  }
+}
+/* A phone's link-style buttons in the cluster (stay at 80, try 75?, Next →)
+   take a thumb's 44 px without moving the lines they sit in. */
+@media (max-width: 480px) {
+  .session-page .session-transport-link {
+    padding-block: 11px;
+    margin-block: -11px;
+    min-width: 44px;
+  }
 }

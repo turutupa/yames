@@ -119,27 +119,27 @@ describe("ask-explain-last", () => {
 describe("ask-what-next", () => {
   it("before the first Take: the big button and the planner's reason", () => {
     expect(whatNextText(t, session("ready", [], { kind: "playTake", bpm: 80 }))).toBe(
-      "Start take, 80 BPM. You haven't played this one yet, so it starts at its first tempo.",
+      "Start take. You haven't played this one yet, so it starts at its first tempo.",
     );
   });
 
   it("after a slipped Take: go again, because it didn't meet the pass mark", () => {
     expect(whatNextText(t, session("result", [outcome("belowBar")], { kind: "again", bpm: 80 }))).toBe(
-      "Go again, 80 BPM. Because the last Take at 80 BPM didn't meet the pass mark.",
+      "Go again. Because the last Take at 80 BPM didn't meet the pass mark.",
     );
     // P1: once more at this tempo, with the rule's own sentence.
     expect(
       whatNextText(t, session("result", [outcome("passed")], { kind: "again", bpm: 80, onceMore: { up: 85 } })),
-    ).toBe("Go again, 80 BPM. Once more at 80 before 85, since that bar slipped last Take.");
+    ).toBe("Go again. Once more at 80 before 85, since that bar slipped last Take.");
     // Back on the ready screen after Slower, the Take before is the reason.
     expect(whatNextText(t, session("ready", [outcome("belowBar")], { kind: "playTake", bpm: 75 }))).toBe(
-      "Start take, 75 BPM. Last Take: 79% even.",
+      "Start take. Last Take: 79% even.",
     );
   });
 
   it("after a pass: up a rung, or on to the next block with its own reason", () => {
     expect(whatNextText(t, session("result", [outcome("passed")], { kind: "again", bpm: 85, up: true }))).toBe(
-      "Go again, up to 85 BPM. Because you met the pass mark at 80 BPM. Next rung: 85.",
+      "Go again. Because you met the pass mark at 80 BPM. Next rung: 85.",
     );
     expect(whatNextText(t, session("result", [outcome("passed")], { kind: "next", step: WARM_DOWN }))).toMatch(
       /^Next: .+\. Just you and the click at 70 BPM, before anything counts\.$/,

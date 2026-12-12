@@ -66,8 +66,9 @@
 .neck-fallback .neck-fallback-dot.neck-flash {
   animation: neck-flash 0.6s ease-out;
 }
+/* A heard note's flash: a glow round the dot, never a brighter fill (w3-neck: Ivory's NOW read #b6830b, not its accent). */
 @keyframes neck-flash {
-  0% { filter: brightness(1.6) drop-shadow(0 0 8px currentColor); }
+  0% { filter: drop-shadow(0 0 6px currentColor); }
   100% { filter: none; }
 }
 
@@ -142,4 +143,12 @@
   color: var(--text-secondary);
   padding: 5px 8px;
   cursor: pointer;
+}
+/* The 3D neck's string names, in the gutter left of the board (w3-neck2 B). */
+.neck-gutter {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+  pointer-events: none;
 }

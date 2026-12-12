@@ -279,7 +279,8 @@
   right: 8px;
   display: flex;
   gap: 10px;
-  font: 600 11px/1.3 var(--ts-face);
+  /* 13 px (w3-sizes H5): a legend read once, on the labels' row (13). */
+  font: 600 13px/1.3 var(--ts-face);
   color: var(--ts-quiet);
   pointer-events: none;
 }

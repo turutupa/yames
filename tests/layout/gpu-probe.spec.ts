@@ -1,7 +1,10 @@
 import { test, expect } from "@playwright/test";
-import { openShot } from "./fits";
+import { openShot, optInNeck3d } from "./fits";
 import { frameBudgetMs, judgeProbe, PROBE_FRAMES } from "../../src/stage3d/speed";
 import { isHardwareDirect3D, isSoftwareRenderer } from "../../src/stage3d/webgl";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /**
  * A measurement, not a gate (fw-gpu, R1 and R4 of fw-neckperf.md). Skipped

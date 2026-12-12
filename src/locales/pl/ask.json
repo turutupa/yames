@@ -416,6 +416,12 @@
         "cleanNone": "Nie masz jeszcze czystego tempa w tym ćwiczeniu.",
         "cleanNotFair": "Podejścia oznaczone jako niesprawiedliwe się do niego nie liczą.",
         "cleanMine": "Twoje własne ćwiczenia nie są na żadnej ścieżce, więc nie podaję dla nich czystego tempa."
+      },
+      "pointer": {
+        "lead": "Najbliżej w twoich ścieżkach:",
+        "also": "Także:",
+        "openStep": "Otwórz ten krok",
+        "openPath": "Otwórz tę ścieżkę"
       }
     },
     "source": {

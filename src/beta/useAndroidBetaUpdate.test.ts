@@ -117,4 +117,40 @@ describe("useAndroidBetaUpdate", () => {
     expect(result.current.error).toMatch(/sha256/);
     expect(install).not.toHaveBeenCalled();
   });
+
+  // "Get beta updates" (card #156).
+  it("asks nothing while the setting is unread or off, and offers nothing remembered", async () => {
+    store.set(BETA_FEED_KEY, FEED);
+    store.set(BETA_CHECKED_AT_KEY, Date.now() - 1000);
+    const { result, rerender } = renderHook(
+      (p: { appVersion: string; isPlaying: boolean; enabled: boolean | null }) => useAndroidBetaUpdate(p),
+      { initialProps: { appVersion: "1.3.0-beta.57", isPlaying: false, enabled: null as boolean | null } },
+    );
+    await new Promise((r) => setTimeout(r, 30));
+    expect(result.current.status).toBe("idle");
+    act(() => result.current.check()); // unread: no check either
+    expect(probe).not.toHaveBeenCalled();
+    rerender({ appVersion: "1.3.0-beta.57", isPlaying: false, enabled: false });
+    await new Promise((r) => setTimeout(r, 30));
+    act(() => result.current.check());
+    expect(probe).not.toHaveBeenCalled();
+    expect(result.current.status).toBe("idle");
+    // On: the remembered answer is offered again.
+    rerender({ appVersion: "1.3.0-beta.57", isPlaying: false, enabled: true });
+    await waitFor(() => expect(result.current.status).toBe("available"));
+  });
+
+  it("turned off while a build is on offer: the offer goes", async () => {
+    const { result, rerender } = renderHook(
+      (p: { appVersion: string; isPlaying: boolean; enabled: boolean }) => useAndroidBetaUpdate(p),
+      { initialProps: { appVersion: "1.3.0-beta.57", isPlaying: false, enabled: true } },
+    );
+    await waitFor(() => expect(result.current.status).toBe("available"));
+    rerender({ appVersion: "1.3.0-beta.57", isPlaying: false, enabled: false });
+    await waitFor(() => expect(result.current.status).toBe("idle"));
+    expect(result.current.version).toBe("");
+    // On again: offered again, without reopening the app.
+    rerender({ appVersion: "1.3.0-beta.57", isPlaying: false, enabled: true });
+    await waitFor(() => expect(result.current.status).toBe("available"));
+  });
 });

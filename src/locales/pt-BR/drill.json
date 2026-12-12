@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Começando em",
-    "stepBar": "Passo {{step}} · Compasso {{bar}}/{{bars}}",
+    "stepBar": "Andamento {{step}} de {{total}} · Compasso {{bar}}/{{bars}}",
+    "tempoBar": "Andamento {{step}} · Compasso {{bar}}/{{bars}}",
     "beatsSummary": "{{count}} tempo por compasso",
     "beatsSummary_many": "{{count}} tempos por compasso",
     "beatsSummary_other": "{{count}} tempos por compasso",
@@ -25,7 +26,7 @@
     "beats": "Tempos",
     "repeats": "Repetições",
     "countdown": "Contagem inicial",
-    "cyclic": "Sobe e desce",
+    "cyclic": "Ida e volta",
     "finished": "Concluído!",
     "climbTitle": "A subida",
     "climbLegend": "Uma coluna por andamento · uma célula por compasso",
@@ -36,7 +37,7 @@
     "lastRunToday": "Hoje",
     "lastRunYesterday": "Ontem",
     "lastRunDaysAgo": "Há {{days}} dias",
-    "runStats": "{{steps}} passos · {{bars}} compassos · {{time}}",
+    "runStats": "{{steps}} andamentos · {{bars}} compassos · {{time}}",
     "aboutTime": "cerca de {{time}}",
     "timeRemaining": "{{time}} restantes",
     "desc": {

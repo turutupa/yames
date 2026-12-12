@@ -139,11 +139,13 @@
       "finisherRemove": "Bỏ khỏi hôm nay",
       "finisherRemoveLabel": "Bỏ {{jam}} khỏi buổi tập hôm nay. Bản jam vẫn được giữ lại.",
       "finisherRemoved": "Đã bỏ {{jam}} khỏi buổi tập hôm nay. Bản jam vẫn được giữ lại.",
+      "mineRemoveLabel": "Bỏ {{title}} khỏi hôm nay. Bài vẫn còn trong Bài của tôi.",
+      "mineRemoved": "Đã bỏ khỏi hôm nay. Bài vẫn còn trong Bài của tôi.",
       "reason": {
         "firstEver": "Bài đầu tiên. Bám sát tiếng click; tốc độ để sau.",
         "newExercise": "Bài mới với bạn. Chậm thôi và giữ cho sạch.",
         "newStep": "Sang nội dung mới: {{step}}.",
-        "nextInStep": "Bài tiếp theo trong {{step}}.",
+        "nextInStep": "Bài tiếp theo trong “{{step}}”.",
         "nextInStepAgain": "Và bài sau đó.",
         "climb": "Lần trước sạch ở {{bpm}} BPM, nên nhanh thêm một chút.",
         "passedKeepGoing": "Bài này bạn đã nắm. Ôn nhanh để giữ.",
@@ -157,7 +159,7 @@
         "reviewDue": "Bạn đã đạt bài này {{days}} ngày trước. Hai lượt để giữ phong độ.",
         "reviewDueNoClean": "Bạn đã đạt bài này {{days}} ngày trước. Hai lượt để giữ phong độ.",
         "reviewDueSlipped": "Lần trước bị hụt, nên hạ một bậc.",
-        "reviewDueLeft": "Còn dở từ {{step}}. Nên làm cho xong.",
+        "reviewDueLeft": "Còn dở từ “{{step}}”. Nên làm cho xong.",
         "finisher": "Chơi cùng ban nhạc, ở tempo bạn đã vững.",
         "finisherJam": "{{jam}}, jam bạn chọn để kết thúc hôm nay.",
         "placement": "Một đoạn leo ngắn để xem bạn bắt đầu từ đâu. Đạt là nhảy qua một bước.",
@@ -286,7 +288,8 @@
       "newFromSiblingNoClean": "Mới. Bắt đầu ở {{bpm}} BPM, tính từ các lượt của bạn ở {{sibling}}.",
       "focusChosen": "Hôm nay bạn chọn {{path}}, nên cả buổi tập đều lấy từ đó.",
       "chosenToday": "Một bài của riêng bạn, do bạn thêm vào buổi tập hôm nay.",
-      "playedUngraded": "Tiếp từ chỗ bạn dừng: {{bpm}} BPM."
+      "playedUngraded": "Tiếp từ chỗ bạn dừng: {{bpm}} BPM.",
+      "yourTempo": "Lần trước bạn đã chọn {{bpm}} BPM, nên bắt đầu từ đó."
     },
     "bar": {
       "summary": "Mức đạt: đều {{even}}% và nghe được {{heard}}% số nốt, ở {{bpm}} BPM."
@@ -299,9 +302,6 @@
       "timeUp": "Hết giờ",
       "pathStep": "{{path}}, bước {{step}}",
       "bpm": "BPM",
-      "playTake": "Bắt đầu lượt, {{bpm}} BPM",
-      "endTake": "Kết thúc lượt",
-      "goAgain": "Chơi lại, {{bpm}} BPM",
       "next": "Tiếp theo: {{title}}",
       "finish": "Kết thúc buổi tập",
       "done": "Xong",
@@ -328,20 +328,17 @@
       "skip": "Bỏ qua bài này",
       "skipped": "Đã bỏ qua",
       "honestTiming": "Tôi nghe nhịp của bạn, không nghe cao độ. Chiều gảy thì tôi không nghe được, phần đó bạn tự để ý.",
-      "goAgainUp": "Chơi lại, lên {{bpm}} BPM",
       "slowerFloor": "Đây đã là tempo chậm nhất của bài này",
       "fasterCeiling": "Đây đã là tempo nhanh nhất của bài này",
       "tempoLocked": "Bài kiểm tra chơi ở tempo đạt, nên giữ nguyên",
       "previous": "Trước",
-      "previousFirst": "Đây là khối đầu tiên, không có gì phía trước",
-      "playUngraded": "Bắt đầu, {{bpm}} BPM"
+      "previousFirst": "Đây là khối đầu tiên, không có gì phía trước"
     },
     "result": {
       "kick": "Lượt {{take}} · {{title}} · {{bpm}} BPM · {{bars}} ô nhịp",
       "barMet": "Đã đạt mức",
       "cleanFirst": "Tempo sạch: {{bpm}} BPM.",
       "cleanMoved": "Tempo sạch: từ {{from}} lên {{bpm}} BPM.",
-      "moveOn": "Đi tiếp",
       "upTo": "Lên {{bpm}} BPM",
       "fairAsk": "Điểm này có công bằng không?",
       "fairYes": "Có",
@@ -361,20 +358,22 @@
       "barHeld": "Ô nhịp {{n}}: giữ được",
       "barSlipped": "Ô nhịp {{n}}: bị lệch",
       "barThin": "Ô nhịp {{n}}: quá ít nốt để đánh giá",
-      "barMeasured": "{{bar}}, đã đo"
+      "barMeasured": "{{bar}}, đã đo",
+      "decidedDone": "Đạt · xong bài tập",
+      "decidedClean": "Sạch ở {{bpm}} BPM"
     },
     "edge": {
-      "kick": "Tìm giới hạn",
+      "kick": "Đẩy tempo",
       "how": "Tăng một nấc sau mỗi lượt đạt mức, và giữ nguyên khi chưa đạt. Hai lần trượt ở cùng một tempo là kết thúc.",
       "climb": "Chặng leo đến giờ",
-      "reached": "Giới hạn đến giờ: {{bpm}} BPM",
-      "done": "Giới hạn hôm nay: {{bpm}} BPM",
+      "reached": "Tempo sạch cao nhất đến giờ: {{bpm}} BPM",
+      "done": "Tempo sạch cao nhất hôm nay: {{bpm}} BPM",
       "slipped": "Chưa đạt mức ở {{bpm}} BPM.",
       "none": "Lần này không lượt nào đạt mức, nên tempo sạch của bạn giữ nguyên.",
-      "offerTitle": "Tìm giới hạn từ đây",
+      "offerTitle": "Đẩy tempo từ đây",
       "offerBody": "Tăng dần từ {{bpm}} BPM khi bạn còn đạt mức, và giữ tempo sạch của bạn. Thêm {{minutes}} phút.",
-      "start": "Tìm giới hạn",
-      "recap": "Giới hạn",
+      "start": "Đẩy tempo",
+      "recap": "Tempo sạch cao nhất",
       "rungLabel": "{{bpm}} BPM: đạt {{met}}, trượt {{missed}}",
       "fairAsk": "Điểm của lượt leo này có công bằng không?"
     },
@@ -435,7 +434,6 @@
         "finisher": "Chơi trên nền ban nhạc, lặp lại.",
         "drill": "Tiếng click nhanh dần khi bạn chơi."
       },
-      "skip": "Bỏ qua",
       "startKeys": "Enter, Space hoặc pedal để bắt đầu."
     },
     "pedal": {
@@ -546,13 +544,13 @@
       "playedClean": "{{count}} lượt. Tempo sạch {{bpm}} BPM.",
       "playedClean_other": "{{count}} lượt. Tempo sạch {{bpm}} BPM.",
       "whereYouAre": "Bạn đang ở đâu",
-      "subscribe": "Đăng ký",
-      "unsubscribe": "Hủy đăng ký",
-      "subscribed": "Đã đăng ký",
-      "subscribeHow": "Hôm nay lên kế hoạch từ mọi lộ trình bạn đăng ký, tối đa {{cap}}.",
-      "subscribeCap": "Trong bản thử này bạn theo được tối đa {{cap}} lộ trình. Hãy hủy một cái trước; lịch sử vẫn được giữ.",
-      "unsubscribedNote": "Không có trong kế hoạch hôm nay. Lịch sử vẫn còn; đăng ký lại bất cứ lúc nào.",
-      "testOut": "Kiểm tra vượt",
+      "subscribe": "Thêm vào lộ trình của tôi",
+      "unsubscribe": "Bỏ khỏi lộ trình của tôi",
+      "subscribed": "Trong lộ trình của tôi",
+      "subscribeHow": "Hôm nay lên kế hoạch từ lộ trình của bạn. Bạn có thể có tối đa {{cap}}.",
+      "subscribeCap": "Trong bản thử này bạn có thể có tối đa {{cap}} lộ trình. Hãy bỏ một lộ trình trước; lịch sử vẫn được giữ.",
+      "unsubscribedNote": "Hiện không có trong lộ trình của bạn. Lịch sử vẫn còn; thêm lại bất cứ lúc nào.",
+      "testOut": "Bỏ qua bằng bài kiểm tra",
       "testOutHow": "Một lượt ở tempo đạt cho mỗi bài bạn chưa đạt. Đạt {{need}} trên {{count}} là xong bước này.",
       "testOutRetests": "Bạn đã đạt mọi bài ở đây, nên lần này kiểm tra lại tất cả: mỗi bài một lượt ở tempo đạt.",
       "levelName": {
@@ -569,6 +567,7 @@
       "stepsDone": "Xong {{done}} / {{of}} bước",
       "continue": "Tiếp tục · Bước {{n}}",
       "startStep": "Bắt đầu · Bước {{n}}",
+      "openStepPage": "Mở Bước {{n}}",
       "whereYouStart": "Bạn bắt đầu từ đâu",
       "stateDone": "Xong",
       "stateHere": "Bạn ở đây",
@@ -582,7 +581,7 @@
       "tabPreview": "Mấy ô nhịp đầu, dạng tab",
       "exerciseCount_other": "{{count}} bài tập",
       "exerciseCount": "{{count}} bài tập",
-      "levelSubscribed": "Đã đăng ký · bắt đầu từ Bước {{n}}",
+      "levelSubscribed": "Trong lộ trình của tôi · bắt đầu từ Bước {{n}}",
       "inMix": "Trong bài trộn hằng ngày",
       "inMixHelp": "Tắt: Hôm nay sẽ bỏ lộ trình này khỏi bài trộn hằng ngày. Tiến độ vẫn giữ, và bạn vẫn có thể chọn nó cho một ngày.",
       "focusToday": "Hôm nay chỉ tập lộ trình này",
@@ -617,6 +616,11 @@
       "cleanMeans": "Tempo nhanh nhất bạn đạt mức trong tám ô nhịp liền bất kỳ.",
       "sparkLabel": "Độ đều qua các lượt, {{title}}",
       "statMinutes": "Phút trong các lượt",
+      "statSessionMinutes": "Phút trong buổi tập",
+      "statSessionTime": "Trong buổi tập",
+      "statTakeTimeOf": "trong đó {{time}} trong các lượt",
+      "duration": "{{h}} giờ {{m}} phút",
+      "minutes": "{{minutes}} phút",
       "statSessions": "Buổi tập",
       "statTakes": "Lượt",
       "pathSparkLabel": "{{title}}: tempo sạch cao nhất của bạn, mỗi lần tăng",
@@ -654,7 +658,8 @@
       "runway": "Đường băng",
       "between": "Đổi chế độ xem giữa các lượt chơi",
       "tab": "Tab",
-      "keyHint": "Đổi chế độ xem: {{key}}"
+      "keyHint": "Đổi chế độ xem: {{key}}",
+      "noRunway": "Bài tập này không có đường băng"
     },
     "practice": {
       "warmupOpeningNotes": "Các nốt đầu · {{notes}}",
@@ -674,11 +679,18 @@
       "watchAgain": "Xem lại",
       "watchSoundTitle": "Nghe một lượt ở tempo này sau một ô nhịp đếm vào, các nốt sáng khi vang lên. Không chấm điểm.",
       "sound": "Âm thanh",
-      "soundTitle": "Xem sẽ phát các nốt thành tiếng. Tắt: chỉ làm sáng các nốt.",
+      "soundTitle": "Âm tích tắc, và việc Xem có phát các nốt thành tiếng hay không.",
+      "notesAloud": "Phát các nốt thành tiếng",
       "demoPlaying": "Đang chơi cho bạn nghe. Bắt đầu lượt khi bạn sẵn sàng.",
       "legendPlayed": "vừa chơi",
+      "fretWord": "PHÍM",
+      "legendEarlyLate": "sớm / muộn",
+      "legendMissed": "bỏ lỡ",
+      "legendFingersOpen": "1–4 trên chấm = ngón · 0 = dây buông",
+      "nextChord": "tiếp: {{chord}}",
       "beats": "Các phách của ô nhịp",
       "beatLabel": "phách",
+      "chordLabel": "hợp âm",
       "hand": "Tay: ngón trỏ ở phím {{fret}}, mỗi ngón một phím.",
       "handShifts": "Tay: bắt đầu với ngón trỏ ở phím {{fret}}; tay di chuyển dọc cần đàn.",
       "handOpen": "Tay: thế bấm mở, ngón trỏ trên phím 1.",
@@ -800,7 +812,6 @@
       "bodyOff": "Vẫn tính vào số phút và số lượt của bạn."
     },
     "ask": {
-      "graded": "Bắt đầu lượt, {{bpm}} BPM · chấm điểm",
       "justPlay": "Chỉ chơi",
       "remember": "Nhớ lựa chọn của tôi",
       "line": "Có chấm điểm, tôi nghe qua micro hoặc đầu vào của bạn. Hoặc chỉ chơi: tiếng click và hình ảnh, không chấm điểm."
@@ -972,6 +983,61 @@
       "lastBelow": "Lượt cuối: dưới mức đạt ở {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Bắt đầu lượt",
+        "startGraded": "Bắt đầu · chấm điểm",
+        "stop": "Dừng",
+        "goAgain": "Chơi lại",
+        "scoring": "Đang chấm…"
+      },
+      "second": {
+        "next": "Tiếp",
+        "nextTip": "Tiếp theo: {{title}}",
+        "restart": "Bắt đầu lại"
+      },
+      "key": {
+        "space": "Phím cách"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Tempo bị khóa khi một lượt đang chạy."
+      },
+      "caption": {
+        "firstRung": "Bài tập đạt ở {{pass}} BPM · − để dùng tempo học",
+        "floor": "Tempo chậm nhất · bài tập đạt ở {{pass}} BPM",
+        "learning": "Tempo học · bài tập đạt ở {{pass}} BPM",
+        "below": "Bài tập đạt ở {{pass}} BPM",
+        "belowClean": "Bài tập đạt ở {{pass}} BPM · sạch đến giờ {{clean}}",
+        "passTempo": "Tempo để đạt",
+        "passTempoClean": "Tempo để đạt · sạch đến giờ {{clean}}",
+        "remembered": "Lần trước bạn đặt {{bpm}} · bài tập đạt ở {{pass}} BPM",
+        "suggested": "Gợi ý {{bpm}} · ",
+        "stay": "giữ {{bpm}}",
+        "timed": "Khởi động · không chấm điểm · tempo tùy ý",
+        "loop": "Tempo vòng lặp · không chấm điểm",
+        "short": {
+          "passes": "Bài tập đạt ở {{pass}} BPM",
+          "learning": "Học · bài tập ở {{pass}} BPM",
+          "floor": "Chậm nhất · bài tập ở {{pass}} BPM",
+          "remembered": "Bạn đặt {{bpm}} · bài tập ở {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_other": "Tính khi bạn chơi hết {{count}} ô nhịp. Dừng lúc nào cũng được: không lưu gì cả.",
+        "tryLead": "Lượt thử",
+        "try": "dừng ở ô nhịp {{n}}/{{of}} · nghe được {{pct}}% số nốt · không tính",
+        "try_early": "dừng ở ô nhịp {{n}}/{{of}} · nghe được {{pct}}% số nốt · phần lớn bị sớm · không tính",
+        "try_late": "dừng ở ô nhịp {{n}}/{{of}} · nghe được {{pct}}% số nốt · phần lớn bị trễ · không tính",
+        "tryNoPct": "dừng ở ô nhịp {{n}}/{{of}} · không tính",
+        "threeTries": "Ba lần thử ở {{bpm}}",
+        "tries_other": "{{count}} lần thử ở {{bpm}}",
+        "trySlower": "thử {{bpm}}?",
+        "nextLink": "Tiếp theo: {{title}} →"
+      },
+      "scoringOverlay": "Đang nghe lại…",
+      "why": "Vì sao"
     }
   }
 }

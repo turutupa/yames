@@ -54,6 +54,7 @@ import { PathSuggestion } from "../coach/PathSuggestion";
 import { HearItChip } from "../coach/HearItChip";
 import { withVariant } from "../../session/take";
 import { useIsProposalTarget } from "../coach/proposalTarget";
+import { useDeskLibrary } from "../../hooks/useDeskTier";
 import "../../styles/session.css";
 
 /*
@@ -188,6 +189,28 @@ function isMine(session: SessionRun, path: PathDoc): boolean {
   return (session.myPaths ?? []).some((p) => p.id === path.id);
 }
 
+/**
+ * The Exercise to work on next in a Step: the first the app can grade and you
+ * have not passed, else the first. The Step page's "Play this" in the
+ * accent, the Path page's Start and the list's Continue all read this one rule.
+ */
+export function nextExerciseOf(progress: SessionRun["progress"], pathId: string, step: Step): Exercise | undefined {
+  return step.exercises.find((e) => isGradable(e) && !isExercisePassed(progress, pathId, e)) ?? step.exercises[0];
+}
+
+/**
+ * What the Path page's big button and the list's Continue do (w3-polish2, #179
+ * item 3): they play the Step's next Exercise, the same call as the Step
+ * page's "Play this", when the app can grade it on a Path it can run. Else
+ * there is nothing for them to play, and they open the Step page, saying so.
+ */
+export function stepPlayOf(session: SessionRun, path: PathDoc, step: Step): Exercise | null {
+  const next = nextExerciseOf(session.progress, path.id, step);
+  if (!next || !isGradable(next) || !isRunnable(path.id)) return null;
+  if (typeof session.actions?.playExercise !== "function") return null;
+  return next;
+}
+
 function PathBadgeTag({ session, path }: { session: SessionRun; path: PathDoc }) {
   const { t } = useTranslation();
   const badge = pathBadge(path.id, session.progress);
@@ -233,10 +256,11 @@ function PathCard({
   const stepsDone = path.steps.filter((s) => isStepPassed(progress, path.id, s)).length;
   const subscribed = isSubscribed(progress, path.id);
   const startHere = path.id === START_HERE_PATH_ID;
+  const plays = stepPlayOf(session, path, current);
   return (
     // The card opens the Path: a click anywhere on it, or its title, which is
-    // the button a keyboard reaches. Continue, on a Path you follow, goes
-    // straight to the Step you are on (acceptance P2-9). The "Builds on"
+    // the button a keyboard reaches. Continue, on a Path you follow, plays the
+    // next Exercise of the Step you are on (acceptance P2-9, w3-polish2 #179). The "Builds on"
     // names open their own Paths. Buttons side by side, never one inside
     // another.
     <div
@@ -286,15 +310,26 @@ function PathCard({
           )}
         </span>
         {started && subscribed && onOpenStep && (
+          // It plays the Step's next Exercise and names it (w3-polish2 #179
+          // item 3); the card around it still opens the Path page.
           <button
             className="session-secondary session-path-continue"
+            data-plays={plays ? "" : undefined}
             onClick={(e) => {
               e.stopPropagation();
-              onOpenStep(path, current);
+              if (plays) session.actions.playExercise(path, current, plays);
+              else onOpenStep(path, current);
             }}
             data-testid={`path-continue-${path.id}`}
           >
-            {t("session.paths.continue", { n: current.order })}
+            <span className="session-path-continue-label">
+              {t(plays ? "session.paths.continue" : "session.paths.openStepPage", { n: current.order })}
+            </span>
+            {plays && (
+              <small className="session-path-continue-what" data-testid={`path-continue-what-${path.id}`}>
+                {plays.title}
+              </small>
+            )}
           </button>
         )}
         {isMine(session, path) && (
@@ -646,6 +681,7 @@ function PathDetail({
   const doneNow = gradableNow.filter((e) => isExercisePassed(progress, path.id, e)).length;
   const subscribed = isSubscribed(progress, path.id);
   const started = progress.states.some((s) => s.pathId === path.id);
+  const plays = stepPlayOf(session, path, current);
   const [refused, setRefused] = useState(false);
   // What Subscribe offered to add as well (its prerequisites not started).
   const [offer, setOffer] = useState<PathDoc[]>([]);
@@ -673,7 +709,18 @@ function PathDetail({
               {/* A Path not started yet is not somewhere the player "is" (15
                   Paths, 14 of them new to anyone): where it starts, and Start. */}
               <div className="session-kick">{t(started ? "session.paths.whereYouAre" : "session.paths.whereYouStart")}</div>
-              <div className="session-where-title">{current.title}</div>
+              {/* The Step page stays one press away: its title is a link (w3-polish2 #179 item 3). */}
+              <button
+                type="button"
+                className="session-where-title"
+                onClick={() => onOpenStep(current)}
+                data-testid="path-where-step"
+              >
+                <span className="session-where-title-text">{current.title}</span>
+                <span className="session-where-chev" aria-hidden="true">
+                  ›
+                </span>
+              </button>
               <div className="session-quiet">
                 {t("session.paths.stepOf", { n: current.order, of: path.steps.length })}
                 {started &&
@@ -681,13 +728,25 @@ function PathDetail({
                   ` · ${t("session.paths.exercisesPassed", { done: doneNow, count: gradableNow.length })}`}
               </div>
               <StartFirstLine session={session} path={path} onOpenPath={onOpenPath} />
+              {/* "Start · Step N" starts: the Step's next Exercise, named on a
+                  second line. Nothing to play there: "Open Step N", which opens it. */}
               <button
-                className="session-big"
+                className="session-big session-where-go"
                 data-size="mid"
-                onClick={() => onOpenStep(current)}
+                data-plays={plays ? "" : undefined}
+                onClick={() => (plays ? actions.playExercise(path, current, plays) : onOpenStep(current))}
                 data-testid="path-open-current"
               >
-                {t(started ? "session.paths.continue" : "session.paths.startStep", { n: current.order })}
+                <span className="session-where-go-label">
+                  {t(plays ? (started ? "session.paths.continue" : "session.paths.startStep") : "session.paths.openStepPage", {
+                    n: current.order,
+                  })}
+                </span>
+                {plays && (
+                  <small className="session-where-go-what" data-testid="path-open-current-what">
+                    {plays.title}
+                  </small>
+                )}
               </button>
             </div>
           )}
@@ -698,14 +757,21 @@ function PathDetail({
               style={{ gap: 6 }}
               data-testid="path-subscription"
             >
-              <div className="session-subscribe">
+              {/* One word, "my Paths" (w3-polish2 #179 item 1): the state as a
+                  fact with a quiet Remove beside it, or the one button that adds.
+                  The daily mix is a switch inside it, under a rule. */}
+              <div className="session-subscribe" data-mine={subscribed ? "" : undefined}>
                 {subscribed && (
-                  <span className="session-tag" data-badge="subscribed">
+                  <span className="session-mine-state" data-testid="path-mine-state">
+                    <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                      <path d="M3 8.4 6.4 11.6 13 4.6" />
+                    </svg>
                     {t("session.paths.subscribed")}
                   </span>
                 )}
                 <button
-                  className="session-secondary"
+                  type="button"
+                  className={subscribed ? "session-link session-mine-remove" : "session-secondary"}
                   data-testid={subscribed ? "path-unsubscribe" : "path-subscribe"}
                   onClick={() => {
                     if (subscribed) {
@@ -853,7 +919,10 @@ function ExerciseRow({
           <span>{exercise.title}</span>
           {passed && <span className="session-tag" data-met="">{t("session.paths.passed")}</span>}
         </div>
-        <div className="session-why session-exercise-purpose" title={exercise.purpose}>
+        <div
+          className="session-why session-exercise-purpose"
+          title={IS_MOBILE ? undefined : exercise.purpose}
+        >
           {exercise.purpose}
         </div>
         {range && (
@@ -941,9 +1010,7 @@ function StepDetail({
   const isCurrent = currentStepOf(progress, path).id === step.id;
   const skippedBy = isStepSkipped(progress, path, step) ? chosenLevelOf(progress, path) : null;
   // The Exercise to work on next: the first the app can grade and you have not passed.
-  const next =
-    step.exercises.find((e) => isGradable(e) && !isExercisePassed(progress, path.id, e)) ??
-    step.exercises[0];
+  const next = nextExerciseOf(progress, path.id, step);
   const neck3d = useNeck3d();
   const level = levelOfStep(path, step.id);
   const gradable = step.exercises.filter(isGradable);
@@ -963,8 +1030,45 @@ function StepDetail({
     [progress, session.paths, path.id, step, grading],
   );
   const coachSaid = coachLineOfStep ? t(coachLineOfStep.key, coachLineOfStep.values) : null;
+  // The desk tier (a window 1800x1000 and up, Ask not docked): the notes are
+  // open in the side column, the Step's prose at a reading measure. Otherwise
+  // behind one click under the Exercises. Rendered once either way.
+  const pageRef = useRef<HTMLDivElement>(null);
+  const desk = useDeskLibrary(pageRef);
+  const notes = (
+    // The reading: why the Step, how, what you'll hear.
+    <details
+      className="session-notes session-glass session-rise"
+      data-testid="step-notes"
+      data-place={desk ? "side" : "main"}
+      open={desk || undefined}
+    >
+      <summary>
+        <span className="session-kick">{t("session.paths.techniqueNotes")}</span>
+        <span className="session-quiet">{t("session.paths.techniqueNotesHint")}</span>
+      </summary>
+      <div className="session-notes-body">
+        <div className="session-kick">{t("session.paths.why")}</div>
+        <div className="session-why">{step.why}</div>
+        <div className="session-kick">{t("session.paths.howTo")}</div>
+        {step.howTo.map((line) => (
+          <div className="session-why" key={line}>
+            {line}
+          </div>
+        ))}
+        <div className="session-kick">{t("session.paths.payoff")}</div>
+        <div className="session-why">{step.payoff}</div>
+      </div>
+    </details>
+  );
   return (
-    <div className="session-page" data-testid="step-detail" data-neck3d={neck3d}>
+    <div
+      ref={pageRef}
+      className="session-page session-step-page"
+      data-testid="step-detail"
+      data-neck3d={neck3d}
+      data-desk={desk ? "" : undefined}
+    >
       <div className="session-rise">
         <button className="session-back" onClick={onBack} data-testid="paths-back">
           <span aria-hidden="true">‹</span> {path.title}
@@ -1015,25 +1119,7 @@ function StepDetail({
               style={rise(i + 1)}
             />
           ))}
-          {/* The reading, behind one click: why the Step, how, what you'll hear. */}
-          <details className="session-notes session-glass session-rise" data-testid="step-notes">
-            <summary>
-              <span className="session-kick">{t("session.paths.techniqueNotes")}</span>
-              <span className="session-quiet">{t("session.paths.techniqueNotesHint")}</span>
-            </summary>
-            <div className="session-notes-body">
-              <div className="session-kick">{t("session.paths.why")}</div>
-              <div className="session-why">{step.why}</div>
-              <div className="session-kick">{t("session.paths.howTo")}</div>
-              {step.howTo.map((line) => (
-                <div className="session-why" key={line}>
-                  {line}
-                </div>
-              ))}
-              <div className="session-kick">{t("session.paths.payoff")}</div>
-              <div className="session-why">{step.payoff}</div>
-            </div>
-          </details>
+          {!desk && notes}
         </div>
         <aside className="session-col session-step-side">
           {runnable && (
@@ -1078,6 +1164,7 @@ function StepDetail({
               {t(honest)}
             </div>
           )}
+          {desk && notes}
         </aside>
       </div>
     </div>

@@ -228,6 +228,34 @@ describe("DrillView", () => {
     expect(live!.querySelector(".drill-current-step")?.textContent).toContain(
       "2",
     );
+    // w3-polish2 item 5: "Step" is a Path's word; the Drill counts tempos,
+    // with the ladder's total so "Tempo 2" cannot read as 2 BPM.
+    expect(live!.querySelector(".drill-current-step")?.textContent).toBe("Tempo 2 of 3 · Bar 2/2");
+  });
+
+  it("drops the total where the count passes the ladder: Round trip and Adaptive (w3-polish2 item 5)", () => {
+    // A Round-trip run goes round again, and an Adaptive one counts its
+    // decisions: "Tempo 23 of 16" would read as broken.
+    for (const plan of [{ cyclic: true }, { mode: "adaptive" }] as const) {
+      const looped: AppState = {
+        ...drillState,
+        countIn: { beats: 0, done: 0 },
+        speedRamp: {
+          ...drillState.speedRamp,
+          ...plan,
+          active: true,
+          warmupCount: 4,
+          currentBpm: 90,
+          currentStep: 22,
+          barsInStep: 2,
+        },
+      };
+      const { container, unmount } = render(
+        <DrillView state={looped} currentBeat={null} animations={false} />,
+      );
+      expect(container.querySelector(".drill-current-step")?.textContent).toBe("Tempo 23 · Bar 3/2");
+      unmount();
+    }
   });
 
   it("counts the run in when the drill is warming up", () => {
@@ -248,10 +276,11 @@ describe("DrillView", () => {
     const { container } = render(
       <DrillView state={drillState} currentBeat={null} animations={false} />,
     );
-    // 3 steps (80, 90, 100) of 2 bars each.
+    // 3 tempos (80, 90, 100) of 2 bars each. "Steps" was a Path's word
+    // (w3-polish2 item 5).
     const stats =
       container.querySelector(".drill-run-stats")?.textContent ?? "";
-    expect(stats).toContain("3 steps");
+    expect(stats).toContain("3 tempos");
     expect(stats).toContain("6 bars");
     expect(stats).toContain("about");
   });
@@ -440,7 +469,8 @@ describe("DrillView", () => {
     // have been wrong — the ramp turns round and descends rather than starting
     // again, which is what the setlist's repeat does.
     fireEvent.click(screen.getByText("Options"));
-    const cyclicLabel = screen.getByText("Up and down");
+    // "Round trip" (w3-polish2 item 12): "Up and down" sat beside Zigzag, which also goes up and down.
+    const cyclicLabel = screen.getByText("Round trip");
     const toggleBtn = cyclicLabel
       .closest(".drill-popover-row")
       ?.querySelector(".toggle-btn") as HTMLElement;

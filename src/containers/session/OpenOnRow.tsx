@@ -23,11 +23,14 @@ export function OpenOnRow() {
   return (
     <div className="setting-row">
       <div className="setting-label">
-        <label>{t("session.settings.openOnLastTool")}</label>
+        <label id="setting-open-on-last-tool-label">{t("session.settings.openOnLastTool")}</label>
         <span className="setting-hint">{t("session.settings.openOnLastToolHint")}</span>
       </div>
       <button
         className={`toggle-btn setting-switch ${lastTool ? "active" : ""}`}
+        role="switch"
+        aria-checked={lastTool}
+        aria-labelledby="setting-open-on-last-tool-label"
         data-testid="open-on-last-tool"
         onClick={() => {
           const next = !lastTool;

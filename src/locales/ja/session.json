@@ -129,7 +129,7 @@
       "chosenLeftOut_other": "追加した課題 {{count}} 件が {{minutes}} 分に収まりませんでした。時間を増やすか、自作の課題で外してください。",
       "chosenLeftOutGraded": "追加した課題 {{count}} 件が収まりませんでした。セッションで行う課題は最大 {{max}} 件で、今日はコースがそのうち {{taken}} 件を使っています。時間を増やしても空きはできません。自作の課題で外してください。",
       "chosenLeftOutGraded_other": "追加した課題 {{count}} 件が収まりませんでした。セッションで行う課題は最大 {{max}} 件で、今日はコースがそのうち {{taken}} 件を使っています。時間を増やしても空きはできません。自作の課題で外してください。",
-      "chosenUnbuilt":"今日に追加した課題 {{count}} 件はもう作れないため、含まれていません。",
+      "chosenUnbuilt": "今日に追加した課題 {{count}} 件はもう作れないため、含まれていません。",
       "chosenUnbuilt_other": "今日に追加した課題 {{count}} 件はもう作れないため、含まれていません。",
       "chosenReviewsMoved": "今日が期限の復習 {{count}} 件は、追加した課題に場所を譲りました。期限は変わりません。",
       "chosenReviewsMoved_other": "今日が期限の復習 {{count}} 件は、追加した課題に場所を譲りました。期限は変わりません。",
@@ -139,11 +139,13 @@
       "finisherRemove": "今日から外す",
       "finisherRemoveLabel": "{{jam}} を今日のセッションから外す。ジャム自体は残ります。",
       "finisherRemoved": "{{jam}} を今日のセッションから外しました。ジャム自体は残ります。",
+      "mineRemoveLabel": "{{title}}を今日から外す。自作の課題には残ります。",
+      "mineRemoved": "今日から外しました。自作の課題には残っています。",
       "reason": {
         "firstEver": "はじめての課題。クリックにぴったり合わせて。速さはあとから。",
         "newExercise": "はじめての課題です。ゆっくり、きれいに。",
         "newStep": "新しい内容へ：{{step}}。",
-        "nextInStep": "{{step}} の次の課題。",
+        "nextInStep": "「{{step}}」の次の課題。",
         "nextInStepAgain": "続けてその次も。",
         "climb": "前回 {{bpm}} BPM でクリーンだったので、少し速く。",
         "passedKeepGoing": "これはもうできています。忘れないよう軽くおさらい。",
@@ -157,7 +159,7 @@
         "reviewDue": "{{days}}日前に合格。感覚を保つために2テイク。",
         "reviewDueNoClean": "{{days}}日前に合格。感覚を保つために2テイク。",
         "reviewDueSlipped": "前回は崩れたので、一段下げます。",
-        "reviewDueLeft": "{{step}} でやり残した課題。片付けておきましょう。",
+        "reviewDueLeft": "「{{step}}」でやり残した課題。片付けておきましょう。",
         "finisher": "もう弾けるテンポで、バンドと一緒に。",
         "finisherJam": "{{jam}}、今日の締めくくりに選んだジャムです。",
         "placement": "どこから始めるか見る短い段階テスト。合格すれば1ステップ先へ。",
@@ -286,7 +288,8 @@
       "newFromSiblingNoClean": "新しい課題です。{{sibling}}でのテイクから割り出した{{bpm}} BPMから始めます。",
       "focusChosen": "今日は{{path}}を選んだので、セッションはすべてそこから組まれます。",
       "chosenToday": "自作の課題の 1 つで、あなたが今日のセッションに追加しました。",
-      "playedUngraded": "前回の続きから：{{bpm}} BPM。"
+      "playedUngraded": "前回の続きから：{{bpm}} BPM。",
+      "yourTempo": "前回{{bpm}} BPMに設定したので、そこから始めます。"
     },
     "bar": {
       "summary": "合格ライン：{{bpm}} BPM で均等さ {{even}}%、聞き取れた音 {{heard}}%。"
@@ -299,9 +302,6 @@
       "timeUp": "時間です",
       "pathStep": "{{path}}、ステップ {{step}}",
       "bpm": "BPM",
-      "playTake": "テイク開始、{{bpm}} BPM",
-      "endTake": "テイク終了",
-      "goAgain": "もう一度、{{bpm}} BPM",
       "next": "次：{{title}}",
       "finish": "セッションを終える",
       "done": "完了",
@@ -328,20 +328,17 @@
       "skip": "これをスキップ",
       "skipped": "スキップ",
       "honestTiming": "聞いているのはタイミングで、音の高さではありません。ピッキングの向きは聞き取れないので、そこは自分で確かめてください。",
-      "goAgainUp": "もう一度、{{bpm}} BPM に上げて",
       "slowerFloor": "この課題のいちばん遅いテンポです",
       "fasterCeiling": "この課題のいちばん速いテンポです",
       "tempoLocked": "テストは合格テンポで弾くので、ここは変えられません",
       "previous": "前へ",
-      "previousFirst": "最初のブロックなので、前はありません",
-      "playUngraded": "開始、{{bpm}} BPM"
+      "previousFirst": "最初のブロックなので、前はありません"
     },
     "result": {
       "kick": "テイク {{take}} · {{title}} · {{bpm}} BPM · {{bars}} 小節",
       "barMet": "合格ライン達成",
       "cleanFirst": "クリーンテンポ：{{bpm}} BPM。",
       "cleanMoved": "クリーンテンポ：{{from}} → {{bpm}} BPM。",
-      "moveOn": "次へ進む",
       "upTo": "{{bpm}} BPM に上げる",
       "fairAsk": "この判定は妥当でしたか？",
       "fairYes": "はい",
@@ -361,20 +358,22 @@
       "barHeld": "{{n}} 小節目：キープ",
       "barSlipped": "{{n}} 小節目：崩れた",
       "barThin": "{{n}} 小節目：判定するには音が少なすぎ",
-      "barMeasured": "{{bar}}、測定範囲"
+      "barMeasured": "{{bar}}、測定範囲",
+      "decidedDone": "合格 · 課題完了",
+      "decidedClean": "{{bpm}} BPM でクリーン"
     },
     "edge": {
-      "kick": "限界に挑戦",
+      "kick": "テンポを上げる",
       "how": "合格ラインに届くたびに 1 段階上がり、届かなければそのまま。同じテンポで 2 回届かなければ終了です。",
       "climb": "ここまでの上がり方",
-      "reached": "ここまでの限界：{{bpm}} BPM",
-      "done": "今日の限界：{{bpm}} BPM",
+      "reached": "ここまでの最高クリーンテンポ：{{bpm}} BPM",
+      "done": "今日の最高クリーンテンポ：{{bpm}} BPM",
       "slipped": "{{bpm}} BPM で合格ラインに届きませんでした。",
       "none": "今回は合格ラインに届いたテイクがなかったので、クリーンテンポはそのままです。",
-      "offerTitle": "ここから限界に挑戦",
+      "offerTitle": "ここからテンポを上げる",
       "offerBody": "{{bpm}} BPM から合格ラインに届くかぎり上げていきます。クリーンテンポは保持されます。{{minutes}} 分追加。",
-      "start": "限界に挑戦",
-      "recap": "限界",
+      "start": "テンポを上げる",
+      "recap": "最高クリーンテンポ",
       "rungLabel": "{{bpm}} BPM：達成 {{met}}、未達 {{missed}}",
       "fairAsk": "このクライムの採点は妥当でしたか？"
     },
@@ -435,7 +434,6 @@
         "finisher": "バンドの上で、ループで弾きましょう。",
         "drill": "弾くうちにクリックが速くなります。"
       },
-      "skip": "スキップ",
       "startKeys": "Enter、Space、またはペダルで始まります。"
     },
     "pedal": {
@@ -546,13 +544,13 @@
       "playedClean": "{{count}} テイク。クリーンテンポ {{bpm}} BPM。",
       "playedClean_other": "{{count}} テイク。クリーンテンポ {{bpm}} BPM。",
       "whereYouAre": "現在地",
-      "subscribe": "登録する",
-      "unsubscribe": "登録を解除",
-      "subscribed": "登録済み",
-      "subscribeHow": "「今日」は登録したすべてのパス（最大{{cap}}つ）から組み立てます。",
-      "subscribeCap": "このテストでは最大{{cap}}つのパスまで登録できます。先にどれかを解除してください。履歴は残ります。",
-      "unsubscribedNote": "今日のプランには入りません。履歴は残るので、いつでも再登録できます。",
-      "testOut": "テストアウト",
+      "subscribe": "マイコースに追加",
+      "unsubscribe": "マイコースから外す",
+      "subscribed": "マイコースに追加済み",
+      "subscribeHow": "「今日」はマイコースからプランを組みます。最大{{cap}}つまで追加できます。",
+      "subscribeCap": "このテストではコースは最大{{cap}}つまでです。先にどれかを外してください。履歴は残ります。",
+      "unsubscribedNote": "今はマイコースに入っていません。履歴は残るので、いつでも追加し直せます。",
+      "testOut": "テストで飛び級する",
       "testOutHow": "まだ合格していない各練習を、合格テンポで1テイクずつ。{{count}}つ中{{need}}つ合格すればこのステップは完了です。",
       "testOutRetests": "ここの練習はすべて合格済みなので、全部をもう一度テストします：それぞれ合格テンポで1テイク。",
       "levelName": {
@@ -569,6 +567,7 @@
       "stepsDone": "{{of}}ステップ中{{done}}完了",
       "continue": "続ける · ステップ{{n}}",
       "startStep": "始める · ステップ{{n}}",
+      "openStepPage": "ステップ{{n}}を開く",
       "whereYouStart": "スタート地点",
       "stateDone": "完了",
       "stateHere": "現在地",
@@ -582,7 +581,7 @@
       "tabPreview": "最初の小節のタブ譜",
       "exerciseCount_other": "{{count}} 課題",
       "exerciseCount": "{{count}} 課題",
-      "levelSubscribed": "登録しました · ステップ{{n}}から開始",
+      "levelSubscribed": "マイコースに追加 · ステップ{{n}}から開始",
       "inMix": "いつものミックスに入れる",
       "inMixHelp": "オフ：「今日」はいつものミックスから外します。進み具合はそのままで、1日だけ選ぶこともできます。",
       "focusToday": "今日はこれだけ練習",
@@ -617,6 +616,11 @@
       "cleanMeans": "どこでもよいので 8 小節続けて合格ラインに届いた最速のテンポです。",
       "sparkLabel": "テイクごとの均等さ、{{title}}",
       "statMinutes": "テイクの演奏時間(分)",
+      "statSessionMinutes": "セッションの時間(分)",
+      "statSessionTime": "セッション合計",
+      "statTakeTimeOf": "うちテイク {{time}}",
+      "duration": "{{h}}時間{{m}}分",
+      "minutes": "{{minutes}} 分",
       "statSessions": "セッション",
       "statTakes": "テイク",
       "pathSparkLabel": "{{title}} の最高クリーンテンポが上がるたびの記録",
@@ -654,7 +658,8 @@
       "runway": "ランウェイ",
       "between": "表示はテイクの合間に切り替えられます",
       "tab": "タブ譜",
-      "keyHint": "表示の切り替え: {{key}}"
+      "keyHint": "表示の切り替え: {{key}}",
+      "noRunway": "この練習にはランウェイがありません"
     },
     "practice": {
       "warmupOpeningNotes": "最初の音 · {{notes}}",
@@ -674,11 +679,18 @@
       "watchAgain": "もう一度見る",
       "watchSoundTitle": "カウントイン1小節のあと、このテンポで1回通して聴けます。鳴る音に合わせて光ります。採点はしません。",
       "sound": "サウンド",
-      "soundTitle": "「見る」で音も鳴らします。オフ：光るだけ。",
+      "soundTitle": "クリック音と、「見る」で音符を鳴らすかどうか。",
+      "notesAloud": "音符を鳴らす",
       "demoPlaying": "お手本を演奏中。準備ができたらテイクを開始してください。",
       "legendPlayed": "弾いた音",
+      "fretWord": "フレット",
+      "legendEarlyLate": "早い / 遅い",
+      "legendMissed": "ミス",
+      "legendFingersOpen": "点の1–4 = 指 · 0 = 開放弦",
+      "nextChord": "次: {{chord}}",
       "beats": "小節の拍",
       "beatLabel": "拍",
+      "chordLabel": "コード",
       "hand": "手: 人差し指を{{fret}}フレットに、1フレット1本の指で。",
       "handShifts": "手: 人差し指を{{fret}}フレットから。ネックに沿って移動します。",
       "handOpen": "手: 開放ポジション、人差し指は1フレットの上。",
@@ -800,7 +812,6 @@
       "bodyOff": "練習時間とテイクにカウントされます。"
     },
     "ask": {
-      "graded": "テイク開始、{{bpm}} BPM・採点あり",
       "justPlay": "ただ弾く",
       "remember": "この選択を記憶する",
       "line": "採点ありなら、マイクか入力で聴きます。ただ弾くなら、クリックと画面だけで採点はしません。"
@@ -972,6 +983,61 @@
       "lastBelow": "直前のテイク：{{bpm}} BPM で合格ラインに届きませんでした。",
       "whatNext": "{{action}}。{{why}}",
       "whatNextAlone": "{{action}}。"
+    },
+    "transport": {
+      "play": {
+        "start": "テイク開始",
+        "startGraded": "テイク開始 · 採点あり",
+        "stop": "停止",
+        "goAgain": "もう一度",
+        "scoring": "採点中…"
+      },
+      "second": {
+        "next": "次へ",
+        "nextTip": "次：{{title}}",
+        "restart": "最初から"
+      },
+      "key": {
+        "space": "スペース"
+      },
+      "stepper": {
+        "label": "テンポ",
+        "locked": "テイク中はテンポを変えられません。"
+      },
+      "caption": {
+        "firstRung": "エクササイズは {{pass}} BPM で合格 · − で練習用テンポ",
+        "floor": "いちばん遅いテンポ · エクササイズは {{pass}} BPM で合格",
+        "learning": "練習用テンポ · エクササイズは {{pass}} BPM で合格",
+        "below": "エクササイズは {{pass}} BPM で合格",
+        "belowClean": "エクササイズは {{pass}} BPM で合格 · ここまでのクリーン {{clean}}",
+        "passTempo": "合格テンポ",
+        "passTempoClean": "合格テンポ · ここまでのクリーン {{clean}}",
+        "remembered": "前回は {{bpm}} に設定 · エクササイズは {{pass}} BPM で合格",
+        "suggested": "おすすめ {{bpm}} · ",
+        "stay": "{{bpm}} のまま",
+        "timed": "ウォームアップ · 採点なし · テンポ自由",
+        "loop": "ループのテンポ · 採点なし",
+        "short": {
+          "passes": "エクササイズは {{pass}} BPM で合格",
+          "learning": "練習用 · 合格は {{pass}} BPM",
+          "floor": "最遅 · 合格は {{pass}} BPM",
+          "remembered": "前回 {{bpm}} · 合格は {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_other": "全{{count}}小節を弾くと記録されます。いつでも止められます。何も保存されません。",
+        "tryLead": "練習トライ",
+        "try": "{{of}}小節中{{n}}小節目で停止 · 音の {{pct}}% を検出 · 記録されません",
+        "try_early": "{{of}}小節中{{n}}小節目で停止 · 音の {{pct}}% を検出 · 全体に早め · 記録されません",
+        "try_late": "{{of}}小節中{{n}}小節目で停止 · 音の {{pct}}% を検出 · 全体に遅め · 記録されません",
+        "tryNoPct": "{{of}}小節中{{n}}小節目で停止 · 記録されません",
+        "threeTries": "{{bpm}} で3回",
+        "tries_other": "{{count}}回 {{bpm}} で",
+        "trySlower": "{{bpm}} を試しますか？",
+        "nextLink": "次：{{title}} →"
+      },
+      "scoringOverlay": "聞き返し中…",
+      "why": "理由"
     }
   }
 }

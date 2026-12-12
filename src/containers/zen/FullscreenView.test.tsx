@@ -280,3 +280,33 @@ describe("FullscreenView — a jam", () => {
     expect(container.querySelectorAll(".fs-ctrl-btn").length).toBeGreaterThan(0);
   });
 });
+
+// w3-polish2 item 5: Zen counts tempos on the Drill's own ladder, with the Drill's gate.
+describe("FullscreenView — the drill's tempo count", () => {
+  const ramp = {
+    ...DEFAULT_TEST_STATE.speedRamp,
+    startBpm: 80,
+    targetBpm: 100,
+    increment: 10,
+    mode: "linear" as const,
+    cyclic: false,
+    active: true,
+    warmupBeats: 0,
+    warmupCount: 0,
+    currentStep: 1,
+    currentBpm: 90,
+  };
+  const step = (speedRamp: typeof ramp) =>
+    render(
+      <FullscreenView state={{ ...DEFAULT_TEST_STATE, speedRamp }} currentBeat={null} activeTab="drill" onExit={vi.fn()} />,
+    ).container.querySelector(".fs-ramp-step")?.textContent;
+
+  it("says Tempo N of M on a linear run", () => {
+    expect(step(ramp)).toBe("Tempo 2 of 3");
+  });
+
+  it("says Tempo N alone on a Round-trip or Adaptive run", () => {
+    expect(step({ ...ramp, cyclic: true, currentStep: 22 })).toBe("Tempo 23");
+    expect(step({ ...ramp, mode: "adaptive" as never })).toBe("Tempo 2");
+  });
+});

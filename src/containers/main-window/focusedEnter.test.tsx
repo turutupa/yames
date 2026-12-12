@@ -86,6 +86,18 @@ describe("focusedControlTakesKey", () => {
     expect(focusedControlTakesKey(key(big, "Enter"), "session")).toBe(false);
   });
 
+  it("never hands a transport cluster's button its key, even reached by keyboard (w3-attempt)", () => {
+    const cluster = document.createElement("div");
+    cluster.className = "session-transport";
+    const minus = button();
+    cluster.appendChild(minus);
+    document.body.appendChild(cluster);
+    minus.matches = ((sel: string) => (sel === ":focus-visible" ? true : Element.prototype.matches.call(minus, sel))) as typeof minus.matches;
+    expect(focusedControlTakesKey(key(minus, " "), "session")).toBe(false);
+    expect(focusedControlTakesKey(key(minus, "Enter"), "session")).toBe(false);
+    cluster.remove();
+  });
+
   it("in the Session, a clicked button keeps Space as the hotkey; a keyboard-focused one takes it", () => {
     const b = button();
     b.matches = ((sel: string) => (sel === ":focus-visible" ? false : Element.prototype.matches.call(b, sel))) as typeof b.matches;

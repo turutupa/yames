@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "即將開始",
-    "rampStep": "第 {{step}} 步",
+    "rampStep": "第 {{step}} 個速度",
+    "rampStepOf": "第 {{step}}/{{total}} 個速度",
     "fullscreen": "全螢幕",
     "exit": "離開禪意",
     "exitHint": "雙擊或按 Esc 退出",

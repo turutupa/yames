@@ -1,8 +1,9 @@
 /**
  * W0 — Welcome (ONBOARDING_PLAN §3).
  *
- * Two decisions and nothing else: "Set me up" walks the flow, "Just give me
- * the click" closes straight onto a working metronome (principle 1 — audible
+ * Two decisions and nothing else: "Set me up" walks the flow, "Just the
+ * metronome" (it was "Just give me the click" until w3-polish) closes straight
+ * onto a working metronome (principle 1 — audible
  * click in under ten seconds). The mark pulses with the soft preview click so
  * the app demonstrates itself before it explains anything.
  *

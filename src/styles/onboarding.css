@@ -566,21 +566,49 @@
    Three full-width option cards (they carry a paragraph each, so the W2 grid
    would squeeze them), plus the privacy line, the recommendation reason and
    the optional "try the listening feature" branch. */
+/* The step's own rhythm (12) between the lead and the question, and 4 more
+   before the choices (the mocks, 2026-12-10). */
 .onboarding-coach-intro {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 12px;
+}
+.onboarding-coach-intro + .onboarding-cards {
+  margin-top: 4px;
 }
 
 /* The privacy line is load-bearing copy, not fine print: same weight as the
    two lines above it, only smaller. `--text-muted` was too faint to read on
-   the dark themes. */
+   the dark themes. Under the choices, left-aligned with them behind a lock
+   (the mocks, 2026-12-10). It runs the card's whole width in every theme:
+   `balance` halved it in Ember, whose face needs two lines, and left a gap
+   on the right (final panel). `pretty` still keeps "it." from ending alone. */
 .onboarding-coach-privacy {
   margin: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
   font-size: 0.75rem;
   line-height: 1.45;
-  text-align: center;
+  text-align: left;
   color: var(--text-secondary);
+}
+.onboarding-coach-privacy > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-wrap: pretty;
+}
+.onboarding-coach-privacy-lock {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  margin-top: 1px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  color: var(--text-tertiary, var(--text-muted));
 }
 
 .onboarding-coach-card {
@@ -657,11 +685,109 @@
   font-style: italic;
 }
 
-/* The step's one question (leg c6a). */
+/* What Next does with the chosen card: a download that starts, or none needed. */
+.onboarding-coach-card-note {
+  margin-top: 2px;
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+
+/* The step's one question (leg c6a), centred with the lines round it. */
 .onboarding-coach-question {
   margin: 0;
   font-weight: 600;
+  text-align: center;
   color: var(--text-primary);
+}
+
+/* A step's folded explanation (w3-polish, 2026-12-09): W4's "What changes
+   with a model?" and W3's "All keys". A native <details>, closed by default:
+   one quiet line in the tinted controls' ink (as every other tinted control;
+   Ivory's is deeper than its accent) with a chevron that turns when it opens. */
+.onboarding-more {
+  display: flex;
+  flex-direction: column;
+}
+/* W3's fold sits 2 px further from the rows above it (the mocks). */
+.onboarding-hf-card > .onboarding-more {
+  margin-top: 2px;
+}
+.onboarding-more > summary {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+  border-radius: 6px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--btn-tint-ink, var(--accent));
+}
+.onboarding-more > summary::-webkit-details-marker {
+  display: none;
+}
+.onboarding-more > summary::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(-45deg);
+  transition: transform 120ms ease;
+}
+.onboarding-more[open] > summary::before {
+  transform: rotate(45deg);
+}
+/* A <details> does not lay its content out as flex in every engine, so the
+   rhythm inside it is margins. */
+.onboarding-more[open] > summary {
+  margin-bottom: 8px;
+}
+.onboarding-more > :not(summary) + :not(summary) {
+  margin-top: 6px;
+}
+/* W4's opened explanation: indented behind a rule, so it reads as the
+   summary's (the mocks). Each model's line is led by its name in bold. */
+.onboarding-more-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px 12px;
+  border-left: 2px solid var(--border);
+}
+.onboarding-more-body b {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+/* W3's extra keys: a hairline under the four main ones, then the rows, the
+   getting-around line and the remap line. */
+.onboarding-more-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+/* W3's getting-around line, inside "All keys": with the rows, left-aligned. */
+.onboarding-more-extra > .onboarding-hf-nav {
+  justify-content: flex-start;
+  gap: 4px 6px;
+  margin-top: 4px;
+  color: var(--text-muted, var(--text-tertiary));
+}
+.onboarding-more-extra > .onboarding-hf-nav .onboarding-hf-kbd {
+  font-size: 0.6875rem;
+}
+.onboarding-more > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .onboarding-more > summary:hover {
+    text-decoration: underline;
+  }
 }
 
 /* The background download, as a hairline above the footer. It is informative
@@ -1305,4 +1431,189 @@
   margin: 0;
   font: 600 17px/1.2 var(--l-display, inherit);
   color: var(--text-primary);
+}
+
+/* ===================== The desktop frame (w3-setup D, 2026-12-11) =====================
+ *
+ * Next moved on every step (y = 617 to 818 at 1440x900): the card was as tall
+ * as its step. On a computer the card is now one height on every step but
+ * Welcome, min(800 px, the window less its 20 px gutters), and the footer sits
+ * at its foot. A body shorter than its slot is top-aligned (the titles line
+ * up); a step whose body is one focal object centres it in a stage (Hear it
+ * work, Ready, Coach without a model). A body taller than its slot scrolls
+ * inside the card, with a fade at its foot while there is more below. The
+ * phone (`data-mobile`) keeps its own layout: wizard-fit.spec.ts holds it.
+ */
+.onboarding-overlay:not([data-mobile]) .onboarding-card:not([data-step="welcome"]) {
+  height: min(800px, 100%);
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-body {
+  display: flex;
+  flex-direction: column;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-body > .onboarding-step {
+  flex: 1 0 auto;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-body.overflows {
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+  mask-image: linear-gradient(#000 calc(100% - 24px), transparent);
+}
+/* The right-hand slot: one box for Next and Skip. */
+.onboarding-overlay:not([data-mobile]) .onboarding-footer-slot {
+  min-width: 84px;
+}
+/* A disabled Next reads as off: no fill, a hairline, a faint label (the
+   panel, 2026-12-11; it looked like a second Skip in both themes). */
+.onboarding-overlay:not([data-mobile]) .onboarding-footer .onboarding-btn-primary:disabled {
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--border);
+  color: color-mix(in srgb, var(--text-muted, var(--text-tertiary)) 65%, transparent);
+}
+/* The focal stage: the one thing on the step, centred in what is left. */
+.onboarding-overlay:not([data-mobile]) .onboarding-focal {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-bottom: 24px;
+}
+
+/* ---- W5, tightened to fit 1440x900 (w3-setup D) ----
+   The answered question shows its two answers by name, the chosen one with
+   the instrument card's check; the input's setup is a step smaller (`compact`:
+   no subtitle, no dB scale, smaller mode cards), and a trouble panel takes
+   the place of the guidance and the gate, with Try again in its title row. */
+.onboarding-grading-choice.answered .onboarding-input-mode {
+  position: relative;
+  justify-content: center;
+  padding: 9px 40px 9px 12px;
+}
+.onboarding-grading-choice.answered .onboarding-input-mode b {
+  font-size: 18px;
+}
+.onboarding-input-mode-check {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 20px;
+  height: 20px;
+  margin-top: -10px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  color: transparent;
+}
+.onboarding-input-mode.selected .onboarding-input-mode-check {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-text);
+}
+.onboarding-input-setup.compact {
+  gap: 10px;
+  padding-top: 12px;
+}
+.onboarding-input-setup.compact .onboarding-input-mode {
+  gap: 3px;
+  padding: 10px 12px;
+  font-size: 12.5px;
+  line-height: 1.38;
+}
+.onboarding-input-setup.compact .onboarding-input-mode b {
+  font-size: 18px;
+}
+.onboarding-input-setup.compact .onboarding-input-device {
+  gap: 6px;
+}
+.onboarding-input-setup.compact .input-test-meter-ticks {
+  display: none;
+}
+.onboarding-input-trouble-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  align-self: stretch;
+}
+.onboarding-input-setup.compact .onboarding-input-trouble {
+  padding: 10px 14px 12px;
+}
+.onboarding-input-setup.compact .onboarding-input-trouble ul {
+  gap: 3px;
+}
+.onboarding-overlay .onboarding-input-retry.small {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  font-size: 15px;
+}
+
+/* ---- W6 Hear it work, as one stage (w3-setup D) ---- */
+.onboarding-hiw-drift {
+  display: flex;
+  justify-content: center;
+  min-height: 12px;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-hiw-focal {
+  align-items: center;
+  gap: 14px;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-hiw-focal .onboarding-hiw-dot {
+  width: 18px;
+  height: 18px;
+}
+:root[data-theme="ember"] .onboarding-overlay:not([data-mobile]) .onboarding-hiw-dot:not(.filled) {
+  border-color: color-mix(in srgb, var(--text-primary) 24%, transparent);
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-hiw-focal .onboarding-hiw-stage {
+  justify-content: flex-start;
+  min-height: 120px;
+  margin-top: 10px;
+  gap: 14px;
+}
+/* Start is the step's one solid button, sized like W0's and W7's. */
+.onboarding-overlay:not([data-mobile]) .onboarding-hiw-start {
+  font-size: 22px;
+  padding: 13px 36px;
+}
+
+/* ---- W4 on a build with no model: one line, then the privacy promise (w3-setup D) ---- */
+.onboarding-coach-nomodel-stage {
+  align-items: center;
+}
+.onboarding-coach-nomodel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  max-width: 440px;
+  box-sizing: border-box;
+  padding: 18px 20px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg-card);
+}
+.onboarding-coach-nomodel-line {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+  text-wrap: balance;
+  color: var(--text-primary);
+}
+
+/* ---- W7 Ready, as one stage (w3-setup D) ---- */
+.onboarding-overlay[data-mobile] .onboarding-ready-stage {
+  display: contents;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-ready-stage {
+  gap: 12px;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-ready-actions {
+  align-items: center;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-ready-actions .onboarding-btn-primary {
+  max-width: 404px;
 }

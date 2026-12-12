@@ -7,7 +7,8 @@ import { MIN_HEARD_NOTES, measureTake, withRightNotes } from "./takeMeasures";
 import { barStrip, decidingCheck, takeLine } from "./coachWords";
 import type { ScorerReport } from "./takeMeasures";
 import type { ScorerTakeGrade } from "../ipc";
-import { ALT } from "./testKit";
+import { ALT, onLadder, progress } from "./testKit";
+import { isExercisePassed, raisesCleanTempo } from "./progress";
 import type { ScorerPassResult } from "../ipc";
 import { buildTake, writtenOut } from "./take";
 
@@ -278,6 +279,21 @@ describe("the scorer's own verdict", () => {
     expect(g.cleanBpm).toBe(100);
     expect(g.passesExercise).toBe(true);
     expect(g.checks.map((c) => c.metric)).toEqual(EX.passBars.map((b) => b.metric));
+  });
+
+  it("a clean Take at a learning tempo under the ladder: graded honestly, never a pass of the Exercise (w3-attempt)", () => {
+    // The ladder starts at 80 and passes at 100; 60 is under it.
+    const eighty = onLadder([80, 90, 100, 110], 100);
+    const g = gradeTake(eighty, 60, measures({ pass: pass() }));
+    expect(g.verdict).toBe("passed");
+    expect(g.cleanBpm).toBe(60);
+    expect(g.passesExercise).toBe(false);
+    // Stored, it never lowers a faster clean tempo, and 60 alone passes nothing.
+    expect(raisesCleanTempo(90, g.cleanBpm)).toBe(false);
+    expect(raisesCleanTempo(null, g.cleanBpm)).toBe(true);
+    expect(raisesCleanTempo(55, g.cleanBpm)).toBe(true);
+    const stored = progress({ ceilings: [{ exerciseKey: `${ALT.id}/${eighty.id}`, cleanBpm: 60, lastPracticed: 0 }] });
+    expect(isExercisePassed(stored, ALT.id, eighty)).toBe(false);
   });
 
   it("does not give a clean tempo for a pass held under 8 bars", () => {

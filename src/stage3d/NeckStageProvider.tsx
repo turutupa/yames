@@ -19,8 +19,10 @@ import { NeckStageContext } from "./context";
 import { StageController, footReserve, stripHeight } from "./controller";
 import { FallbackNeck } from "./FallbackNeck";
 import { OverviewStrip } from "./OverviewStrip";
-import { getStagePrefs, noteFastProbe, noteSlowProbe, stagePrefsReady, subscribeStagePrefs, wantsFlat } from "./prefs";
-import { webgl2Available } from "./webgl";
+import { NeckGutterNames } from "./NeckGutterNames";
+import { getStagePrefs, noteFastProbe, noteSlowProbe, stagePrefsLoaded, stagePrefsReady, subscribeStagePrefs, wantsFlat } from "./prefs";
+import { webgl2Available, webglRenderer } from "./webgl";
+import { pickTier } from "./quality";
 import "./stage.css";
 
 function forcedTier(): number | null {
@@ -40,6 +42,17 @@ function reducedMotion(): boolean {
   }
 }
 
+/** The quality tier the 3D engine would pick on this GPU (`quality.ts`), without building it. */
+function gpuTier(): number {
+  return pickTier({
+    forced: forcedTier(),
+    userAgent: navigator.userAgent,
+    gpu: webglRenderer(),
+    touchPoints: navigator.maxTouchPoints,
+    screenMin: Math.min(screen.width, screen.height),
+  });
+}
+
 /** The prefs, or the defaults if the store has not answered in this long. */
 const PREFS_WAIT_MS = 1500;
 
@@ -49,6 +62,8 @@ function prefsReady(): Promise<void> {
 
 /** For tests: build the controller with other dependencies. */
 export function createStageController(): StageController {
+  // Read the prefs now, so the stage knows flat from 3D before a screen asks for the neck.
+  void stagePrefsReady();
   return new StageController({
     loadEngine: () => import("./engine/engine"),
     webgl2: () => new URLSearchParams(window.location.search).get("nogl") !== "1" && webgl2Available(),
@@ -56,7 +71,14 @@ export function createStageController(): StageController {
     forcedTier: forcedTier(),
     ready: prefsReady,
     flat: () => wantsFlat(),
-    slow: () => getStagePrefs().forceFlat || !(new URLSearchParams(window.location.search).get("nogl") !== "1" && webgl2Available()),
+    prefsKnown: () => stagePrefsLoaded(),
+    // A flat player has no engine to ask for its tier (the flat neck is the default since w3-neck): the
+    // tier their GPU would get, from its name, so a software renderer still holds the runway to 30.
+    // A 3D player's engine answers for itself, as before.
+    slow: () =>
+      getStagePrefs().forceFlat ||
+      !(new URLSearchParams(window.location.search).get("nogl") !== "1" && webgl2Available()) ||
+      (wantsFlat() && gpuTier() === 0),
     // The `?shot=` harness and the layout suite run on SwiftShader on purpose; `?probe=1` puts the
     // guard back there, which is a WebKitGTK machine exactly: a renderer whose name says nothing.
     probe: !window.__YAMES_ALLOW_SOFTWARE_GL__ || new URLSearchParams(window.location.search).get("probe") === "1",
@@ -118,6 +140,7 @@ export function NeckStageHost({ children, controllerFactory }: { children: React
                 <FallbackNeck view={snap.view} notes={snap.notes} pluck={snap.pluck} />
               </div>
             )}
+            {is3d && zoom && snap.gutter && <NeckGutterNames gutter={snap.gutter} />}
             {showStrip && sH > 0 && zoom && <OverviewStrip from={zoom.from} to={zoom.to} notes={snap.notes} height={sH} numbers={false} />}
           </div>,
           target,

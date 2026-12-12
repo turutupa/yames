@@ -73,7 +73,8 @@ describe("the help set", () => {
     expect(w("word.toolRuns")).not.toMatch(/in Sessions/);
     expect(w("screen.progress")).toMatch(/milestone/);
     expect(w("word.passMark")).toMatch(/every one it could measure/);
-    expect(w("word.benchmark")).toMatch(/counted from the day you subscribe/);
+    // w3-polish2 (#179 item 1): one word, "my Paths"; the day counted from is the day the Path was added.
+    expect(w("word.benchmark")).toMatch(/counted from the day you add the Path/);
     expect(w("word.take")).toMatch(/Songs shows which notes landed/);
     expect(w("word.countIn")).toMatch(/^In a Session/);
     expect(w("word.notFair")).toMatch(/earns no milestone/);

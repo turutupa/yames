@@ -10,6 +10,7 @@ import {
   fingerFor,
   fingering,
   nowNextNeck,
+  mutesFor,
   onsetFingers,
   readyNeck,
   SPAN_FRETS,
@@ -303,5 +304,49 @@ describe("the finger at each moment (fingering audit 2)", () => {
       const now = nowNextNeck(shape, take, i, null, false, usual, by).find((n) => n.kind === "now")!;
       expect(now.label).toBe(plan[i % 8]);
     }
+  });
+});
+
+describe("a chord change on the neck (w3-neck mocks, items 1 and 14)", () => {
+  // E minor (6:0 5:2 4:2 3:0 2:0 1:0), then A minor (5:0 4:2 3:2 2:1 1:0).
+  const em = [{ string: 6, fret: 0 }, { string: 5, fret: 2 }, { string: 4, fret: 2 }, { string: 3, fret: 0 }, { string: 2, fret: 0 }, { string: 1, fret: 0 }];
+  const am = [{ string: 5, fret: 0 }, { string: 4, fret: 2 }, { string: 3, fret: 2 }, { string: 2, fret: 1 }, { string: 1, fret: 0 }];
+  const onsets = [
+    { id: 1, tick: 0, places: em },
+    { id: 2, tick: 960, places: am },
+  ];
+  const shape = em.map((p) => ({ string: p.string as 1, fret: p.fret, kind: "aim" as const }));
+  const emFingers = new Map([["5:2", "2"], ["4:2", "3"], ["6:0", "0"], ["3:0", "0"], ["2:0", "0"], ["1:0", "0"]]);
+  const amFingers = new Map([["4:2", "2"], ["3:2", "3"], ["2:1", "1"], ["5:0", "0"], ["1:0", "0"]]);
+
+  it("draws NEXT only where something changes, and a finger that stays but changes as \"→n\" on NOW", () => {
+    const out = nowNextNeck(shape, onsets, 0, null, false, emFingers, null, amFingers);
+    const at = (s: number, f: number) => out.find((n) => n.string === s && n.fret === f);
+    // Places A minor shares with E minor stay NOW: 4:2, 1:0, and 5:0? no, E minor holds 5:2.
+    expect(at(4, 2)?.kind).toBe("now");
+    expect(at(4, 2)?.badge).toBe("2");
+    expect(at(1, 0)?.kind).toBe("now");
+    expect(at(1, 0)?.badge).toBeUndefined();
+    // New places are NEXT, with the next chord's fingers.
+    expect(at(3, 2)).toMatchObject({ kind: "next", label: "3" });
+    expect(at(2, 1)).toMatchObject({ kind: "next", label: "1" });
+    expect(at(5, 0)?.kind).toBe("next");
+    // E minor plays all six strings: nothing muted.
+    expect(out.filter((n) => n.kind === "mute")).toHaveLength(0);
+  });
+
+  it("crosses out the strings a strummed NOW does not play, and only for a strum (three strings or more)", () => {
+    const out = nowNextNeck(shape, [{ id: 2, tick: 0, places: am }], 0);
+    expect(out.filter((n) => n.kind === "mute").map((n) => n.string)).toEqual([6]);
+    expect(mutesFor([{ string: 2, fret: 5 }, { string: 3, fret: 5 }])).toEqual([]);
+    expect(mutesFor(am).map((n) => n.string)).toEqual([6]);
+  });
+
+  it("never draws a cross and a NEXT on the same open string: the next chord's open string wins", () => {
+    // A minor now (low E muted), E minor next (low E open): one marker at 6:0, the NEXT.
+    const out = nowNextNeck([], [{ id: 1, tick: 0, places: am }, { id: 2, tick: 960, places: em }], 0);
+    const at60 = out.filter((n) => n.string === 6 && n.fret === 0);
+    expect(at60).toHaveLength(1);
+    expect(at60[0].kind).toBe("next");
   });
 });

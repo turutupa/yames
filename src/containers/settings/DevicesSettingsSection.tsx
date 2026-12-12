@@ -10,6 +10,7 @@ import {
   storeSave,
 } from "../../ipc";
 import { InstrumentDropdown } from "../../components/InstrumentDropdown";
+import { ClickSoundDropdown } from "../../components/ClickSoundDropdown";
 import type { CalibrationCacheEntry } from "../../ipc";
 import { AudioOutputDropdown } from "../../components/AudioOutputDropdown";
 import { AudioInputDropdown } from "../../components/AudioInputDropdown";
@@ -58,6 +59,8 @@ export function DevicesSettingsSection({
   onOpenInputTest,
   instrument,
   setInstrument,
+  soundType,
+  onSoundType,
 }: {
   audioOutputDevices: AudioOutputDevice[];
   setAudioOutputDevices: Dispatch<SetStateAction<AudioOutputDevice[]>>;
@@ -75,6 +78,13 @@ export function DevicesSettingsSection({
    * instrument picker is not drawn.
    */
   setInstrument?: (id: string) => void;
+  /**
+   * The click's sound: the engine's own `soundType`, the same value the
+   * Metronome's chip shows (w3-setup E1). Optional for the same reason as
+   * `setInstrument`; without both the row is not drawn.
+   */
+  soundType?: string;
+  onSoundType?: (id: string) => void;
 }) {
   const { t } = useTranslation();
   // Find the selected input device object to read its channel count.
@@ -295,6 +305,25 @@ export function DevicesSettingsSection({
         )}
         </div>
       </div>
+      )}
+
+      {/* The click's sound (w3-setup E1). Under Audio Output, whose hint
+          already says "where the click plays": a player looking for the click
+          reads the row beside it. On a phone, which has no output row, it
+          follows Audio Input. Devices rather than Practice because the tools
+          (Metronome, Drill, Setlist) play the same click. */}
+      {soundType !== undefined && onSoundType && (
+        <div className="midi-device-section" id="settings-click-sound">
+          <div className="devices-field-label">
+            <label className="midi-label devices-subsection-label">{t("settings.devices.clickSound")}</label>
+            <span className="channel-picker-hint">{t("settings.devices.clickSoundHint")}</span>
+          </div>
+          <div className="devices-field-control">
+            <div className="midi-device-row">
+              <ClickSoundDropdown value={soundType} onChange={onSoundType} />
+            </div>
+          </div>
+        </div>
       )}
 
       {/* No MIDI on a phone: midir has no Android backend. */}

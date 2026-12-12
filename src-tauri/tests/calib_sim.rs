@@ -16,7 +16,9 @@
 //! time): the same window (`tempo_aware_window_ms`), the same 16-note
 //! running median seeded with sixteen copies of the cache, the nearest grid
 //! point to the note, one note a point, and the loop's deadline (a note
-//! stamped more than `window + 30 ms` after its tick is too late for it).
+//! stamped more than `window + 30 ms` after its tick is too late for it,
+//! and since card #158 the pairing's wait on top, from the cache's figure
+//! the session started with: `timing::held_tick_extra_wait_ns`).
 //! What the model does NOT have: the rhythm inference. The grid it scores is
 //! the grid the player plays, from the first note of a stretch (in the app a
 //! lock takes eight notes and can be wrong); the four-beat grace and the
@@ -48,7 +50,7 @@ use yames_lib::score::{
     match_attempt_calibrated, BeatMap, CalibrationPolicy, ExpectedOnset, PlayedOnset, ScoreSchedule,
 };
 use yames_lib::session_log::Xorshift64;
-use yames_lib::timing::tempo_aware_window_ms;
+use yames_lib::timing::{held_tick_extra_wait_ns, tempo_aware_window_ms};
 
 /// A bar that is checked after the table is out, so that a run that misses
 /// it still shows its numbers.
@@ -262,7 +264,15 @@ fn play(
                 let from_start_ms = stamp_ms - start_ms;
                 let point = ((from_start_ms - calibration_ms) / step_ms).round() as i64;
                 let raw_ms = from_start_ms - point as f64 * step_ms;
-                if (raw_ms - calibration_ms).abs() >= window_ms || raw_ms > tempo_aware_window_ms(quarter_ms) + 30.0 || last_point == Some(point) {
+                // The pairing's wait (card #158): the stored figure's, or the
+                // running calibration's + 20 where that is lower, once it is
+                // made of sixteen real notes.
+                let extra_ms =
+                    held_tick_extra_wait_ns(seed_ms, (outcome.matched >= 16).then_some(calibration_ms)) as f64 / 1e6;
+                if (raw_ms - calibration_ms).abs() >= window_ms
+                    || raw_ms > tempo_aware_window_ms(quarter_ms) + 30.0 + extra_ms
+                    || last_point == Some(point)
+                {
                     continue;
                 }
                 last_point = Some(point);

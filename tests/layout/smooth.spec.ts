@@ -1,6 +1,10 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot, MOBILE_URL } from "./fits";
+import { openShot, MOBILE_URL, optInNeck3d } from "./fits";
 import { installPerf, samplePerf, type PerfSample } from "./perf";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in,
+// except where a title says "[default]": the picture a player who never chose gets (final panel T3).
+test.beforeEach(({ page }, info) => (info.title.includes("[default]") ? undefined : optInNeck3d(page)));
 
 /**
  * Smoothness, held (the pass of 2026-11-19; the survey behind it is
@@ -184,6 +188,9 @@ async function playANote(page: Page) {
 
 const TAKES: Array<{ scene: string; phone?: boolean; what: string; neck?: NeckRun }> = [
   ...neckRuns.map((neck) => ({ scene: "session-playing", what: neck === "player-software" ? "the neck, flat" : "the neck", neck })),
+  // The default picture, no opt-in (w3-neck): the Runway, and the Neck view's flat neck.
+  { scene: "session-runway-playing", what: "the runway [default]" },
+  { scene: "session-playing", what: "the neck flat, never opted in [default]", neck: "player-software" },
   { scene: "session-runway-playing", what: "the runway" },
   { scene: "session-playing-tab", what: "the tab" },
   { scene: "phone-session-playing", phone: true, what: "the tab, on a phone" },
@@ -285,6 +292,9 @@ for (const scene of ["coach-take-order", "coach-take-order-runway", "coach-next-
     expect(s.renders.TakeOrder ?? 0, `TakeOrder rendered in ${s.commits} commits`).toBe(0);
     expect(s.renders.CoachNote ?? 0, `CoachNote rendered in ${s.commits} commits`).toBe(0);
     expect(s.renders.CoachLine ?? 0, `CoachLine rendered in ${s.commits} commits`).toBe(0);
+    // w3-attempt v3 item 9: the transport cluster (memo, primitive props) holds still while the Take runs.
+    const cluster = rendersOf(s, "TransportCluster");
+    expect(cluster, `TransportCluster rendered ${cluster} times in ${s.commits} commits`).toBe(0);
   });
 }
 
@@ -306,6 +316,9 @@ test("coach-loop: a loop running holds a Take's rules, and the coach's note neve
   expect(strip, `OverviewStrip rendered ${strip} times in ${s.commits} commits`).toBeLessThanOrEqual(Math.ceil(s.commits * 0.75));
   expect(s.renders.CoachNote ?? 0, `CoachNote rendered in ${s.commits} commits`).toBe(0);
   expect(s.renders.CoachLine ?? 0, `CoachLine rendered in ${s.commits} commits`).toBe(0);
+  // w3-attempt v3 item 9: the loop's cluster holds still too.
+  const cluster = rendersOf(s, "TransportCluster");
+  expect(cluster, `TransportCluster rendered ${cluster} times in ${s.commits} commits`).toBe(0);
 });
 
 /*

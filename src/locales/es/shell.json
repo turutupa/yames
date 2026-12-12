@@ -47,7 +47,6 @@
     "delete": "Eliminar",
     "newPreset": "Nuevo preajuste",
     "newDrill": "Nuevo ejercicio",
-    "unsaved": "Sin guardar",
     "titleSongs": "Canciones"
   },
   "emptyStates": {
@@ -79,7 +78,9 @@
     "listenHintSongs": "Actívalo para que el entrenador escuche cómo tocas aquí. Usa tu entrada de audio hasta que lo apagues o salgas de Canciones.",
     "countIn": "Cuenta de entrada",
     "backToStart": "Volver al principio",
-    "setUpInput": "Configurar entrada"
+    "setUpInput": "Configurar entrada",
+    "inputDone": "Listo",
+    "inputNamed": "Entrada: {{name}}"
   },
   "rail": {
     "label": "Modos y biblioteca",

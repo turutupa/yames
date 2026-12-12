@@ -43,7 +43,8 @@ for (const size of [WIDE, NARROW]) {
     await openShot(page, "today-first", size, "ember", { lng: "en" });
     await page.getByTestId("today-start").click();
     await page.getByTestId("practice-view-runway").click();
-    await expect(page.getByTestId("practice-tempo")).toContainText("50");
+    // The warm-up's tempo is the cluster's stepper (w3-attempt: one tempo on a timed step).
+    await expect(page.getByTestId("session-tempo-stepper")).toContainText("50");
     const now = await page.evaluate(() => Date.now());
     await page.clock.pauseAt(now + 1000);
     const beatMs = 60_000 / 50;
@@ -110,7 +111,18 @@ for (const [scene, sizes] of SCENES) {
       await expect(page.locator('[data-testid="session-big"]')).toBeVisible();
       await insideViewport(page, '[data-testid="session-big"]', `${scene} at ${size.width}px`, size);
       const runwayShown = scene === "session-runway-playing" || scene === "session-runway-phone";
-      const neckShown = scene === "session-runway-ready" || scene === "session-runway-theory";
+      const neckShown = scene === "session-runway-ready";
+      // A theory Take has no runway (w3-neck): with the Runway chosen it is the
+      // ordinary Neck view, and the switch says so.
+      if (scene === "session-runway-theory") {
+        await expect(page.getByTestId("practice-neck"), "the Neck view's neck").toBeVisible();
+        const neck = await page.getByTestId("practice-neck").boundingBox();
+        expect(neck!.height).toBeGreaterThan(150);
+        await expect(page.locator('[data-testid="runway"]'), "no runway on a theory Take").toHaveCount(0);
+        await expect(page.locator("[data-runway-neck]")).toHaveCount(0);
+        await expect(page.getByTestId("practice-view-neck")).toHaveAttribute("aria-checked", "true");
+        await expect(page.getByTestId("practice-view-runway")).toHaveAttribute("aria-disabled", "true");
+      }
       if (runwayShown) {
         const lane = await page.locator('[data-testid="runway"]').boundingBox();
         expect(lane, "the runway is on the screen").not.toBeNull();
@@ -169,18 +181,27 @@ test("the lane moves while a Take runs, and stops when it ends", async ({ page }
   expect(late, "judged notes still ahead of the hit line").toBe(0);
   expect(await page.locator(".runway-note[data-state]").count()).toBeGreaterThan(0);
 
+  // Stop: a practice try since w3-attempt, back on the Take's ready screen
+  // (no result page), and the lane is still.
   await page.locator('[data-testid="session-big"]').click();
-  await expect(page.locator('[data-testid="session-take"]')).toHaveCount(0, { timeout: 15_000 });
+  await expect(page.locator('[data-testid="session-take"]')).toHaveAttribute("data-phase", "ready", { timeout: 15_000 });
+  await expect(page.locator('[data-testid="runway-strip"]')).toHaveCount(0);
   const f0 = await page.evaluate(() => window.__RUNWAY_FRAMES__ ?? 0);
   await page.waitForTimeout(600);
   expect(await page.evaluate(() => window.__RUNWAY_FRAMES__ ?? 0), "frames after the Take").toBe(f0);
 });
 
 test("the Take remembers the view it was played in", async ({ page }) => {
-  await openShot(page, "session-runway-playing", WIDE);
+  // A Take played to its end is the one kept (w3-attempt: a stopped one is a
+  // practice try, not saved): started from the Runway's ready screen, the
+  // harness's beats paced so its bars pass in a few seconds.
+  await openShot(page, "session-runway-ready", WIDE);
   const before = await page.evaluate(
     () => (window as unknown as { __SHOT_PATHS__: { takes: unknown[] } }).__SHOT_PATHS__.takes.length,
   );
+  await page.evaluate(() => {
+    (window as unknown as { __SHOT_TAKE_PACE_MS__?: number }).__SHOT_TAKE_PACE_MS__ = 40;
+  });
   await page.locator('[data-testid="session-big"]').click();
   await page.waitForFunction(
     (n) => (window as unknown as { __SHOT_PATHS__: { takes: unknown[] } }).__SHOT_PATHS__.takes.length > n,

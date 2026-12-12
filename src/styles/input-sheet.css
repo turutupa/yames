@@ -1,0 +1,265 @@
+/* ===================== The header's input sheet (w3-setup F1, 2026-12-11) =====================
+ *
+ * A short sheet over the page with the wizard's input setup in it
+ * (`InputSetupBody`): a centred dialog on a computer, a bottom sheet on a
+ * phone. It wears the wizard card's look and the learning side's faces, so
+ * it sets the same local `--l-*` names the wizard's overlay does
+ * (onboarding.css) and repeats the few rules the wizard scopes to its overlay.
+ * Sizes are the mocks' (fw-shots/w3-setup/mocks/f-input-*.png, NOTES-EF.md).
+ */
+.input-sheet-scrim {
+  --l-bg: var(--bg-solid, #0e0906);
+  --l-panel-solid: color-mix(in srgb, var(--bg-card-solid, #1d150e) 40%, var(--l-bg));
+  --l-ink: var(--text-primary, #fbf5ea);
+  --l-quiet: var(--text-secondary, #c9bba6);
+  --l-line: color-mix(in srgb, var(--l-ink) 13%, transparent);
+  --l-tone: var(--feedback-perfect, #4ee08a);
+  --l-display: var(--font-display, "Barlow Condensed", "Arial Narrow", system-ui, sans-serif);
+  --l-serif: var(--font-heading, Fraunces, Georgia, "Times New Roman", serif);
+  --l-body: var(--font-body, Inter, system-ui, -apple-system, "Segoe UI", sans-serif);
+  --bg-tertiary: transparent;
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--l-bg) 72%, transparent);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: onboarding-fade-in 160ms ease-out;
+}
+:root[data-theme-group="light"] .input-sheet-scrim {
+  background: rgba(44, 36, 22, 0.38);
+}
+
+.input-sheet {
+  display: flex;
+  flex-direction: column;
+  width: 520px;
+  max-width: 100%;
+  max-height: calc(100vh - 48px);
+  border-radius: 18px;
+  border: 1px solid var(--l-line);
+  background: var(--l-panel-solid);
+  color: var(--l-ink);
+  font-family: var(--l-body);
+  box-shadow:
+    0 1px 0 color-mix(in srgb, var(--l-ink) 5%, transparent) inset,
+    0 24px 64px rgba(0, 0, 0, 0.35);
+  outline: none;
+}
+.input-sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px 16px;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.input-sheet-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+.input-sheet-title {
+  flex: 1;
+  margin: 0;
+  font: var(--heading-weight, 500) calc(26px * var(--heading-scale, 1)) / 1.08 var(--l-serif);
+  letter-spacing: calc(-0.015em * var(--heading-tracking, 1));
+  color: var(--text-primary);
+}
+.input-sheet-close {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin: -4px -6px 0 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .input-sheet-close:hover {
+    background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  }
+}
+
+/* The wizard's setup, inside the sheet: no rule above it, the sheet's gap. */
+.input-sheet .onboarding-input-setup {
+  gap: 14px;
+  padding-top: 0;
+  border-top: 0;
+}
+.input-sheet .onboarding-input-setup > .onboarding-step-subtitle {
+  margin-top: -6px;
+  text-align: left;
+}
+.input-sheet .onboarding-input-mode {
+  padding: 11px 13px;
+  font-size: 13px;
+}
+.input-sheet .onboarding-input-label {
+  font: 600 13px/1.1 var(--l-display);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--l-quiet);
+}
+.input-sheet .onboarding-input-gate.proven {
+  color: var(--l-tone);
+}
+.input-sheet .onboarding-input-gate.proven .onboarding-input-gate-dot {
+  background: var(--l-tone);
+}
+.input-sheet .onboarding-btn {
+  font: 600 15px/1.1 var(--l-display);
+  letter-spacing: 0.04em;
+  border-radius: 10px;
+}
+.input-sheet .onboarding-input-retry {
+  margin-top: 2px;
+  padding: 8px 16px;
+}
+.input-sheet-gradeoff {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--text-primary) 5%, transparent);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.input-sheet-foot {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 24px 16px;
+  border-top: 1px solid var(--border);
+}
+.input-sheet-settings {
+  margin-right: auto;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 13px;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--text-secondary) 45%, transparent);
+  cursor: pointer;
+}
+.input-sheet-done {
+  border: 0;
+  border-radius: 10px;
+  padding: 10px 26px;
+  font: 600 17px/1.1 var(--l-display);
+  letter-spacing: 0.04em;
+  background: var(--btn-fill);
+  color: var(--btn-fill-ink);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .input-sheet-done:hover {
+    background: var(--btn-fill-hover);
+  }
+}
+.input-sheet :is(button, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 3px;
+}
+.input-sheet .onboarding-input-mode:focus-visible {
+  outline-offset: -4px;
+}
+
+/* The phone: a bottom sheet with a grab bar, thumb-sized targets. */
+.input-sheet-scrim[data-mobile] {
+  align-items: flex-end;
+  padding: 0;
+}
+.input-sheet.bottom {
+  width: 100%;
+  max-height: calc(100vh - 40px);
+  border-radius: 18px 18px 0 0;
+  border-bottom: 0;
+  padding-bottom: var(--safe-bottom, 0px);
+}
+.input-sheet-grab {
+  flex: none;
+  width: 40px;
+  height: 4px;
+  margin: 8px auto 0;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--text-primary) 28%, transparent);
+}
+.input-sheet.bottom .input-sheet-body {
+  gap: 12px;
+  padding: 10px 16px 12px;
+}
+.input-sheet.bottom .input-sheet-title {
+  font-size: calc(24px * var(--heading-scale, 1));
+}
+.input-sheet.bottom .input-sheet-close {
+  width: 44px;
+  height: 44px;
+  margin: -10px -10px 0 0;
+}
+.input-sheet.bottom .onboarding-input-setup {
+  gap: 12px;
+}
+.input-sheet.bottom .onboarding-input-modes {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.input-sheet.bottom .onboarding-input-mode {
+  padding: 9px 12px;
+  font-size: 12.5px;
+}
+.input-sheet.bottom .onboarding-input-mode b {
+  font-size: 18px;
+}
+.input-sheet.bottom .onboarding-input-trouble {
+  padding: 10px 12px;
+  font-size: 12.5px;
+}
+.input-sheet.bottom .onboarding-input-retry {
+  min-height: 44px;
+}
+.input-sheet.bottom .input-sheet-foot {
+  padding: 10px 16px 14px;
+}
+.input-sheet.bottom .input-sheet-done {
+  min-height: 48px;
+  padding: 0 28px;
+}
+
+/* The 32-inch screen: one step up (the mocks' 2560: 600 wide, a size larger). */
+@media (min-width: 1700px) and (min-height: 1000px) {
+  .input-sheet:not(.bottom) {
+    width: 600px;
+  }
+  .input-sheet:not(.bottom) .input-sheet-title {
+    font-size: calc(30px * var(--heading-scale, 1));
+  }
+  .input-sheet:not(.bottom) :is(.onboarding-step-subtitle, .onboarding-input-gate, .onboarding-input-trouble, .input-sheet-gradeoff, .onboarding-input-mode) {
+    font-size: 14px;
+  }
+  .input-sheet:not(.bottom) .onboarding-input-mode b {
+    font-size: 22px;
+  }
+  .input-sheet:not(.bottom) .input-sheet-settings {
+    font-size: 14px;
+  }
+  .input-sheet:not(.bottom) .input-sheet-done {
+    font-size: 19px;
+    padding: 11px 30px;
+  }
+}

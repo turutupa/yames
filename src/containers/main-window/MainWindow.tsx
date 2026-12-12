@@ -4,6 +4,8 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
 import { useDrag } from "../../hooks/useDrag";
+import { useUiZoomKeys } from "../../settings/uiZoom";
+import { ZoomToast } from "../../settings/ZoomToast";
 import {
   formatGamepadButton,
   useGamepad,
@@ -78,6 +80,7 @@ import "../../styles/transitions.css";
 import "../../styles/evaluation.css";
 import type { BrainTier, InstrumentId, ModelTier, Preset, Setlist, Subdivision } from "../../types";
 import { OnboardingWizard } from "../onboarding/OnboardingWizard";
+import { InputSetupSheet } from "./InputSetupSheet";
 import type { WizardCoachEnv, WizardEvaluationEnv, WizardLearningEnv } from "../onboarding/WizardContext";
 import { FinishSetupChip } from "../onboarding/FinishSetupChip";
 import { useOnboarding } from "../onboarding/useOnboarding";
@@ -115,6 +118,7 @@ import type { MainView } from "./MainHeader";
 import { TitleBar } from "../../components/TitleBar";
 import { Rail } from "./Rail";
 import { MobileTabBar } from "./MobileTabBar";
+import { inputChipName } from "./inputChipName";
 import { Sheet } from "../../components/Sheet";
 import { Transport } from "./Transport";
 import { ViewTransition } from "../../components/ViewTransition";
@@ -156,6 +160,7 @@ import { useSongsSession } from "./hooks/useSongsSession";
 import { isLearnTab, isPlayTab, sessionIsTheView, type PlayTab } from "./hooks/useTabRouting";
 import { useSessionRun } from "../session/hooks/useSessionRun";
 import { startSessionInput } from "../../session/inputStart";
+import { startAfterWizard } from "./startAfterWizard";
 import { useSessionPedal } from "../session/hooks/useSessionPedal";
 import { TodayView } from "../session/TodayView";
 import { ChosenTodayParts } from "../session/ChosenTodayParts";
@@ -254,6 +259,9 @@ const JAM_PREVIEW_CORNERS: readonly PreviewCorner[] = ["bottomLeft", "bottomRigh
 
 /** Onboarding preview click: soft, slow, and the tempo W7 hands over at. */
 
+/** A phone's stand-in for the desktop install: it has no desktop updater. */
+const noUpdate = (): Promise<void> => Promise.resolve();
+
 export function MainWindow() {
   const { t, i18n } = useTranslation();
   // A phone has one fullscreen webview, so there is nothing to keep on top
@@ -263,6 +271,8 @@ export function MainWindow() {
   // constant, so the hook order never varies at runtime — see platform.ts.
   // The window has no drag regions on a phone; it is the whole screen.
   if (!IS_MOBILE) useDrag();
+  // Ctrl/⌘ +, −, 0 and Ctrl+wheel zoom the whole window (settings/uiZoom.ts).
+  if (!IS_MOBILE) useUiZoomKeys();
   const { state, currentBeat } = useMetronome();
   // Practice Coach model + voice state (must come before useEvaluation so
   // coachMode is available when wiring the startEvaluation IPC call).
@@ -1313,8 +1323,17 @@ export function MainWindow() {
     latestVersion,
     updateStatus,
     setUpdateStatus,
+    updateCheckError,
     doUpdateCheck,
+    betaUpdates,
+    betaUpdatesKnown,
+    setBetaUpdates,
   } = useAppUpdates();
+  // The install reads the feed the player chose ("Get beta updates", #156).
+  // The `? … :` form folds away on a phone, which has no desktop updater.
+  const installUpdate = IS_MOBILE
+    ? noUpdate
+    : useCallback(() => downloadAndInstallUpdate(betaUpdates), [betaUpdates]);
 
   // "Version 1.3.0 is out" — the website's phone build only (M11). A store
   // keeps its own apps current and refuses an app that points at its own
@@ -1332,7 +1351,11 @@ export function MainWindow() {
   // in a stable build, as the newer-version hook does.
   const androidBeta =
     IS_BETA && IS_MOBILE
-      ? useAndroidBetaUpdate({ appVersion, isPlaying: state.isPlaying })
+      ? useAndroidBetaUpdate({
+          appVersion,
+          isPlaying: state.isPlaying,
+          enabled: betaUpdatesKnown ? betaUpdates : null,
+        })
       : NO_ANDROID_BETA;
   // Test builds: send finished recording sessions to the tester's computer
   // when they turned that on (card #123, `src/settings/testInbox.ts`).
@@ -1346,11 +1369,14 @@ export function MainWindow() {
     : updateStatus === "downloading";
   const betaPrompt = IS_BETA
     ? useBetaPrompt({
+        // "Test build X is ready" is about the test feed: not said of a
+        // stable release once the player turned beta updates off.
         available:
           betaBusy ||
-          (IS_MOBILE
-            ? androidBeta.status === "available" || androidBeta.status === "needs-permission"
-            : updateStatus === "available"),
+          (betaUpdates &&
+            (IS_MOBILE
+              ? androidBeta.status === "available" || androidBeta.status === "needs-permission"
+              : updateStatus === "available")),
         isPlaying: state.isPlaying,
       })
     : NO_BETA_PROMPT;
@@ -1362,8 +1388,8 @@ export function MainWindow() {
     setUpdateStatus("downloading");
     // The updater exits the app and NSIS (passive) relaunches it; a failure
     // lands in the Settings banner, which says why.
-    downloadAndInstallUpdate().catch(() => setUpdateStatus("failed"));
-  }, [androidBeta, setUpdateStatus]);
+    installUpdate().catch(() => setUpdateStatus("failed"));
+  }, [androidBeta, setUpdateStatus, installUpdate]);
 
   // Motion gate (O8): the OS `prefers-reduced-motion` setting OR the app's own
   // `viewTransitions === "off"`. One value, passed to every animated overlay,
@@ -1576,6 +1602,12 @@ export function MainWindow() {
     ],
   );
 
+  // The header's input chip opens a short sheet with the wizard's input setup
+  // (w3-setup F1), fed the same narrowed evaluation hook as the wizard.
+  const [inputSheetOpen, setInputSheetOpen] = useState(false);
+  const openInputSheet = useCallback(() => setInputSheetOpen(true), []);
+  const closeInputSheet = useCallback(() => setInputSheetOpen(false), []);
+
   // The voice question W4 leaves open, asked when the voices actually land.
   const voicePrompt = IS_MOBILE ? null : useVoicePrompt();
   const openVoiceSettings = useCallback(() => {
@@ -1611,8 +1643,11 @@ export function MainWindow() {
   // "Run setup again" from Settings: a run closed early (Esc on its welcome
   // screen) goes back to Settings rather than to the tab behind it (P1-6).
   const wizardFromSettingsRef = useRef(false);
+  // W7's "Start my Session" (desktop; w3-setup D): the first Session starts
+  // once the wizard has closed onto Today (the effect below).
+  const [startAfterWizardOn, setStartAfterWizard] = useState(false);
   const handleWizardFinish = useCallback(
-    (outcome: "completed" | "skipped" | "closed") => {
+    (outcome: "completed" | "skipped" | "closed", then?: "session") => {
       const fromSettings = wizardFromSettingsRef.current;
       wizardFromSettingsRef.current = false;
       void stopSoftClick().then(() => {
@@ -1639,6 +1674,7 @@ export function MainWindow() {
         // early stays where it was.
         if (outcome === "completed") {
           setBpm(SOFT_CLICK_BPM);
+          if (then === "session") setStartAfterWizard(true);
           setView("today");
         } else if (outcome === "skipped") {
           setView("beat");
@@ -1649,6 +1685,15 @@ export function MainWindow() {
     },
     [stopSoftClick, applyInstrument, setView],
   );
+  // The first Session, started where Today's own Start would start it. If
+  // there is no plan, or the run holds it (`startToday` says "held"), the
+  // player is simply on Today with its Start button.
+  useEffect(() => {
+    const next = startAfterWizard(startAfterWizardOn, view, sessionRun.run.phase, sessionRun.plan.steps.length);
+    if (next.clear) setStartAfterWizard(false);
+    if (!next.start) return;
+    sessionRun.actions.startToday();
+  }, [startAfterWizardOn, view, sessionRun.run.phase, sessionRun.plan, sessionRun.actions]);
 
   // Tab switching and settings are handled by the unified dispatcher via keyBindings
   const soundDropdownRef = useRef<HTMLDivElement>(null);
@@ -2213,12 +2258,9 @@ export function MainWindow() {
     active: view === "session",
     midiBindings: midi.bindings,
     keyBinding: keyBindings["session-pedal"],
-    onGesture: (gesture) => {
-      // Tap: the next thing (a running warm-up: pause). Hold: again (UX audit SES-1).
-      if (gesture === "tap") sessionRun.actions.goKey();
-      else if (gesture === "double") sessionRun.actions.slower();
-      else sessionRun.actions.restart();
-    },
+    // Tap: the next thing (a running warm-up: pause), double: slower, hold: again
+    // (UX audit SES-1). While a Take runs: tap restarts it, hold stops it (w3-attempt).
+    onGesture: (gesture) => sessionRun.actions.pedal(gesture),
   });
   pedalPress.current = sessionPedal.press;
 
@@ -2560,6 +2602,10 @@ export function MainWindow() {
         />
       )}
 
+      {/* "80% · Ctrl 0 back to 100%" after a zoom by the keys or the wheel
+          (settings/ZoomToast.tsx); under the tour offer when that is up. */}
+      {!IS_MOBILE && <ZoomToast />}
+
       {/* W4 left the voice unchosen on purpose; the download that finished is
           what makes the question answerable (O4). Never over the wizard or
           over the Settings page it points at. */}
@@ -2713,8 +2759,12 @@ export function MainWindow() {
           /* On the pages that plan graded work, the input chip is also the way
              to set it up while it is off (UX audit TODAY-10). */
           onSetUpInput={
-            view === "today" || view === "paths" || view === "progress" ? openAudioSettings : undefined
+            // A short input sheet over the page (w3-setup F1), not Settings
+            // scrolled to Devices in a 6,500 px page.
+            view === "today" || view === "paths" || view === "progress" ? openInputSheet : undefined
           }
+          inputName={inputChipName(evaluation.devices, evaluation.selectedDevice)}
+          inputListed={evaluation.devicesListed}
           /* W36 item 2 — on Songs the bar carries the song, and the click's
              sound picker is not part of it: over a file that brings its own
              band the click starts off, and what it sounds like when it is on
@@ -2722,7 +2772,8 @@ export function MainWindow() {
              shell's question, so it is answered here. */
           inputChip={!(sessionRun.grading === "off" && isLearnTab(view))}
           levelMeter={sessionRun.grading !== "off"}
-          soundPicker={view !== "songs" && !isLearnTab(view)}
+          /* w3-polish sound-chip: only the Metronome and Drill play the click. */
+          soundPicker={view === "beat" || view === "drill"}
           modeBar={view === "songs"}
           soundOpen={soundOpen}
           setSoundOpen={setSoundOpen}
@@ -2744,6 +2795,9 @@ export function MainWindow() {
           onOpenHelp={help?.openMenu}
           // The phone's way into Ask: a labelled 44 px button (DESIGN 3.2).
           onAsk={IS_MOBILE ? () => ask.panel.toggle() : undefined}
+          // w3-polish2 item 7: on a phone the tool's library and Zen are in "⋯".
+          onToggleLibrary={IS_MOBILE && isPlayTab(view) ? () => setSidebarOpen((o) => !o) : undefined}
+          onZen={IS_MOBILE && isPlayTab(view) ? () => setIsFullscreen(true) : undefined}
         />
         )}
 
@@ -3066,14 +3120,16 @@ export function MainWindow() {
           <SettingsView
             updateStatus={updateStatus}
             setUpdateStatus={setUpdateStatus}
+            updateCheckError={updateCheckError}
             latestVersion={latestVersion}
             appVersion={appVersion}
             newerVersion={newerVersion}
             androidBeta={androidBeta}
             doUpdateCheck={doUpdateCheck}
-            downloadAndInstallUpdate={
-              IS_MOBILE ? undefined : downloadAndInstallUpdate
-            }
+            downloadAndInstallUpdate={IS_MOBILE ? undefined : installUpdate}
+            betaUpdates={betaUpdates}
+            betaUpdatesKnown={betaUpdatesKnown}
+            setBetaUpdates={setBetaUpdates}
             autoCheckUpdates={autoCheckUpdates}
             setAutoCheckUpdates={setAutoCheckUpdates}
             alwaysOnTop={state.alwaysOnTop}
@@ -3146,6 +3202,12 @@ export function MainWindow() {
             voiceDiagnostics={coach.voiceDiagnostics}
             instrument={instrument}
             setInstrument={pickInstrumentInSettings}
+            // The engine keeps and saves it (set_sound_type), as for the
+            // Metronome's chip: one value, not a separate default.
+            soundType={state.soundType}
+            onSoundType={(id) => {
+              setSoundType(id).catch(() => {});
+            }}
             jamCues={jamCues}
             setJamCues={setJamCues}
             jamHear={jamHear}
@@ -3311,9 +3373,6 @@ export function MainWindow() {
           view={view}
           setView={navigate}
           prevTab={prevTab}
-          libraryOpen={sidebarOpen}
-          onToggleLibrary={() => setSidebarOpen((o) => !o)}
-          onZen={() => setIsFullscreen(true)}
         />
       )}
 
@@ -3488,6 +3547,15 @@ export function MainWindow() {
       evaluationActive={evaluation.enabled}
       inputChannel={evaluation.selectedChannel}
       onChannelChange={(ch) => evaluation.selectChannel(ch)}
+    />
+    <InputSetupSheet
+      open={inputSheetOpen}
+      onClose={closeInputSheet}
+      evaluation={wizardEvaluation}
+      instrument={instrument}
+      instrumentChosen={instrumentChosen}
+      grading={sessionRun.grading}
+      onOpenAudioSettings={openAudioSettings}
     />
     <OnboardingWizard
       state={onboarding.state}

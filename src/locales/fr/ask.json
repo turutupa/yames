@@ -392,6 +392,12 @@
         "cleanNone": "Tu n'as pas encore de tempo propre sur cet exercice.",
         "cleanNotFair": "Les prises que tu as marquées comme non équitables n'y comptent pas.",
         "cleanMine": "Tes propres exercices ne sont pas dans un parcours, donc je ne cite pas de tempo propre pour eux."
+      },
+      "pointer": {
+        "lead": "Le plus proche dans tes parcours :",
+        "also": "Aussi :",
+        "openStep": "Ouvrir cette étape",
+        "openPath": "Ouvrir ce parcours"
       }
     },
     "source": {

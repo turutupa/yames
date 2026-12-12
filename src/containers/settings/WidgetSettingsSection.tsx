@@ -41,13 +41,16 @@ export function WidgetSettingsSection({
       </div>
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.widget.alwaysOnTop")}</label>
+          <label id="setting-widget-on-top-label">{t("settings.widget.alwaysOnTop")}</label>
           <span className="setting-hint">
             {t("settings.widget.alwaysOnTopHint")}
           </span>
         </div>
         <button
           className={`toggle-btn setting-switch ${widgetAlwaysOnTop ? "active" : ""}`}
+          role="switch"
+          aria-checked={widgetAlwaysOnTop}
+          aria-labelledby="setting-widget-on-top-label"
           onClick={() => setWidgetAlwaysOnTop(!widgetAlwaysOnTop)}
         >
           <SwitchFace label={widgetAlwaysOnTop ? t("common.on") : t("common.off")} />

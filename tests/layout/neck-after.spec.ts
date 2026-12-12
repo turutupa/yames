@@ -1,5 +1,8 @@
 import { test, expect, type Page } from "@playwright/test";
-import { openShot } from "./fits";
+import { openShot, optInNeck3d } from "./fits";
+
+// About the 3D neck, which a player opts in to since w3-neck ("Realistic neck"): this spec opts in.
+test.beforeEach(({ page }) => optInNeck3d(page));
 
 /*
  * The neck on a ready screen that comes after another screen (e2e finding 5,

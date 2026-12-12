@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "Başlamak üzere",
-    "rampStep": "Adım {{step}}",
+    "rampStep": "Tempo {{step}}",
+    "rampStepOf": "Tempo {{step}}/{{total}}",
     "fullscreen": "Tam Ekran",
     "exit": "Zen'den çık",
     "exitHint": "Çıkmak için çift tıkla veya Esc'ye bas",

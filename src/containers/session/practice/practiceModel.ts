@@ -27,6 +27,7 @@ import type { BeatPosition } from "../../../songs/position";
 import type { TakePlan } from "../../../session/take";
 import { TICKS_PER_QUARTER } from "../../../songs/types";
 import type { RunwayModel } from "../highway/runwayModel";
+import { isStrum } from "../tabstrip/tabStripModel";
 
 type Place = { string: number; fret: number };
 type Onsets = RunwayModel["onsets"];
@@ -63,8 +64,10 @@ export function nowNextNeck(
   fingers: ReadonlyMap<string, string> | null = null,
   /** The fingers an onset is played with, where they differ from the place's usual one (`onsetFingers`). */
   byOnset: readonly (ReadonlyMap<string, string> | undefined)[] | null = null,
+  /** The next onset's own fingers where it is another chord (its bar's shape): a finger that stays but changes gets "→n". */
+  nextFingers: ReadonlyMap<string, string> | null = null,
 ): NeckNote[] {
-  const kinds = new Map<string, { kind: NeckKind; label?: string }>();
+  const kinds = new Map<string, { kind: NeckKind; label?: string; badge?: string }>();
   const put = (places: readonly Place[] | undefined, kind: NeckKind, label?: (p: Place) => string | undefined) => {
     for (const p of places ?? []) {
       const k = key(p);
@@ -74,7 +77,20 @@ export function nowNextNeck(
   // The finger used at that moment: on a one-string run one fret can take two fingers.
   const fingerAt = (i: number) => (p: Place) => byOnset?.[i]?.get(key(p)) ?? fingers?.get(key(p));
   put(onsets[index]?.places, "now", fingerAt(index));
-  put(onsets[index + 1]?.places, "next", fingerAt(index + 1));
+  // NEXT is drawn only where something changes (w3-neck mocks, item 1): a
+  // place NOW already holds stays NOW, and where the next chord holds it with
+  // another finger, NOW carries that finger as "→n".
+  const nextFinger = (p: Place) => byOnset?.[index + 1]?.get(key(p)) ?? nextFingers?.get(key(p)) ?? fingers?.get(key(p));
+  for (const p of onsets[index + 1]?.places ?? []) {
+    const k = key(p);
+    const held = kinds.get(k);
+    if (!held) {
+      kinds.set(k, { kind: "next", label: nextFinger(p) });
+      continue;
+    }
+    const f = nextFinger(p);
+    if (held.kind === "now" && f && held.label && f !== held.label && f !== "0") held.badge = f;
+  }
   if (verdicts) {
     for (let i = index - 1; i >= Math.max(0, index - PLAYED_SHOWN); i--) {
       const kind = verdicts.get(onsets[i].id);
@@ -84,7 +100,7 @@ export function nowNextNeck(
   }
   const out: NeckNote[] = shape.map((n) => {
     const hit = kinds.get(key(n));
-    if (hit) return { ...n, kind: hit.kind, label: hit.label };
+    if (hit) return { ...n, kind: hit.kind, label: hit.label, ...(hit.badge ? { badge: hit.badge } : {}) };
     const label = fingers?.get(key(n)) ?? (theory ? n.label : undefined);
     return { ...n, kind: "box", label, ...(shiftAt(fingers, key(n)) ? { shift: true } : {}) };
   });
@@ -93,8 +109,22 @@ export function nowNextNeck(
   for (const [k, v] of kinds) {
     if (seen.has(k) || (v.kind !== "now" && v.kind !== "next")) continue;
     const [s, f] = k.split(":").map(Number);
-    if (s >= 1 && s <= 6) out.push({ string: s as NeckNote["string"], fret: f, kind: v.kind, label: v.label });
+    if (s >= 1 && s <= 6) out.push({ string: s as NeckNote["string"], fret: f, kind: v.kind, label: v.label, ...(v.badge ? { badge: v.badge } : {}) });
   }
+  // A muted string whose open token is already drawn (NEXT's open string: the next chord rings it) keeps the token.
+  const drawnAt = new Set(out.filter((n) => n.kind === "now" || n.kind === "next").map((n) => `${n.string}:${n.fret}`));
+  return [...out, ...mutesFor(onsets[index]?.places).filter((m) => !drawnAt.has(`${m.string}:0`))];
+}
+
+/**
+ * A strummed NOW's muted strings (`isStrum`): each string it does not play,
+ * a quiet cross where its open token would be (w3-neck mocks, item 14).
+ */
+export function mutesFor(places: readonly Place[] | undefined): NeckNote[] {
+  if (!isStrum(places)) return [];
+  const played = new Set((places ?? []).map((p) => p.string));
+  const out: NeckNote[] = [];
+  for (let s = 1; s <= 6; s++) if (!played.has(s)) out.push({ string: s as NeckNote["string"], fret: 0, kind: "mute" });
   return out;
 }
 
@@ -113,10 +143,10 @@ export function readyNeck(
   // A strum starts on all of its strings: the whole first chord is NOW, as
   // it is once the pattern runs. A single note or a double stop: its first place.
   const firstPlaces = onsets[0]?.places ?? [];
-  const first = new Set((firstPlaces.length >= 3 ? firstPlaces : firstPlaces.slice(0, 1)).map(key));
+  const first = new Set((isStrum(firstPlaces) ? firstPlaces : firstPlaces.slice(0, 1)).map(key));
   const played = new Set<string>();
   for (const o of onsets) for (const p of o.places) played.add(key(p));
-  return shape.map((note) => {
+  return [...shape.map((note): NeckNote => {
     const k = key(note);
     if (!played.has(k)) return { ...note, kind: "dim", label: theory ? note.label : undefined };
     const kind: NeckKind = first.has(k) ? "now" : "box";
@@ -126,7 +156,7 @@ export function readyNeck(
       label: fingers.get(k) ?? (theory ? note.label : undefined),
       ...(kind === "box" && shiftAt(fingers, k) ? { shift: true } : {}),
     };
-  });
+  }), ...mutesFor(firstPlaces)];
 }
 
 /**
@@ -225,7 +255,7 @@ export function barShapes<N extends { string: number; fret: number; tick?: numbe
 ): BarShapes<N> | null {
   const count = Math.max(1, Math.floor(barCount));
   if (!(barLength > 0) || count < 2) return null;
-  if (!onsets.some((o) => o.places.length >= 3)) return null;
+  if (!onsets.some((o) => isStrum(o.places))) return null;
   const bars: N[][] = Array.from({ length: count }, () => []);
   for (const n of notes) {
     const b = Math.floor((n.tick ?? 0) / barLength);

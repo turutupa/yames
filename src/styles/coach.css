@@ -208,6 +208,9 @@
   text-align: left;
   text-wrap: balance;
   cursor: pointer;
+  /* Colours only (w3-int): under `button`'s `transition: all` a size the
+     band sets (13, 14 or 15 px by the window) was read mid-way. */
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 .coach-chip:hover {
   border-color: var(--coach-quiet);
@@ -307,6 +310,10 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
   overflow-wrap: break-word;
+}
+/* Display caps, 13 px at the least on a phone (w3-sizes H16). */
+.main-window.is-mobile .coach-bars-kick {
+  font-size: 13px;
 }
 .coach-bars-row,
 .coach-bars-round > ol {

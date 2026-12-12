@@ -10,10 +10,12 @@ import {
   FRET_PX_MIN,
   barRel,
   beamsFor,
+  countPxFor,
   currentOnset,
   describePattern,
   followLayout,
   fretPxFor,
+  labelPxFor,
   minGapPxFor,
   noteXIn,
   occurrences,
@@ -140,6 +142,28 @@ describe("the layout (the approved mock)", () => {
     expect(g.bottom - g.top).toBe(5 * g.gap);
     expect(g.labelY).toBeLessThan(g.top - 17);
     expect(g.beatY).toBeGreaterThan(g.bottom + 17);
+  });
+
+  // w3-sizes H2-H4: the phone's counts and labels are read from a music stand, so 14 and 13 px at least.
+  it("sizes the counts 14 px and the bar labels 13 px at the least, on a phone's smallest staff", () => {
+    expect(countPxFor(14)).toBe(14);
+    expect(countPxFor(FRET_PX_MIN)).toBe(14);
+    expect(countPxFor(32)).toBeCloseTo(19.2, 5);
+    expect(labelPxFor(14)).toBe(13);
+    expect(labelPxFor(34)).toBe(17);
+    // The label sits under the fret numbers' size on a phone, so it never competes with the notes.
+    expect(labelPxFor(14)).toBeLessThan(14);
+  });
+
+  // w3-sizes H3 (tech H-M1): the cursor column and the paused mark reach down to `bottom + f`; the count's
+  // cap top (about 0.72 em) keeps 2 px clear of them at every size a staff is drawn at.
+  it("keeps the beat counts 2 px clear of the cursor column at every fret size", () => {
+    for (let f = FRET_PX_MIN; f <= 56; f++) {
+      const g = staffGeometry(f);
+      expect(g.beatY - 0.72 * countPxFor(f), `f ${f}`).toBeGreaterThanOrEqual(g.bottom + f + 2);
+      // and the label's baseline leaves room for its own size over the top line's numbers
+      expect(g.labelY, `f ${f}`).toBeGreaterThanOrEqual(labelPxFor(f));
+    }
   });
 
   it("names a segment by its bar, and its beats when it is part of one", () => {
@@ -397,5 +421,31 @@ describe("a follow panel's numbers fit its height (acceptance 5: cut off at 1024
     expect(f).toBeLessThan(34);
     expect(staffGeometry(f).height + FOLLOW_TOP_PX).toBeLessThanOrEqual(263);
     expect(followFretPx(34, 40)).toBe(18);
+  });
+});
+
+describe("a large window's Tab and a phone's (w3-neck2 mocks, A2)", () => {
+  const sixteenths = (n: number) => Array.from({ length: n }, (_u, i) => ({ string: 2, fret: 5 + (i % 4), tick: i * 240, dur: 240 }));
+  it("at D the numbers grow to the size asked, the strings 1.6 numbers apart, where the panel holds the staff", () => {
+    const m = patternModel(eighths([5, 6, 7, 8, 7, 6, 5, 6]), BAR, 1);
+    const l = followLayout(m, 2480, 700, { maxFretPx: 56, lineK: 1.6 });
+    expect(l.fretPx).toBe(56);
+    expect(l.geo.gap).toBe(Math.round(56 * 1.6));
+    // A laptop's, unchanged.
+    expect(followLayout(m, 1300).fretPx).toBe(FRET_PX);
+    // A short panel holds it smaller.
+    expect(followLayout(m, 2480, 450, { maxFretPx: 56, lineK: 1.6 }).fretPx).toBeLessThan(56);
+  });
+  it("on a 412 px phone the numbers are 0.094 of the width for eighths, and smaller for sixteenths so 1.4 beats stay in sight", () => {
+    const e = scrollLayout(patternModel(eighths([5, 6, 7, 8, 7, 6, 5, 6]), BAR, 1), 380, 455);
+    expect(e.fretPx).toBeGreaterThanOrEqual(30);
+    const sm = patternModel(sixteenths(16), BAR, 1);
+    const s = scrollLayout(sm, 380, 455);
+    expect(s.fretPx).toBeLessThan(e.fretPx);
+    expect(s.fretPx).toBeGreaterThanOrEqual(18);
+    expect((s.windowWidth - s.cursorX) / s.ppt).toBeGreaterThanOrEqual(sm.beatTicks * 1.4);
+    // The staff and its beat row fit a short panel (360x640).
+    const short = scrollLayout(patternModel(eighths([5, 6, 7, 8, 7, 6, 5, 6]), BAR, 1), 330, 230);
+    expect(short.geo.height).toBeLessThanOrEqual(230);
   });
 });

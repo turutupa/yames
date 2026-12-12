@@ -213,3 +213,57 @@ test.describe("Today's line on a phone", () => {
     await shot(page, "phone-today-line-ru");
   });
 });
+
+/**
+ * "Here for the tools? Open Tools" (w3-polish today-tools-link): one line, one
+ * size, one baseline. The footnote's link rule won by source order and drew
+ * the link a size up and a line down, worse under a coarse pointer; on the
+ * phone the link keeps its 44 px tap box, centred on the line.
+ */
+async function toolsLineOneBaseline(page: Page, where: string) {
+  await settleAnimations(page);
+  const m = await page.locator(".session-today-tools").evaluate((p) => {
+    const link = p.querySelector(".session-link") as HTMLElement;
+    const question = [...p.childNodes].find((n) => n.nodeType === Node.TEXT_NODE && n.textContent!.trim())!;
+    const r1 = document.createRange();
+    r1.selectNodeContents(question);
+    const r2 = document.createRange();
+    r2.selectNodeContents(link);
+    const q = [...r1.getClientRects()].at(-1)!;
+    const l = r2.getClientRects()[0];
+    return {
+      qSize: getComputedStyle(p).fontSize,
+      lSize: getComputedStyle(link).fontSize,
+      qBottom: q.bottom,
+      lBottom: l.bottom,
+      linkHeight: link.getBoundingClientRect().height,
+    };
+  });
+  expect(m.lSize, `${where}: the link's size`).toBe(m.qSize);
+  expect(Math.abs(m.qBottom - m.lBottom), `${where}: the question ends at ${m.qBottom}, the link at ${m.lBottom}`).toBeLessThanOrEqual(1);
+  return m;
+}
+
+test.describe("Here for the tools? on one line (w3-polish today-tools-link)", () => {
+  test("at 1440", async ({ page }) => {
+    await openShot(page, "today-first", { width: 1440, height: 900 });
+    await toolsLineOneBaseline(page, "1440");
+  });
+
+  test.describe("a touch screen on a computer", () => {
+    test.use({ hasTouch: true });
+    test("at 1440 with a coarse pointer", async ({ page }) => {
+      await openShot(page, "today-first", { width: 1440, height: 900 });
+      await toolsLineOneBaseline(page, "1440, coarse");
+    });
+  });
+
+  test.describe("on a phone", () => {
+    test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
+    test("at 412, keeping the 44 px tap box", async ({ page }) => {
+      await openShot(page, "phone-today-first", { width: 412, height: 915 });
+      const m = await toolsLineOneBaseline(page, "412");
+      expect(m.linkHeight, "the phone's tap box").toBeGreaterThanOrEqual(44);
+    });
+  });
+});

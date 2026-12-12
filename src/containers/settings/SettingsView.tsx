@@ -45,6 +45,8 @@ interface SettingsViewProps {
   // Update banner / about
   updateStatus: UpdateStatus;
   setUpdateStatus: Dispatch<SetStateAction<UpdateStatus>>;
+  /** Why the last manual check failed, for About's "Couldn't check" row. */
+  updateCheckError?: string | null;
   latestVersion: string;
   appVersion: string;
   doUpdateCheck: () => void;
@@ -57,6 +59,10 @@ interface SettingsViewProps {
   androidBeta?: AndroidBetaUpdate;
   /** Absent on a phone: the in-app updater is desktop-only. */
   downloadAndInstallUpdate?: () => Promise<void>;
+  /** "Get beta updates" (About → Updates, card #156). */
+  betaUpdates?: boolean;
+  betaUpdatesKnown?: boolean;
+  setBetaUpdates?: (on: boolean) => void;
 
   // General
   autoCheckUpdates: boolean;
@@ -122,6 +128,9 @@ interface SettingsViewProps {
   instrument: string;
   /** A press in Settings → Devices (MainWindow marks the instrument as picked, inst1). */
   setInstrument: (id: string) => void;
+  /** The click's sound (the engine's `soundType`) and its setter, for Devices (w3-setup E1). */
+  soundType?: string;
+  onSoundType?: (id: string) => void;
   /** Spoken cues on the Jam tab — a preference now (JAM_UX_DECISIONS A4). */
   jamCues: boolean;
   setJamCues: Dispatch<SetStateAction<boolean>>;
@@ -167,10 +176,14 @@ interface SettingsViewProps {
 export function SettingsView({
   updateStatus,
   setUpdateStatus,
+  updateCheckError = null,
   latestVersion,
   appVersion,
   doUpdateCheck,
   downloadAndInstallUpdate,
+  betaUpdates,
+  betaUpdatesKnown,
+  setBetaUpdates,
   newerVersion = NEVER_NEWER,
   androidBeta = NO_ANDROID_BETA,
   autoCheckUpdates,
@@ -224,6 +237,8 @@ export function SettingsView({
   voiceDiagnostics,
   instrument,
   setInstrument,
+  soundType,
+  onSoundType,
   jamCues,
   setJamCues,
   jamHear = false,
@@ -312,6 +327,8 @@ export function SettingsView({
         onOpenInputTest={onOpenInputTest}
         instrument={instrument}
         setInstrument={setInstrument}
+        soundType={soundType}
+        onSoundType={onSoundType}
       />
 
       {/* Order (settings revamp, 2026-11-17): what a player practising needs
@@ -419,9 +436,13 @@ export function SettingsView({
         newerVersion={newerVersion}
         androidBeta={androidBeta}
         updateStatus={updateStatus}
+        updateCheckError={updateCheckError}
         latestVersion={latestVersion}
         onInstallUpdate={handleInstallUpdate}
         onCheckUpdate={doUpdateCheck}
+        betaUpdates={betaUpdates}
+        betaUpdatesKnown={betaUpdatesKnown}
+        onBetaUpdates={setBetaUpdates}
       />
     </>
   );

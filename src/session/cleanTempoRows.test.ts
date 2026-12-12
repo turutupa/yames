@@ -12,7 +12,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { PathTakeRow } from "../ipc";
 import { CLEAN_TEMPO_MIN_BARS } from "./grade";
-import { countsTowardCleanTempo } from "./progress";
+import { countsTowardCleanTempo, raisesCleanTempo } from "./progress";
 
 /** This file's folder (happy-dom's `URL` will not resolve a relative path against a file URL). */
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -82,7 +82,13 @@ describe("useSessionRun: 'before' is the shown tempo, what is stored is the ceil
 
   it("whether the Take raised it, and what is saved with it, read the ceiling", () => {
     expect(source).toMatch(/const cleanBefore = cleanTempoOf\(progress, path\.id, exercise\.id\);/);
-    expect(source).toMatch(/const raised = \(?grade\.cleanBpm !== null && \(cleanBefore === null \|\| grade\.cleanBpm > cleanBefore\)\)?;/);
+    // The rule itself is `raisesCleanTempo` (progress.ts, tested in grade.test.ts): above the ceiling, or no ceiling.
+    expect(source).toMatch(/const raised = raisesCleanTempo\(cleanBefore, grade\.cleanBpm\);/);
+    expect(raisesCleanTempo(80, 90)).toBe(true);
+    expect(raisesCleanTempo(80, 80)).toBe(false);
+    expect(raisesCleanTempo(80, 60)).toBe(false);
+    expect(raisesCleanTempo(null, 60)).toBe(true);
+    expect(raisesCleanTempo(null, null)).toBe(false);
     expect(source).toMatch(/newClean: raised[,}\s]/);
     expect(source).toMatch(/const cleanBpm = raised \? grade\.cleanBpm : null;/);
   });

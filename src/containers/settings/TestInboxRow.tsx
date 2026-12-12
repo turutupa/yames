@@ -93,7 +93,7 @@ export function TestInboxRow() {
     <div className="test-inbox" data-testid="settings-test-inbox">
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.testInbox.title")}</label>
+          <label id="setting-test-inbox-label">{t("settings.testInbox.title")}</label>
           <span className="setting-hint">{t("settings.testInbox.hint")}</span>
           {s.on && (
             <span className={`setting-hint test-inbox-status test-inbox-${last?.state ?? "none"}`} data-testid="test-inbox-status">
@@ -103,7 +103,9 @@ export function TestInboxRow() {
         </div>
         <button
           className={`toggle-btn setting-switch ${s.on ? "active" : ""}`}
-          aria-pressed={s.on}
+          role="switch"
+          aria-checked={s.on}
+          aria-labelledby="setting-test-inbox-label"
           data-testid="test-inbox-switch"
           onClick={() => setS(setInboxOn(!s.on))}
         >

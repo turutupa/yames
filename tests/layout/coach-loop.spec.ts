@@ -118,8 +118,9 @@ test("the loop's own screen: Stop the loop, the loop's tempo, nothing graded sai
   await openShot(page, "coach-loop", WIDE);
   const screen = page.locator('[data-testid="session-loop-screen"]');
   await expect(screen).toHaveAttribute("data-phase", "looping", { timeout: 30_000 });
-  await expect(page.locator('[data-testid="session-big"]')).toHaveText("Stop the loop");
-  await expect(page.locator('[data-testid="session-loop-how"]')).toContainText("Nothing here is graded or kept");
+  // The play slot carries its key hint after the words (w3-attempt), and the loop's how is the cluster's note line.
+  await expect(page.locator('[data-testid="session-big"]')).toHaveText(/^Stop the loop/);
+  await expect(page.locator('[data-testid="session-transport-note"]')).toContainText("Nothing here is graded or kept");
   await expect(page.locator('[data-testid="practice-tempo"]')).toBeVisible();
   await fits(page, "loop at 1440");
   await page.setViewportSize(SHORT);
@@ -156,7 +157,7 @@ test("loop_bars (leg lb1): \"loop bars 1-2\" on a ready screen is a proposal, an
   await proposal.locator("[data-testid=ask-proposal-go]").click();
   // The Session's Ask steps aside when the screen changes; the loop's own screen is what started.
   await expect(page.locator('[data-testid="session-loop-screen"]')).toHaveAttribute("data-phase", "looping", { timeout: 15_000 });
-  await expect(page.locator('[data-testid="session-big"]')).toHaveText("Stop the loop");
+  await expect(page.locator('[data-testid="session-big"]')).toHaveText(/^Stop the loop/);
 });
 
 test.describe("on a phone", () => {

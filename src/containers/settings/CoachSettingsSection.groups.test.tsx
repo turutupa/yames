@@ -66,6 +66,20 @@ describe("Settings → Coach's groups", () => {
     }
   });
 
+  // w3-polish2 #11: the group holding Suggestions and Practice reminder was
+  // headed "Suggestions" over a "Suggestions" row (doubled on a phone). It is
+  // "Nudges", things the coach does unasked; and the model's hint names the
+  // tiers and says what stays the same.
+  it("heads the unasked group \"Nudges\", not its own first row's name", () => {
+    renderSection();
+    expect(i18n.language).toBe("en");
+    const heading = screen.getByRole("group", { name: "Nudges" });
+    expect(heading.getAttribute("data-coach-group")).toBe("suggestions");
+    expect(group("answers").textContent).toContain(
+      "Standard and Studio put the tools' Listen notes in their own words, on this computer. A Session's notes and Ask's answers stay the same.",
+    );
+  });
+
   it("keeps the Beta badge on the section's head", () => {
     renderSection();
     const head = document.querySelector("#settings-coach > .settings-section-title")!;

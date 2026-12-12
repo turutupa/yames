@@ -13,6 +13,9 @@
  *    sentence goes on to 2 and 3; one Path or Step, it opens at once only when
  *    the typed name is the title's whole words, otherwise it is one press
  *    labelled with the resolved title (review t1b2c, findings 1 and 5).
+ * 1b. Model off only (`askOff.ts`, leg w3-askoff): the router's tempo and loop
+ *    calls in a Session (`answerOffCall`), then the model-off sentence rules
+ *    (`answerOffRule`): a complaint, a bare "start", "what next".
  * 2. The next answerer (`setAskNextAnswerer`): today it answers nothing; the
  *    fact cards plug in here (c2b1a's `answerCardFor`, wired by c2b1b).
  * 3. Where the model chooses for this language and tier (`MODEL_LANGS`, leg
@@ -30,6 +33,7 @@ import { line, type ToolChoice } from "../../coach/tools/types";
 import { appendAskTurn, askTurnId, sendAsk } from "./askStore";
 import { askCommandFacts, askYours, runAskCall, runTypedCall, typedGo } from "./askTools";
 import { answerWithModel, modelTurnWanted, stopModelTurn } from "./askModelTurn";
+import { answerOffCall, answerOffRule } from "./askOff";
 
 /**
  * An answerer tried after the router and before the model: true when it
@@ -75,7 +79,7 @@ export function setAskNextAnswerer(fn: AskNextAnswerer | null): () => void {
 }
 
 /** What the router made of a sentence, for a test: the turn kind it led to (`model`: the model's turn, leg c3b2a). */
-export type TypedOutcome = "call" | "which" | "yours" | "notHere" | "next" | "asked" | "model";
+export type TypedOutcome = "call" | "which" | "yours" | "notHere" | "next" | "asked" | "model" | "off";
 
 /**
  * The player sent `text` from Ask's box, in `language` (i18next's). The router
@@ -97,6 +101,8 @@ export function answerTyped(text: string, language: string): TypedOutcome | null
         const go = typedGo(routed.call);
         if (go?.kind === "none") break;
         if (go?.kind === "one" && !go.whole) return askWhich(said, [go.choice]);
+        // Model off, in a Session (leg w3-askoff): a typed tempo acts or offers, a loop bar past the end says it folds.
+        if (answerOffCall(routed.call, said, language)) return "off";
         // A name that named nothing: the sentence goes on (review t1b2b, finding 2).
         if (runTypedCall(routed.call, said)) return "call";
         break;
@@ -119,6 +125,8 @@ export function answerTyped(text: string, language: string): TypedOutcome | null
         return "yours";
       case "none":
         if (routed.notHere) {
+          // Model off (leg w3-askoff): "slower" where no tempo moves is the tempo's help entry.
+          if (answerOffCall(routed.notHere, said, language)) return "off";
           // The runner refuses it ("Not on this screen") and changes nothing.
           runAskCall(routed.notHere, said);
           return "notHere";
@@ -126,6 +134,8 @@ export function answerTyped(text: string, language: string): TypedOutcome | null
         break;
     }
   }
+  // Model off (leg w3-askoff, DECISIONS round 2): the sentence rules, before the cards and the rest.
+  if (answerOffRule(said, language)) return "off";
   // The slot is someone else's code: a throw is not an answer (review t1b2b, finding 5), and neither
   // is anything but a boolean, a Promise above all (review t1b2c, finding 4; see `setAskNextAnswerer`).
   let answered = false;

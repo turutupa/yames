@@ -368,6 +368,12 @@
         "cleanNone": "Je hebt nog geen schoon tempo op deze oefening.",
         "cleanNotFair": "Takes die je als niet eerlijk hebt gemarkeerd, tellen daarvoor niet mee.",
         "cleanMine": "Je eigen oefeningen staan niet in een leerpad, dus ik noem er geen schoon tempo voor."
+      },
+      "pointer": {
+        "lead": "Het dichtst in de buurt in je leerpaden:",
+        "also": "Ook:",
+        "openStep": "Deze stap openen",
+        "openPath": "Dit leerpad openen"
       }
     },
     "source": {

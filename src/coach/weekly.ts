@@ -112,7 +112,7 @@ export type LookBack = {
   milestones: BpmMilestone[];
   /** The plateau question, when one is open now (graded only). */
   stuck: Plateau | null;
-  counts: { sessions: number; minutes: number; takes: number };
+  counts: { sessions: number; minutes: number; sessionMinutes: number; takes: number };
   /** The player's goal, quoted when set (`coach.goal`). */
   goal: CoachGoal | null;
   /** Always false today: no Path Take keeps a recording (see the file's head). */
@@ -391,7 +391,7 @@ export function lookBack(input: LookBackInput): LookBack | null {
   if (lastWeek.sessions < LOOK_BACK_MIN_SESSIONS) return null;
   const { start, end } = lastWeek;
   const inWeek = takes.filter((t) => t.startedAt >= start && t.startedAt < end);
-  const counts = { sessions: lastWeek.sessions, minutes: lastWeek.minutes, takes: lastWeek.takes };
+  const counts = { sessions: lastWeek.sessions, minutes: lastWeek.minutes, sessionMinutes: lastWeek.sessionMinutes, takes: lastWeek.takes };
   // L10: the counts leave Takes out, so the lines that quote them say so when
   // the week held any (without a number: a Take marked not fair is in none).
   const leftOut = progress.takes.some((t) => t.startedAt >= start && t.startedAt < end && (isMarkedNotFair(t) || t.pathId === MY_EXERCISES_PATH_ID));

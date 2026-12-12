@@ -39,20 +39,20 @@
   margin-bottom: 0;
 }
 
-/* Amber "labs" pill. Sits tonally between the accent (pink) and the
-   muted secondary text so it reads as a callout without competing
-   with active controls. Letter-spacing is overridden because the
-   parent h2's 1.5px tracking would propagate via inheritance. */
+/* The "labs" pill, on the theme's tonal tokens (w3-polish2 #16): the old
+   hard-coded amber was about 2:1 in Ivory; --btn-tint-ink on --btn-tint is
+   the tonal button's own pair in every theme. Letter-spacing is overridden
+   because the parent h2's 1.5px tracking would propagate via inheritance. */
 .experimental-badge {
   display: inline-flex;
   align-items: center;
   gap: 4px;
   margin: 0 8px;
-  padding: 2px 8px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background: color-mix(in srgb, #f59e0b 18%, transparent);
-  border: 1px solid color-mix(in srgb, #f59e0b 45%, transparent);
-  color: #f59e0b;
+  background: var(--btn-tint);
+  border: 0;
+  color: var(--btn-tint-ink);
   font-size: 0.62rem;
   font-weight: 700;
   letter-spacing: 1.2px;
@@ -2427,22 +2427,11 @@
   padding: 3px 10px;
   border-radius: 4px;
   cursor: pointer;
-  animation: update-pulse 2s ease-in-out infinite;
 }
 
 @media (hover: hover) {
   .update-available-btn:hover {
     background: color-mix(in srgb, var(--accent) 15%, transparent);
-  }
-}
-
-@keyframes update-pulse {
-  0%,
-  100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
   }
 }
 
@@ -2731,6 +2720,29 @@
    is not sitting on it. */
 .main-content[data-view="settings"] .view-transition-wrapper {
   padding-bottom: 24px;
+}
+
+/* =================== Click sound (w3-setup E1) =================== */
+/* The Instrument picker's look; the SOUND_TYPES glyph takes the icon's
+   16 px column. On a phone the menu's rows are a thumb's 44 px. */
+.click-sound-glyph {
+  display: inline-flex;
+  justify-content: center;
+  width: 16px;
+  flex: none;
+  font: 500 14px/1 "Segoe UI Symbol", "DejaVu Sans", sans-serif;
+  color: var(--text-secondary);
+}
+
+.instrument-dropdown-item.selected .click-sound-glyph {
+  color: var(--accent);
+}
+
+@media (pointer: coarse), (max-width: 480px) {
+  .click-sound-dropdown .instrument-dropdown-item {
+    min-height: 44px;
+    font-size: 15px;
+  }
 }
 
 /* =================== Touch targets =================== */

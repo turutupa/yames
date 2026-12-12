@@ -13,6 +13,7 @@ import { useEffect, useRef } from "react";
 import ReactDOM from "react-dom/client";
 import { NeckStageProvider, useNeck, type NeckNote } from "../api";
 import { stageDebug } from "../controller";
+import { readNeck3d, setNeck3d } from "../prefs";
 import { applyTheme, getThemeById } from "../../themes";
 
 declare global {
@@ -110,6 +111,10 @@ export function mountStageShot(kind: SceneKind) {
   // The neck follows the theme: the scenes take `?theme=` like every other shot (Ember by default).
   applyTheme(getThemeById(new URLSearchParams(window.location.search).get("theme") ?? "ember"));
   window.__NECK__ = stageDebug;
+  // No mock backend here, so no store: the 3D neck's opt-in (w3-neck) is taken
+  // from `?neck3d=` or a spec's `optInNeck3d`, as a player's switch would set it.
+  const asked = new URLSearchParams(window.location.search).get("neck3d") ?? window.__YAMES_NECK3D__;
+  if (asked) setNeck3d(readNeck3d(asked));
 
   ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
     <NeckStageProvider>

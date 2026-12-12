@@ -93,19 +93,21 @@ describe("the phone", () => {
         expect(thread(), q).toEqual(off[i].turns);
       }
     });
-    // The honest line on a phone is the phone's.
+    // The honest line on a phone (leg w3-askoff: the model-off fallback; no Paths here, so its form without a
+    // topic), and never a hint at a model.
     expect(off[0].turns).toEqual([
       { kind: "user", text: QUESTIONS[0] },
-      { kind: "app", text: "help.ui.reply.phone" },
+      { kind: "app", text: "help.ui.reply.offPlain", canDo: true },
     ]);
   });
 
   it("on, as shipped ('required'): no model on a phone, so where an entry matches, the phone's honest line, no card", async () => {
     await loadAdvice("en");
     expect(engineFor("how should I practise chord changes")).toBe("plain");
+    // Leg w3-askoff: the model-off fallback (no Paths here), no card, no hint at a model.
     expect(thread()).toEqual([
       { kind: "user", text: "how should I practise chord changes" },
-      { kind: "app", text: "help.ui.reply.phone" },
+      { kind: "app", text: "help.ui.reply.offPlain", canDo: true },
     ]);
   });
 
