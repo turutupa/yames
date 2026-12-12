@@ -80,4 +80,17 @@ the revision, code matched to the mocks, one final panel on the built screens.
 
 ## Gates
 
-GATES_PLACEHOLDER
+- `tsc --noEmit` on the merged branch: clean (also after the final panel's fixes).
+- Per package, before the merge (each on its own branch, through the queue):
+  - B: touched vitest files + locale/parity tests 1583 passed; layout 560 passed, 0 failed (phone-header, phone-transport, phone-tabs,
+    switch contrast, grading, songs, jam and six more phone/tools specs); every new layout assertion failed with its fix reverted.
+  - C: touched vitest files + the four locale parity tests pass; layout 40 of 40 (settings, settings-ink, switch contrast).
+  - A: touched vitest files + locale/parity tests, 19 files, 328 tests pass; full vitest 597 files pass, 5 fail on load
+    (`useSessionRun.*`, `shell.parity` timeouts at load 70-90, also failing on the untouched base). A's layout job is still queued.
+- After the final panel's fixes: the three touched vitest files pass.
+- NOT YET RUN on the merged branch (queued 2026-12-11, behind another account's job #10068, which needs 109 GB and holds every
+  Yames job): `yames-w3-polish2-vitest` (full vitest), `yames-w3-polish2-layout` (29 specs: this leg's, today-*, progress-line,
+  paths-prereq, my-exercises, jam, coach-*, firstrun, grading, rail, wizard-fit, wizard-desktop-calm, phone-*, scale, session-polish),
+  `yames-w3-polish2-shots` (merged-build pictures into `after-merged/`; the panel asked to confirm there that Today and Settings show
+  the new input chip, since packages A and C took their pictures without B). Logs land in `~/projects/fw-shots/w3-polish2/logs/final-*.log`,
+  each ending in `EXIT=<code>`. Known, older than this leg: `SupportSection.test.tsx` "Export my practice data" fails on the base too.
