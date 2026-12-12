@@ -126,7 +126,7 @@ export function PracticeTab({
       </div>
       {fretStrip && (
         <div className="practice-fretstrip" aria-hidden="true">
-          <OverviewStrip from={Math.max(0, lo - 1)} to={Math.max(hi, lo + 3)} notes={neckNotes} height={desk ? 56 : 46} numPx={desk === WIDE_DESK_TAB ? 20 : desk ? 16 : undefined} />
+          <OverviewStrip from={Math.max(0, lo - 1)} to={Math.max(hi, lo + 3)} notes={neckNotes} height={desk ? 56 : 46} numPx={desk === WIDE_DESK_TAB ? 20 : desk ? 16 : 14} />
         </div>
       )}
     </>

@@ -308,6 +308,10 @@
   text-transform: uppercase;
   overflow-wrap: break-word;
 }
+/* Display caps, 13 px at the least on a phone (w3-sizes H16). */
+.main-window.is-mobile .coach-bars-kick {
+  font-size: 13px;
+}
 .coach-bars-row,
 .coach-bars-round > ol {
   display: flex;

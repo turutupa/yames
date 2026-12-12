@@ -14,6 +14,33 @@ import { noteLook, useNeckPalette } from "./neckTheme";
 
 const DOTS = [3, 5, 7, 9, 12, 15, 17, 19, 21, 24];
 const fx = (n: number) => 1 - Math.pow(2, -n / 12);
+/** Left and right padding of the strip's board. */
+const PAD = 8;
+
+/** The centre of the space before fret `f` (where its inlay and its number sit) on a strip `W` px wide. */
+export function stripDotX(W: number, f: number): number {
+  const X = (n: number) => PAD + (fx(n) / fx(24)) * (W - 2 * PAD - 7);
+  return (X(f - 1) + X(f)) / 2;
+}
+
+/**
+ * The marker frets whose numbers a strip `W` px wide shows at `numPx` (w3-sizes H7). At 14 px on a phone
+ * the high frets' numbers would touch ("19" "21" "24" crowd into the last 40 px), so 12 and 24 always
+ * stay and the others are taken in a fixed order (5, 7, 3, 9, 15, 17, 19, 21), each only if it keeps
+ * `w1/2 + w2/2 + 4` px from every number already kept, with w = digits x 0.5 x numPx (Barlow Condensed's
+ * digits are about half an em). Returned in fret order.
+ */
+export const STRIP_PRIORITY = [12, 24, 5, 7, 3, 9, 15, 17, 19, 21] as const;
+export function stripNumbers(W: number, numPx: number): number[] {
+  const width = (f: number) => String(f).length * 0.5 * numPx;
+  const kept: number[] = [];
+  for (const f of STRIP_PRIORITY) {
+    const x = stripDotX(W, f);
+    const clear = kept.every((k) => Math.abs(stripDotX(W, k) - x) >= width(f) / 2 + width(k) / 2 + 4);
+    if (f === 12 || f === 24 || clear) kept.push(f);
+  }
+  return kept.sort((a, b) => a - b);
+}
 
 /**
  * Memoised: its host (`NeckStageHost`) re-renders with the app's shell, at
@@ -54,8 +81,9 @@ export const OverviewStrip = memo(function OverviewStrip({
   const hi = Math.min(24, Math.max(from, to));
   const W = width;
   const H = height;
-  const pad = 8;
+  const pad = PAD;
   const X = (f: number) => pad + (fx(f) / fx(24)) * (W - 2 * pad - 7);
+  const shownNumbers = numbers ? new Set(stripNumbers(W, numPx)) : null;
   const numH = numbers ? numPx + 3 : 0;
   const cy = (H - numH) / 2;
   // A flat bar, as in the mock: the same half-height nut to 24.
@@ -108,7 +136,7 @@ export const OverviewStrip = memo(function OverviewStrip({
                 {(f === 12 || f === 24 ? [-d, d] : [0]).map((dy) => (
                   <circle key={dy} cx={x} cy={cy + dy} r={r} fill={P.inlay} />
                 ))}
-                {numbers && (
+                {shownNumbers?.has(f) && (
                   <text x={x} y={H - 2} textAnchor="middle" fontSize={numPx} fontWeight={600} fill={P.numFaint} style={{ fontFamily: "var(--font-num, 'Barlow Condensed', 'Arial Narrow', sans-serif)" }}>
                     {f}
                   </text>

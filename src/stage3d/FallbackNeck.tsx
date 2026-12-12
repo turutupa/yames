@@ -62,8 +62,70 @@ export function zoomSpacing(W: number, H: number, a: number, b: number): number 
   return Math.max(6, sp, Math.min(byHeight, (W * 0.45) / 6.3));
 }
 
-export function fretNumberSize(sp: number): number {
-  return Math.max(15, sp * 0.46);
+export function fretNumberSize(sp: number, zoom = false): number {
+  // A Take's zoom is read from the stand: 16 px at the least on a phone (w3-sizes H8). The whole neck (Today's
+  // picture, sp about 6.5 on a phone) keeps 15, or frets 10 and 11 would touch.
+  return Math.max(zoom ? 16 : 15, sp * 0.46);
+}
+
+/** The unmarked frets' numbers: 14 px at the least in a Take's zoom (w3-sizes H8), 12 on the whole neck. */
+export function fretNumberSizeOther(sp: number, zoom = false): number {
+  return Math.max(zoom ? 14 : 12, sp * 0.34);
+}
+
+/**
+ * "FRET" left of the ruler (w3-sizes H9, tech H-M4): display caps, so 13 px at the least (0.2 sp above
+ * that). Its right end is anchored `room` px from the slot's left edge; a long word (es "TRASTE",
+ * ja "フレット") would run out of the slot there, so it shrinks to what fits, never under 11 px, and is
+ * left out (null) when it does not fit even at 11: the numbers carry the ruler on their own.
+ * `widthAt13` is the word's width at 13 px, letter spacing included.
+ */
+export function fretWordPx(sp: number, room: number, widthAt13: number): number | null {
+  const base = Math.max(13, sp * 0.2);
+  if (!(widthAt13 > 0)) return base;
+  if ((widthAt13 * base) / 13 <= room) return base;
+  const fs = Math.max(11, Math.min(13, (room / widthAt13) * 13));
+  return (widthAt13 * fs) / 13 <= room + 0.01 ? fs : null;
+}
+
+/** A word's width at 13 px in the numbers' condensed face, from its letters: before it is measured, and in tests. */
+export function fretWordWidthGuess(word: string): number {
+  let w = 0;
+  for (const ch of word) w += (/[\u2E80-\uFFEF]/.test(ch) ? 1 : 0.52) * 13 + 0.08 * 13;
+  return w;
+}
+
+/**
+ * The word's real width at 13 px, measured from the drawn `<text>` (its length at the size it was drawn,
+ * scaled), again once the fonts have loaded; the letter-count guess until then and where nothing lays out.
+ */
+export function useFretWordWidth(word: string, font: string, drawn = true) {
+  const ref = useRef<SVGTextElement>(null);
+  const key = `${word}\u0000${font}`;
+  const [state, setState] = useState(() => ({ key, width: fretWordWidthGuess(word) }));
+  // A new word or face starts again from the guess.
+  const width = state.key === key ? state.width : fretWordWidthGuess(word);
+  // Measured when the word, the face or whether it is drawn changes, and once the fonts are in: never per
+  // render, since the neck re-renders through a Take and a text's length is a layout read.
+  useLayoutEffect(() => {
+    const setWidth = (at13: number) =>
+      setState((s) => (s.key === key && Math.abs(s.width - at13) <= 0.5 ? s : { key, width: at13 }));
+    const measure = () => {
+      const el = ref.current;
+      if (!el || typeof el.getComputedTextLength !== "function") return;
+      const fs = parseFloat(el.getAttribute("font-size") ?? "");
+      const len = el.getComputedTextLength();
+      if (!(fs > 0) || !(len > 0)) return;
+      setWidth((len * 13) / fs);
+    };
+    measure();
+    let live = true;
+    document.fonts?.ready?.then(() => live && measure());
+    return () => {
+      live = false;
+    };
+  }, [key, drawn]);
+  return { ref, width };
 }
 
 /** A missed note's second cue: a small cross in a ring on its rim (missed only). */
@@ -95,12 +157,19 @@ export function FallbackNeck({
   const fretWord = t("session.practice.fretWord");
   const live = useNeckPalette();
   const P = palette ?? live;
+  const fretWordMeasure = useFretWordWidth(fretWord, P.numFont, view.kind === "zoom");
   const uid = useId().replace(/:/g, "");
-  const [size, setSize] = useState({ w: 0, h: 0 });
+  const [size, setSize] = useState({ w: 0, h: 0, lead: 0 });
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => setSize({ w: el.clientWidth, h: el.clientHeight });
+    // `lead`: how far the drawing starts right of the Session's neck panel (or of the window), the room
+    // "FRET" may run into left of the SVG's origin (it is drawn `overflow: visible`, w3-sizes H9).
+    const measure = () => {
+      const left = el.getBoundingClientRect().left;
+      const panel = document.querySelector('[data-testid="practice-neck"]')?.getBoundingClientRect().left ?? 0;
+      setSize({ w: el.clientWidth, h: el.clientHeight, lead: Math.max(0, left - Math.max(0, panel)) });
+    };
     measure();
     if (typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(measure);
@@ -157,9 +226,11 @@ export function FallbackNeck({
   const fretW = Math.max(1.5, sp * 0.065);
   // A marker sits 0.6 of the way along its fret's cell, toward the fret wire; an open string's token left of the nut.
   const noteX = (f: number) => (f <= 0 ? X(0) - nutW - tokOff : X(f - 1) + 0.6 * (X(f) - X(f - 1)));
-  const fsMark = fretNumberSize(sp);
-  const fsOther = Math.max(12, sp * 0.34);
+  const fsMark = fretNumberSize(sp, !whole);
+  const fsOther = fretNumberSizeOther(sp, !whole);
   const numTop = bB + 0.16 * sp;
+  // Its right end is 0.16 sp left of the board; it may start anywhere right of the neck panel's edge, 2 px kept.
+  const fretWordFs = names ? fretWordPx(sp, size.lead + xL - sp * 0.16 - 2, fretWordMeasure.width) : null;
   const base = numTop + fsMark * 0.7;
 
   const frets: number[] = [];
@@ -254,8 +325,9 @@ export function FallbackNeck({
             </g>
           );
         })}
-        {names && (
+        {names && fretWordFs !== null && (
           <text
+            ref={fretWordMeasure.ref}
             className="neck-fallback-fretword"
             x={xL - sp * 0.16}
             y={base}
@@ -263,7 +335,7 @@ export function FallbackNeck({
             fontFamily={P.numFont}
             fontWeight={600}
             letterSpacing="0.08em"
-            fontSize={Math.max(11, sp * 0.2)}
+            fontSize={fretWordFs}
             fill={P.numFaint}
           >
             {fretWord}

@@ -391,7 +391,9 @@
       "notationNote": "Mostrar también el pentagrama sobre la tablatura",
       "bigger": "Más grande",
       "smaller": "Más pequeño",
-      "size": "Tamaño"
+      "size": "Tamaño",
+      "fit": "Ajustar",
+      "fitNote": "Ajustar la tablatura al escenario (Ctrl/⌘ + rueda sobre la música cambia el tamaño por pasos)"
     },
     "clickChip": "Clic",
     "clickNote": "Marca el pulso sobre la canción. Empieza apagado si el archivo trae su propia banda.",

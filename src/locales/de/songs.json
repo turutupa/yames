@@ -379,7 +379,9 @@
       "notationNote": "Auch das Notensystem über der Tabulatur zeigen",
       "bigger": "Größer",
       "smaller": "Kleiner",
-      "size": "Größe"
+      "size": "Größe",
+      "fit": "Einpassen",
+      "fitNote": "Tabulatur an die Bühne anpassen (Strg/⌘ + Mausrad über den Noten ändert die Größe schrittweise)"
     },
     "clickChip": "Klick",
     "clickNote": "Zum Stück mitticken. Zu Beginn aus, wenn die Datei eine eigene Band mitbringt.",

@@ -30,8 +30,8 @@
       "movedNew": "tempo sạch đầu tiên: {{to}}",
       "movedRisen": "giờ là {{to}}, một tempo sạch mới",
       "milestone": "{{exercise}}: sạch từ {{from}} đến {{to}} BPM kể từ {{date}}.",
-      "foot": "Tuần đó: buổi tập {{sessions}} · lượt {{takes}} · phút {{minutes}}",
-      "footLeftOut": "Tuần đó, không tính các bài do bạn tự tạo và các lượt bạn đánh dấu là không công bằng: buổi tập {{sessions}} · lượt {{takes}} · phút {{minutes}}"
+      "foot": "Tuần đó: buổi tập {{sessions}} ({{sessionTime}}) · lượt {{takes}} ({{takeTime}})",
+      "footLeftOut": "Tuần đó, không tính các bài do bạn tự tạo và các lượt bạn đánh dấu là không công bằng: buổi tập {{sessions}} ({{sessionTime}}) · lượt {{takes}} ({{takeTime}})"
     },
     "plateau": {
       "label": "Một câu hỏi từ huấn luyện viên",

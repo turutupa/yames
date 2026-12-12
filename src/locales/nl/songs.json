@@ -379,7 +379,9 @@
       "notationNote": "Laat ook de notenbalk boven de tab zien",
       "bigger": "Groter",
       "smaller": "Kleiner",
-      "size": "Grootte"
+      "size": "Grootte",
+      "fit": "Passend",
+      "fitNote": "Pas de tab aan het podium aan (Ctrl/⌘ + scrollwiel boven de muziek verandert de grootte stapsgewijs)"
     },
     "clickChip": "Klik",
     "clickNote": "Tikt mee met het nummer. Staat eerst uit als het bestand zijn eigen band meebrengt.",

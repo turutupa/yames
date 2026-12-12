@@ -88,6 +88,10 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
+/* "From the Path · Step 1" is body text on the phone's result: 14 px (w3-sizes H17). */
+.main-window.is-mobile .coach-block-source {
+  font-size: 14px;
+}
 
 .coach-block-source-mark {
   flex: none;

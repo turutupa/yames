@@ -176,8 +176,11 @@ describe("the look-back", () => {
     expect(screen.getByTestId("companion-weekly")).toBeInTheDocument();
     expect(screen.getByTestId("companion-moved")).toHaveTextContent(t("companion.weekly.movedFromTo", { from: 70, to: 90 }));
     expect(screen.getByTestId("companion-foot")).toBeInTheDocument();
-    // The two counts sit together, and Minutes is capitalised like them (w3-polish copy).
-    expect(screen.getByTestId("companion-foot").textContent).toMatch(/Sessions \d+ · Takes \d+ · Minutes \d+/);
+    // The same two measures as Progress's tiles (w3-sizes I.3 P3): each count with its time.
+    const week = weekTotals(takes, [ALT], NOW, MON).lastWeek;
+    expect(screen.getByTestId("companion-foot").textContent).toBe(
+      `That week: Sessions ${week.sessions} (${week.sessionMinutes} min) · Takes ${week.takes} (${week.minutes} min)`,
+    );
     expect(io.saves).toEqual([WEEK_SAID]);
   });
 

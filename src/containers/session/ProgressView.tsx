@@ -9,7 +9,7 @@
  *
  * "Export my practice data" lives in Settings › Support.
  */
-import { useMemo } from "react";
+import { Fragment, useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import type { PathTakeRow } from "../../ipc";
 import type { PathDoc } from "../../paths/format";
@@ -17,6 +17,7 @@ import { countsTowardCleanTempo, currentStepOf, evennessOf, isUngradedTake } fro
 import { bestRunShownOf, cleanTempoNeedOf, playedNoCleanLine } from "./playedLine";
 import { findExercise } from "../../session/packs";
 import { totalsFrom } from "../../session/totals";
+import { formatSessionTime, readsInHours, sessionTimeParts } from "../../session/sessionTime";
 import type { SessionRun } from "./hooks/useSessionRun";
 import { useNeck3d } from "./hooks/useNeck";
 import { rise } from "./TodayView";
@@ -160,12 +161,58 @@ function Spark({
   );
 }
 
-function Stat({ value, label, i, testId }: { value: string; label: string; i: number; testId: string }) {
+function Stat({
+  value,
+  label,
+  i,
+  testId,
+  sub,
+  lead = false,
+}: {
+  value: ReactNode;
+  label: string;
+  i: number;
+  testId: string;
+  /** A quieter line under the label: the part of this number another one is (w3-sizes I.3). */
+  sub?: { text: string; testId: string };
+  /** The row's first tile, which takes a row of its own on a phone. */
+  lead?: boolean;
+}) {
   return (
-    <div className="session-stat-tile session-glass session-rise" style={rise(i)} data-testid={testId}>
+    <div
+      className={`session-stat-tile session-glass session-rise${lead ? " session-stat-lead" : ""}`}
+      style={rise(i)}
+      data-testid={testId}
+    >
       <span className="session-num">{value}</span>
       <span className="session-stat-label">{label}</span>
+      {sub && (
+        <span className="session-stat-sub" data-testid={sub.testId}>
+          {sub.text}
+        </span>
+      )}
     </div>
+  );
+}
+
+/**
+ * The first tile's number: the time in Sessions, its units drawn small from
+ * two hours on ("20 h 40 min"), so a number like 1240 never stands alone.
+ */
+function SessionTime({ seconds }: { seconds: number }) {
+  const { t } = useTranslation();
+  return (
+    <>
+      {sessionTimeParts(seconds, t).map((part, i) =>
+        part.unit ? (
+          <small className="session-num-unit" key={i}>
+            {part.text}
+          </small>
+        ) : (
+          <Fragment key={i}>{part.text}</Fragment>
+        ),
+      )}
+    </>
   );
 }
 
@@ -282,7 +329,6 @@ export function ProgressView({ session, onStart }: { session: SessionRun; onStar
   const takes = session.progress.takes;
   const groups = useMemo(() => groupsFrom(takes, session.paths), [takes, session.paths]);
   const totals = useMemo(() => totalsFrom(takes, session.paths), [takes, session.paths]);
-  const minutes = totals.seconds > 0 && totals.minutes < 1 ? "<1" : String(totals.minutes);
 
   return (
     <div className="session-page session-progress-page" data-testid="progress" data-neck3d={neck3d}>
@@ -305,7 +351,25 @@ export function ProgressView({ session, onStart }: { session: SessionRun; onStar
             {t("companion.weekly.allTime")}
           </div>
           <div className="session-stat-row" data-testid="progress-totals">
-            <Stat i={1} value={minutes} label={t("session.progress.statMinutes")} testId="progress-minutes" />
+            {/* Time in Sessions first, and the minutes in Takes under it as
+                the part of it they are (w3-sizes I.3, user review F18):
+                "4 minutes in Takes" alone, after a week of 20-minute
+                Sessions, read as "you did nothing". */}
+            <Stat
+              i={1}
+              lead
+              value={<SessionTime seconds={totals.sessionSeconds} />}
+              label={t(
+                readsInHours(totals.sessionSeconds)
+                  ? "session.progress.statSessionTime"
+                  : "session.progress.statSessionMinutes",
+              )}
+              testId="progress-minutes"
+              sub={{
+                text: t("session.progress.statTakeTimeOf", { time: formatSessionTime(totals.seconds, t) }),
+                testId: "progress-take-minutes",
+              }}
+            />
             <Stat i={2} value={String(totals.sessions)} label={t("session.progress.statSessions")} testId="progress-sessions" />
             {/* Takes, never a count of days in a row (e2e finding 7). */}
             <Stat i={3} value={String(totals.takes)} label={t("session.progress.statTakes")} testId="progress-takes" />

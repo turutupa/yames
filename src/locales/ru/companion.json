@@ -30,8 +30,8 @@
       "movedNew": "первый чистый темп: {{to}}",
       "movedRisen": "теперь {{to}}, новый чистый темп",
       "milestone": "{{exercise}}: чисто от {{from}} до {{to}} BPM с {{date}}.",
-      "foot": "За ту неделю: сессии {{sessions}} · дубли {{takes}} · минуты {{minutes}}",
-      "footLeftOut": "За ту неделю, без ваших собственных упражнений и дублей, отмеченных как несправедливые: сессии {{sessions}} · дубли {{takes}} · минуты {{minutes}}"
+      "foot": "За ту неделю: сессии {{sessions}} ({{sessionTime}}) · дубли {{takes}} ({{takeTime}})",
+      "footLeftOut": "За ту неделю, без ваших собственных упражнений и дублей, отмеченных как несправедливые: сессии {{sessions}} ({{sessionTime}}) · дубли {{takes}} ({{takeTime}})"
     },
     "plateau": {
       "label": "Вопрос от тренера",

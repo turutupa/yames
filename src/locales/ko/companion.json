@@ -30,8 +30,8 @@
       "movedNew": "첫 클린 템포: {{to}}",
       "movedRisen": "지금 {{to}}, 새 클린 템포",
       "milestone": "{{exercise}}: {{date}} 이후 클린 템포가 {{from}}에서 {{to}} BPM으로.",
-      "foot": "그 주: 세션 {{sessions}} · 테이크 {{takes}} · 분 {{minutes}}",
-      "footLeftOut": "그 주(직접 만든 과제와 공정하지 않다고 표시한 테이크는 제외): 세션 {{sessions}} · 테이크 {{takes}} · 분 {{minutes}}"
+      "foot": "그 주: 세션 {{sessions}} ({{sessionTime}}) · 테이크 {{takes}} ({{takeTime}})",
+      "footLeftOut": "그 주(직접 만든 과제와 공정하지 않다고 표시한 테이크는 제외): 세션 {{sessions}} ({{sessionTime}}) · 테이크 {{takes}} ({{takeTime}})"
     },
     "plateau": {
       "label": "코치의 질문",

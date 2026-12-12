@@ -76,6 +76,14 @@
   padding-bottom: calc(24px + var(--safe-bottom));
 }
 
+/* The bottom tab bar's words (w3-sizes H18): 13 px bold under the 21 px icons, from 10.24. Here, not in
+   shell.css (the bar's own file): 0,3,0 beats its 0,1,0. The tabs stay content-sized (shell.css
+   `.mobile-tab { flex: 1 1 auto }`), or es "Herramientas" and ru "Инструменты" would be cut at 360;
+   tests/layout/phone-tabbar-locales.spec.ts holds all 15 languages to no cut word. */
+.main-window.is-mobile .mobile-tab-label {
+  font-size: 13px;
+}
+
 /* The Neck / Runway switch on the Take screen (mvp-runway): two thumb-sized
    halves on a phone. It is locked while a Take runs, so it is only ever
    pressed between Takes, and a mis-tap there costs nothing — but it is the
@@ -210,6 +218,13 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   visibility: hidden;
 }
 
+/* Display caps read from the stand, 13 px at the least (w3-sizes H1): the ready screen's kicker
+   ("TECHNIQUE · STEP 1") and the result's "LAST TIME" over the number it moved from. */
+.main-window.is-mobile .session-page .practice-kick,
+.main-window.is-mobile .session-page .session-moved-before small {
+  font-size: 13px;
+}
+
 /* Neck · Runway · Tab across the phone's width (I18N-3): the row's whole
    width, shared out by the words' own lengths, rather than three words at
    their natural width from the right, which in Russian ran "Табулатура" off
@@ -243,8 +258,10 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   min-width: 36px;
 }
 .main-window.is-mobile .session-page .session-bar-left {
-  font-size: 12px;
-  /* "Осталось 5 мин" goes onto two short lines before it pushes Skip off. */
+  /* 14 px, read from the stand (w3-sizes H10). */
+  font-size: 14px;
+  /* "Осталось 5 мин" goes onto two short lines before it pushes Skip off. 76 px, not the mocks' 84:
+     at 84 Skip went to a row of its own in Russian at 360 (session-polish.spec, tech H-M5). */
   white-space: normal;
   max-width: 76px;
   line-height: 1.15;
@@ -498,11 +515,11 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   min-width: 0;
   display: flex;
 }
+/* While a Take runs the clock is not in the bar at any phone width (w3-sizes H11, option A): the bars
+   counter says how far the Take is, the switch gets the room, and the clock is back on the ready screen.
+   Under 400 px that was already so; at 11.5 px in 52 px it was too small to read from the stand above. */
 .main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-bar-left {
-  order: 2;
-  margin-left: 0;
-  max-width: 52px;
-  font-size: 11.5px;
+  display: none;
 }
 .main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-input-chip {
   order: 3;
@@ -562,13 +579,14 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   row-gap: 2px;
 }
 /* The strip beside the numbers where the row holds it, else on its own line under them. */
+/* 150 px at the least: pl "za wcześnie" at 14 px takes 72 of it and the plot keeps 70 (w3-sizes H12). */
 .main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live .session-strip {
-  flex: 1 1 120px;
-  min-width: 120px;
+  flex: 1 1 150px;
+  min-width: 150px;
   height: 40px;
 }
 .main-window.is-mobile .session-page .session-body[data-phase="playing"] .practice-live .session-strip-labels {
-  font-size: 12px;
+  font-size: 14px;
 }
 /* The tempo is the stepper's once the transport cluster shows one (the attempt leg): never twice. */
 .main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .practice-tempo {
@@ -598,11 +616,4 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
 }
 .main-window.is-mobile .session-page .session-body[data-view="runway"][data-phase="playing"] .session-compact-coach {
   font-size: 14px;
-}
-/* Under 400 px the switch's three words need the clock's room (final panel): the bars counter says how
-   far the Take is; the clock is back on the ready screen. */
-@media (max-width: 399px) {
-  .main-window.is-mobile .session-page .session-bar:has(> .session-bar-switch:not(:empty)) > .session-bar-left {
-    display: none;
-  }
 }

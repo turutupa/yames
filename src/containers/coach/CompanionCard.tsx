@@ -53,6 +53,7 @@ import { CoachGlyph } from "./CoachLine";
 import { openAsk } from "./askStore";
 import { runAskCall } from "./askTools";
 import "../../styles/coach.css";
+import { formatSessionTime } from "../../session/sessionTime";
 
 /** How long "Hide" can be undone before it is written. */
 export const UNDO_MS = 6_000;
@@ -243,7 +244,14 @@ function WeekBody({ look, session, showPlateau }: { look: LookBack; session: Ses
       ))}
       {stuck && <PlateauQuestion plateau={stuck} session={session} onAnswered={() => setAnswered((n) => n + 1)} />}
       <p className="companion-foot" data-testid="companion-foot">
-        {t(look.leftOut ? "companion.weekly.footLeftOut" : "companion.weekly.foot", look.counts)}
+        {/* The same two measures as Progress's tiles, by the same hours rule
+            (w3-sizes I.3 P3): "Sessions 4 (58 min) · Takes 9 (5 min)". */}
+        {t(look.leftOut ? "companion.weekly.footLeftOut" : "companion.weekly.foot", {
+          sessions: look.counts.sessions,
+          takes: look.counts.takes,
+          sessionTime: formatSessionTime(look.counts.sessionMinutes * 60, t),
+          takeTime: formatSessionTime(look.counts.minutes * 60, t),
+        })}
       </p>
     </>
   );

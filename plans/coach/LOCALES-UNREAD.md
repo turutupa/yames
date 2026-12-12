@@ -37,6 +37,14 @@ listed here, not fixed in a leg.
 | `session:session.practice.legendFingersOpen` (new) | pending | w3-neck mocks | "1–4 on a dot = finger · 0 = open" (desktop key; the phone keeps `legendFingers`) |
 | `session:session.practice.nextChord` (new) | pending | w3-neck mocks | "next: {{chord}}" (the tag at a chord change) |
 | `session:session.practice.legendPlayed` (English changed) | pending | w3-neck mocks | "played" (was "just played"; other locales unchanged) |
+| `session:session.progress.statSessionMinutes` (new) | pending | w3-sizes I.3 | "Minutes in Sessions" (Progress's first tile, under 120 min) |
+| `session:session.progress.statSessionTime` (new) | pending | w3-sizes I.3 | "In Sessions" (the same label from 120 min, when the number reads in hours) |
+| `session:session.progress.statTakeTimeOf` (new) | pending | w3-sizes I.3 | "{{time}} of it in Takes" (the line under it; tr "{{time}} denemelerde" and ja "うちテイク {{time}}" drop "of it" and need a translator's check) |
+| `session:session.progress.duration` (new) | pending | w3-sizes I.3 | "{{h}} h {{m}} min" (hours from 120 min, on the tile, its line and the week foot) |
+| `session:session.progress.minutes` (new) | pending | w3-sizes I.3 | "{{minutes}} min" (copied from each locale's `session.today.minutes`) |
+| `companion:companion.weekly.foot` / `footLeftOut` (changed) | pending | w3-sizes I.3 | "That week: Sessions {{sessions}} ({{sessionTime}}) · Takes {{takes}} ({{takeTime}})" (was "... · Minutes {{minutes}}"; zh uses full-width brackets after 次) |
+| `songs:songs.view.fit` (new) | pending | w3-sizes I.1 | "Fit" (the Songs head chip between − and +; off fit it reads "Fit +3" / "Fit −1", the number appended in code) |
+| `songs:songs.view.fitNote` (new) | pending | w3-sizes I.1 | "Fit the tab to the stage (Ctrl/⌘ + wheel over the music steps it)" (the Fit chip's tooltip) |
 | `session:session.paths.subscribe` (changed) | 288277f1 | w3-polish2 | "Add to my Paths" (the Path page's button) |
 | `session:session.paths.unsubscribe` (changed) | 288277f1 | w3-polish2 | "Remove from my Paths" (a quiet link-style button beside "✓ In my Paths") |
 | `session:session.paths.subscribed` (changed) | 288277f1 | w3-polish2 | "In my Paths" (the state on the Path page, the list card's tag) |
