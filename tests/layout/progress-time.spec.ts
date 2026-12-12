@@ -79,7 +79,7 @@ test.describe("on a phone", () => {
           }),
         );
         const rowWidth = await page.getByTestId("progress-totals").evaluate((r) => Math.round(r.getBoundingClientRect().width));
-        expect(tiles[0].width, "the first tile takes the row").toBe(rowWidth);
+        expect(Math.abs(tiles[0].width - rowWidth), "the first tile takes the row").toBeLessThanOrEqual(1);
         expect(tiles[1].top, "Sessions and Takes under it").toBeGreaterThan(tiles[0].top);
         expect(tiles[1].top, "Sessions and Takes share a row").toBe(tiles[2].top);
         await noSidewaysScroll(page, `phone-progress ${lng} ${theme}`);

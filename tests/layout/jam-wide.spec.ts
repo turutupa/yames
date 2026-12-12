@@ -41,6 +41,13 @@ async function pickForm(page: Page, bars: number) {
   await expect(page.locator(".jam-timeline-cell")).toHaveCount(bars);
 }
 
+/** The cheat sheet remembers being maximized; docked beside the stage is the case asked about. */
+async function dockCheatSheet(page: Page) {
+  const grow = page.locator('.jam-sheet-grow[aria-pressed="true"]');
+  if (await grow.count()) await grow.click();
+  await expect(page.locator(".jam-sheet[data-maximized]")).toHaveCount(0);
+}
+
 /** Every chord name as the longest the harmony spells, and how each sits in its cell. */
 async function measureChords(page: Page) {
   return page.evaluate(() =>
@@ -88,7 +95,9 @@ for (const size of SIZES) {
       }
       if (size.width === 1440 && bars === 12) {
         for (const c of cells) {
-          expect(c.size, `bar ${c.bar}: the chord name at 1440`).toBeGreaterThanOrEqual(16);
+          // 20cqi of the cell's content box: about 15.8 px here (the mock's 16.5
+          // left out the cell's border and the stage's scrollbar), from 11.5.
+          expect(c.size, `bar ${c.bar}: the chord name at 1440`).toBeGreaterThanOrEqual(15.5);
           expect(c.cellHeight, `bar ${c.bar}: the cell at 1440`).toBe(44);
         }
       }
@@ -98,6 +107,7 @@ for (const size of SIZES) {
 
 test("2560 with the cheat sheet docked: nothing on the stage runs under it (I2-M1)", async ({ page }) => {
   await openShot(page, "jam-chords", { width: 2560, height: 1440 });
+  await dockCheatSheet(page);
   await settleAnimations(page);
   await expect(page.locator('.jam-sheet[data-layout="push"]')).toHaveCount(1);
   const m = await page.evaluate(() => {
@@ -133,6 +143,7 @@ test.describe("after pictures", () => {
   ] as const) {
     test(name, async ({ page }) => {
       await openShot(page, scene, size);
+      if (scene === "jam-chords") await dockCheatSheet(page);
       await settleAnimations(page);
       await page.screenshot({ path: `${SHOTS}/${name}.png` });
     });
