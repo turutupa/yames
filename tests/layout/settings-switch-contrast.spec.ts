@@ -228,3 +228,86 @@ test.describe("a switch's keyboard ring on a phone", () => {
     expect(ring.track).toEqual({ style: "solid", width: "2px", offset: "2px", color: ring.accent });
   });
 });
+
+/**
+ * The tools' own switches (w3-polish2 item 10): Count-in, Listen, the drill's
+ * Round trip and Jam's switches are one `.transport-switch`, and its Off ring
+ * was the muted ink at 45% alpha, 2.3 to 2.6:1. It is Settings' hollow switch
+ * now. Measured in Jam, on the band and its practice cards, because that is
+ * where a faded lane used to halve the switch that turns it back on.
+ */
+const TOOL_OFF = '.main-content[data-view="jam"] .jam-band .transport-switch:not(.on)';
+
+/** A tool switch's track and its knob (the track's `::after`), in CSS px. */
+async function toolTrack(page: Page, sel: string, nth = 0) {
+  const sw = page.locator(sel).nth(nth);
+  await sw.scrollIntoViewIfNeeded();
+  await settleAnimations(page);
+  await page.waitForTimeout(250); // the track's transition is 0.15s
+  return sw.evaluate((b) => {
+    const track = b.querySelector(".transport-switch-track")!;
+    const t = track.getBoundingClientRect();
+    const k = getComputedStyle(track, "::after");
+    let faded = 1;
+    for (let el: Element | null = b; el && !el.classList.contains("main-content"); el = el.parentElement) {
+      faded *= parseFloat(getComputedStyle(el).opacity);
+    }
+    return {
+      track: { x: t.left, y: t.top, w: t.width, h: t.height },
+      knob: { x: t.left + parseFloat(k.left), y: t.top + parseFloat(k.top), w: parseFloat(k.width), h: parseFloat(k.height) },
+      opacity: faded,
+      inOffLane: !!b.closest(".jam-band-lane[data-off]"),
+    };
+  });
+}
+
+test.describe("an Off switch in the tools reaches 3:1 (rendered, device scale 2)", () => {
+  test.use({ deviceScaleFactor: 2 });
+  for (const theme of THEMES) {
+    test(theme, async ({ page }) => {
+      test.slow();
+      await openShot(page, "jam-band", SIZE, theme);
+      // One player out of the band, as a player sends the keys home.
+      if ((await page.locator(".jam-band-lane[data-off]").count()) === 0) {
+        await page.locator(".jam-band-lane > .jam-switch.on").last().click();
+      }
+      await expect(page.locator(".jam-band-lane[data-off]").first()).toBeVisible();
+      const count = await page.locator(TOOL_OFF).count();
+      expect(count, "no Off switch on the jam's band and practice rows").toBeGreaterThan(0);
+      for (let i = 0; i < count; i++) {
+        const off = await toolTrack(page, TOOL_OFF, i);
+        if (off.track.w === 0) continue;
+        const { track: t, knob: k } = off;
+        const cy = t.y + t.h / 2;
+        const steps = [0, 0.5, 1, 1.5, 2];
+        const [surface, knob, well, ...edge] = await (await sampler(page))([
+          // What the switch sits on: just above the track.
+          [t.x + t.w / 2, t.y - 3],
+          [k.x + k.w / 2, k.y + k.h / 2],
+          [t.x + t.w - 1.5 - 5, cy],
+          ...steps.map((d): [number, number] => [t.x + t.w / 2, t.y + d]),
+          ...steps.map((d): [number, number] => [t.x + d, cy]),
+        ]);
+        const strongest = (pxs: Rgb[]) => pxs.reduce((a, b) => (ratio(b, surface) > ratio(a, surface) ? b : a));
+        const ringTop = strongest(edge.slice(0, steps.length));
+        const ringLeft = strongest(edge.slice(steps.length));
+        const ring = ratio(ringTop, surface) < ratio(ringLeft, surface) ? ringTop : ringLeft;
+        const row = {
+          theme,
+          i,
+          offLane: off.inOffLane,
+          ring: hex(ring),
+          surface: hex(surface),
+          ringVsSurface: +ratio(ring, surface).toFixed(2),
+          knobVsWell: +ratio(knob, well).toFixed(2),
+          opacity: off.opacity,
+        };
+        console.log(`TOOL-SWITCH ${JSON.stringify(row)}`);
+        // An Off lane fades what it says, never the switch that brings it back.
+        expect(row.opacity, `${theme} #${i}: the switch is faded`).toBe(1);
+        expect(row.ringVsSurface, `${theme} #${i}: the Off ring ${row.ring} on ${row.surface}`).toBeGreaterThanOrEqual(3);
+        expect(row.knobVsWell, `${theme} #${i}: the Off knob ${hex(knob)} on the track ${hex(well)}`).toBeGreaterThanOrEqual(3);
+      }
+    });
+  }
+});

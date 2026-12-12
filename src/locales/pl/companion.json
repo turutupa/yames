@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Twój tydzień, od trenera",
       "kick": "Twój tydzień · od {{from}} do {{to}}",
+      "allTime": "Od początku",
       "say": {
         "ungraded": "Tamten tydzień: sesje {{sessions}}, minuty gry {{minutes}}, zagrane ćwiczenia: {{exercises}}.",
         "ungradedLeftOut": "Tamten tydzień, bez twoich własnych ćwiczeń i podejść oznaczonych jako nieuczciwe: sesje {{sessions}}, minuty gry {{minutes}}, zagrane ćwiczenia: {{exercises}}.",
-        "held": "W tamtym tygodniu żadne czyste tempo nie wzrosło; sesje: {{sessions}}.",
+        "held": "W tamtym tygodniu żadne czyste tempo nie wzrosło.",
         "benchOnly": "W tamtym tygodniu żadne czyste tempo nie wzrosło, a podejście z punktu odniesienia jest równiejsze niż w dniu {{fromDay}}.",
         "one": "W tamtym tygodniu wzrosło jedno czyste tempo.",
         "oneAndBench": "W tamtym tygodniu wzrosło jedno czyste tempo, a podejście z punktu odniesienia jest równiejsze niż w dniu {{fromDay}}.",
@@ -66,7 +67,7 @@
       "chip": "Zaproponuj ścieżkę",
       "next": "Spośród jeszcze nierozpoczętych ścieżek {{path}} jest pierwsza w kolejności programu, u której wszystko, na czym się opiera, jest na miejscu.",
       "readyGoal": "Ścieżka {{path}} pasuje do tego, ku czemu według własnych słów zmierzasz, a niczego, na czym się opiera, nie brakuje.",
-      "buildsOn":"{{path}} opiera się na ścieżce: {{on}}. Tę masz już rozpoczętą.",
+      "buildsOn": "{{path}} opiera się na ścieżce: {{on}}. Tę masz już rozpoczętą.",
       "buildsOnLevel": "{{path}} opiera się na ścieżce: {{on}}. Masz tam za sobą: {{level}}.",
       "goal": "Podany przez ciebie cel: „{{goal}}”",
       "open": "Otwórz ścieżkę: {{path}}",

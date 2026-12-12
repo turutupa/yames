@@ -62,7 +62,7 @@
       "betaHint": "Eksperymentalne — działanie może się zmienić między wersjami",
       "beta": "Beta",
       "brain": "Model trenera",
-      "brainHint": "Model na tym komputerze może ująć własnymi słowami notatki narzędzi ze Słuchaj. Notatki sesji i odpowiedzi Zapytaj zostają własne aplikacji; Wyłączony zostawia aplikacji każdą notatkę.",
+      "brainHint": "Standard i Studio ujmują własnymi słowami notatki narzędzi ze Słuchaj, na tym komputerze. Notatki sesji i odpowiedzi Zapytaj pozostają bez zmian.",
       "brainOffHint": "Bez modelu: każda notatka jest własna aplikacji",
       "brainStandard": "Standard",
       "brainStandardHint": "Qwen3 4B. ~2,5 GB do pobrania, ~4 GB RAM w działaniu. Działa na CPU, jeśli nie masz GPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Odpowiedzi",
         "voice": "Głos",
-        "suggestions": "Sugestie",
+        "suggestions": "Podpowiedzi",
         "notebook": "Notatnik",
         "tools": "W narzędziach"
       },
@@ -440,7 +440,6 @@
       "upToDate": "Najnowsza wersja ✓",
       "checkUpdates": "Sprawdź aktualizacje",
       "checkAgain": "Sprawdź ponownie",
-      "failed": "Nie udało się sprawdzić",
       "sounds": "Dźwięki",
       "soundsCredit": "Zestaw Klub to Virtuosity Drums od Versilian Studios i Karoryfer Samples, zagrany przez Austina McMahona (domena publiczna). Zestaw Studio to DRSKit z projektu DrumGizmo (CC BY 4.0).",
       "madeWith": "Stworzone z {{heart}} dla muzyków na całym świecie",

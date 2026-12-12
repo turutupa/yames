@@ -78,7 +78,8 @@
     "listenHintSongs": "Activez pour que le coach écoute votre jeu ici. Il utilise votre entrée audio jusqu'à ce que vous la coupiez ou quittiez Morceaux.",
     "countIn": "Décompte",
     "backToStart": "Revenir au début",
-    "setUpInput": "Configurer l'entrée"
+    "setUpInput": "Configurer l'entrée",
+    "inputNamed": "Entrée : {{name}}"
   },
   "rail": {
     "label": "Modes et bibliothèque",

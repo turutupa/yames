@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Ta semaine, par le coach",
       "kick": "Ta semaine · du {{from}} au {{to}}",
+      "allTime": "Depuis le début",
       "say": {
         "ungraded": "Cette semaine-là : {{sessions}} séances, {{minutes}} minutes de jeu, exercices joués : {{exercises}}.",
         "ungradedLeftOut": "Cette semaine-là, sans tes propres exercices ni les prises notées comme pas justes : {{sessions}} séances, {{minutes}} minutes de jeu, exercices joués : {{exercises}}.",
-        "held": "Aucun tempo propre n'a bougé cette semaine-là, sur {{sessions}} séances.",
+        "held": "Aucun tempo propre n'a bougé cette semaine-là.",
         "benchOnly": "Aucun tempo propre n'a bougé cette semaine-là, et la prise repère est plus régulière qu'au jour {{fromDay}}.",
         "one": "Un tempo propre a bougé cette semaine-là.",
         "oneAndBench": "Un tempo propre a bougé cette semaine-là, et la prise repère est plus régulière qu'au jour {{fromDay}}.",
@@ -66,7 +67,7 @@
       "chip": "Suggérer un parcours",
       "next": "Parmi les parcours que tu n'as pas commencés, {{path}} est le premier, dans l'ordre du programme, auquel il ne manque rien de ce sur quoi il s'appuie.",
       "readyGoal": "{{path}} correspond à ce que tu as dit vouloir atteindre, et rien de ce sur quoi il s'appuie ne manque.",
-      "buildsOn":"{{path}} s'appuie sur {{on}}, que tu as commencé.",
+      "buildsOn": "{{path}} s'appuie sur {{on}}, que tu as commencé.",
       "buildsOnLevel": "{{path}} s'appuie sur {{on}}, et tu as passé {{level}} là-bas.",
       "goal": "Tu as dit que tu travailles vers : « {{goal}} »",
       "open": "Ouvrir {{path}}",

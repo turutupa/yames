@@ -117,6 +117,7 @@ import type { MainView } from "./MainHeader";
 import { TitleBar } from "../../components/TitleBar";
 import { Rail } from "./Rail";
 import { MobileTabBar } from "./MobileTabBar";
+import { inputChipName } from "./inputChipName";
 import { Sheet } from "../../components/Sheet";
 import { Transport } from "./Transport";
 import { ViewTransition } from "../../components/ViewTransition";
@@ -2742,6 +2743,8 @@ export function MainWindow() {
           onSetUpInput={
             view === "today" || view === "paths" || view === "progress" ? openAudioSettings : undefined
           }
+          inputName={inputChipName(evaluation.devices, evaluation.selectedDevice)}
+          inputListed={evaluation.devicesListed}
           /* W36 item 2 — on Songs the bar carries the song, and the click's
              sound picker is not part of it: over a file that brings its own
              band the click starts off, and what it sounds like when it is on
@@ -2772,6 +2775,9 @@ export function MainWindow() {
           onOpenHelp={help?.openMenu}
           // The phone's way into Ask: a labelled 44 px button (DESIGN 3.2).
           onAsk={IS_MOBILE ? () => ask.panel.toggle() : undefined}
+          // w3-polish2 item 7: on a phone the tool's library and Zen are in "⋯".
+          onToggleLibrary={IS_MOBILE && isPlayTab(view) ? () => setSidebarOpen((o) => !o) : undefined}
+          onZen={IS_MOBILE && isPlayTab(view) ? () => setIsFullscreen(true) : undefined}
         />
         )}
 
@@ -3341,9 +3347,6 @@ export function MainWindow() {
           view={view}
           setView={navigate}
           prevTab={prevTab}
-          libraryOpen={sidebarOpen}
-          onToggleLibrary={() => setSidebarOpen((o) => !o)}
-          onZen={() => setIsFullscreen(true)}
         />
       )}
 

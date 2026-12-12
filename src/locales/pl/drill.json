@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Zaczyna się za",
-    "stepBar": "Krok {{step}} · Takt {{bar}}/{{bars}}",
+    "stepBar": "Tempo {{step}} z {{total}} · Takt {{bar}}/{{bars}}",
+    "tempoBar": "Tempo {{step}} · Takt {{bar}}/{{bars}}",
     "beatsSummary": "{{count}} uderzenie na takt",
     "beatsSummary_few": "{{count}} uderzenia na takt",
     "beatsSummary_many": "{{count}} uderzeń na takt",
@@ -27,7 +28,7 @@
     "beats": "Uderzenia",
     "repeats": "Powtórzenia",
     "countdown": "Odliczenie",
-    "cyclic": "W górę i w dół",
+    "cyclic": "Tam i z powrotem",
     "finished": "Gotowe!",
     "climbTitle": "Wspinaczka",
     "climbLegend": "Jedna kolumna na tempo · jedno pole na takt",
@@ -38,7 +39,7 @@
     "lastRunToday": "Dziś",
     "lastRunYesterday": "Wczoraj",
     "lastRunDaysAgo": "{{days}} dni temu",
-    "runStats": "{{steps}} kroków · {{bars}} taktów · {{time}}",
+    "runStats": "{{steps}} temp · {{bars}} taktów · {{time}}",
     "aboutTime": "około {{time}}",
     "timeRemaining": "Zostało {{time}}",
     "desc": {

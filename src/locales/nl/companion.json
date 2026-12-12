@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Je week, van de coach",
       "kick": "Je week · {{from}} tot {{to}}",
+      "allTime": "Totaal",
       "say": {
         "ungraded": "Die week: sessies {{sessions}}, minuten spelen {{minutes}}, gespeelde oefeningen: {{exercises}}.",
         "ungradedLeftOut": "Die week, zonder je eigen oefeningen en takes die je als niet eerlijk hebt gemarkeerd: sessies {{sessions}}, minuten spelen {{minutes}}, gespeelde oefeningen: {{exercises}}.",
-        "held": "Die week is geen schoon tempo omhoog gegaan, over {{sessions}} sessies.",
+        "held": "Die week is geen schoon tempo omhoog gegaan.",
         "benchOnly": "Die week is geen schoon tempo omhoog gegaan, en de take van het meetpunt is gelijkmatiger dan op dag {{fromDay}}.",
         "one": "Die week is één schoon tempo omhoog gegaan.",
         "oneAndBench": "Die week is één schoon tempo omhoog gegaan, en de take van het meetpunt is gelijkmatiger dan op dag {{fromDay}}.",
@@ -66,7 +67,7 @@
       "chip": "Leerpad voorstellen",
       "next": "Van de leerpaden die je nog niet hebt gestart, is {{path}} het eerste in de volgorde van het curriculum waarbij alles op orde is waarop het voortbouwt.",
       "readyGoal": "{{path}} past bij wat je zei na te streven, en er ontbreekt niets van wat het nodig heeft.",
-      "buildsOn":"{{path}} bouwt voort op {{on}}, dat je hebt gestart.",
+      "buildsOn": "{{path}} bouwt voort op {{on}}, dat je hebt gestart.",
       "buildsOnLevel": "{{path}} bouwt voort op {{on}}, en je bent daar door {{level}} heen.",
       "goal": "Je zei dat je hiernaartoe werkt: “{{goal}}”",
       "open": "{{path}} openen",

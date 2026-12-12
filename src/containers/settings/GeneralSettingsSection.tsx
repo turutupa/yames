@@ -150,13 +150,16 @@ export function GeneralSettingsSection({
         <>
         <div className="setting-row">
           <div className="setting-label">
-            <label>{t("settings.general.checkUpdates")}</label>
+            <label id="setting-check-updates-label">{t("settings.general.checkUpdates")}</label>
             <span className="setting-hint">
               {t("settings.general.checkUpdatesHint")}
             </span>
           </div>
           <button
             className={`toggle-btn setting-switch ${autoCheckUpdates ? "active" : ""}`}
+            role="switch"
+            aria-checked={autoCheckUpdates}
+            aria-labelledby="setting-check-updates-label"
             onClick={() => {
               const next = !autoCheckUpdates;
               setAutoCheckUpdates(next);
@@ -168,13 +171,16 @@ export function GeneralSettingsSection({
         </div>
         <div className="setting-row">
           <div className="setting-label">
-            <label>{t("settings.general.alwaysOnTop")}</label>
+            <label id="setting-always-on-top-label">{t("settings.general.alwaysOnTop")}</label>
             <span className="setting-hint">
               {t("settings.general.alwaysOnTopHint")}
             </span>
           </div>
           <button
             className={`toggle-btn setting-switch ${alwaysOnTop ? "active" : ""}`}
+            role="switch"
+            aria-checked={alwaysOnTop}
+            aria-labelledby="setting-always-on-top-label"
             onClick={() => setAlwaysOnTop(!alwaysOnTop)}
           >
             <SwitchFace label={alwaysOnTop ? t("common.on") : t("common.off")} />

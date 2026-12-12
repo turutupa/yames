@@ -36,6 +36,9 @@
   --tk-well: color-mix(in srgb, var(--bg-solid) 72%, var(--bg-card-solid));
   --tk-raised: color-mix(in srgb, var(--bg-raised-solid) 60%, var(--bg-card-solid));
   --tk-chosen: color-mix(in srgb, var(--accent) 12%, var(--tk-panel));
+  /* The edge of an Off switch: 3:1 or more against the panel in all 13 themes
+     (lowest 3.67, Sand), as Settings' `--ui-control-edge` (w3-polish2 item 10). */
+  --tk-control-edge: color-mix(in srgb, var(--text-primary) 60%, var(--tk-panel));
   --tk-lift:
     0 1px 0 color-mix(in srgb, var(--text-primary) 4%, transparent) inset,
     0 1px 3px rgba(0, 0, 0, 0.08);
@@ -458,15 +461,31 @@
 /* ── Switches: Settings' switch ───────────────────────────────────────── */
 
 /* The track keeps its 34 x 20 (the transport's row is measured); the border
-   is an inset ring so it costs no size. */
+   is an inset ring so it costs no size.
+
+   Off is Settings' hollow switch (w3-polish2 item 10): the well, a 1.5px ring
+   and a 14px knob in the same edge ink, 3:1 or more against the panel in all
+   13 themes. The old ring was the muted ink at 45% alpha, 2.3 to 2.6:1. On is
+   unchanged: the accent-filled track and its light 16px knob. Count-in,
+   Listen, the drill's Round trip and Jam's switches are all this one. */
 .main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .transport-switch-track {
-  background: color-mix(in srgb, var(--text-muted) 22%, var(--tk-well));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-muted) 45%, transparent);
+  background: var(--tk-well);
+  box-shadow: inset 0 0 0 1.5px var(--tk-control-edge);
 }
 
 .main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .transport-switch-track::after {
-  background: var(--text-secondary);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+  top: 3px;
+  left: 3px;
+  width: 14px;
+  height: 14px;
+  background: var(--tk-control-edge);
+  box-shadow: none;
+}
+
+/* Listen's track is 28 x 16: its Off knob is 10px, at the same 3px. */
+.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .transport-listen .transport-switch-track::after {
+  width: 10px;
+  height: 10px;
 }
 
 .main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .transport-switch.on .transport-switch-track,
@@ -477,7 +496,17 @@
 
 .main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .transport-switch.on .transport-switch-track::after,
 .main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) [aria-checked="true"] > .transport-switch-track::after {
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
   background: var(--accent-text, #fff);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+.main-content:is([data-view="beat"], [data-view="setlist"], [data-view="drill"], [data-view="jam"], [data-view="songs"]) .transport-listen[aria-checked="true"] > .transport-switch-track::after {
+  width: 12px;
+  height: 12px;
 }
 
 /* ── The transport ────────────────────────────────────────────────────── */

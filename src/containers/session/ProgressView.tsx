@@ -346,6 +346,10 @@ export function ProgressView({ session, onStart }: { session: SessionRun; onStar
         <EmptyProgress onStart={onStart} />
       ) : (
         <>
+          {/* The tiles are all-time numbers; the week card above is one week (w3-polish2 extra 13). */}
+          <div className="session-kick session-stat-kick session-rise" style={rise(1)} data-testid="progress-totals-kick">
+            {t("companion.weekly.allTime")}
+          </div>
           <div className="session-stat-row" data-testid="progress-totals">
             {/* Time in Sessions first, and the minutes in Takes under it as
                 the part of it they are (w3-sizes I.3, user review F18):

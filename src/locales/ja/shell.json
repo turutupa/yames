@@ -78,7 +78,8 @@
     "listenHintSongs": "オンにすると、コーチがここでの演奏を聴きます。オフにするか「曲」を離れるまで、音声入力を使います。",
     "countIn": "カウントイン",
     "backToStart": "最初に戻る",
-    "setUpInput": "入力を設定"
+    "setUpInput": "入力を設定",
+    "inputNamed": "入力: {{name}}"
   },
   "rail": {
     "label": "モードとライブラリ",

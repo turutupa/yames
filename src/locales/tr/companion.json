@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Haftan, koçtan",
       "kick": "Haftan · {{from}} – {{to}}",
+      "allTime": "Tüm zamanlar",
       "say": {
         "ungraded": "O hafta: {{sessions}} oturum, {{minutes}} dakika çalma, çalınan alıştırmalar: {{exercises}}.",
         "ungradedLeftOut": "O hafta, kendi alıştırmaların ve adil değil diye işaretlediğin denemeler hariç: {{sessions}} oturum, {{minutes}} dakika çalma, çalınan alıştırmalar: {{exercises}}.",
-        "held": "O hafta hiçbir temiz tempo yükselmedi, {{sessions}} oturum boyunca.",
+        "held": "O hafta hiçbir temiz tempo yükselmedi.",
         "benchOnly": "O hafta hiçbir temiz tempo yükselmedi ve ölçüt denemesi {{fromDay}}. günden daha düzgün.",
         "one": "O hafta bir temiz tempo yükseldi.",
         "oneAndBench": "O hafta bir temiz tempo yükseldi ve ölçüt denemesi {{fromDay}}. günden daha düzgün.",
@@ -66,7 +67,7 @@
       "chip": "Bir yol öner",
       "next": "Henüz başlamadığın yollar arasında {{path}}, müfredat sırasında dayandığı hiçbir şeyin eksik olmadığı ilk yol.",
       "readyGoal": "{{path}}, ulaşmak istediğini söylediğin hedefe uyuyor ve dayandığı hiçbir şey eksik değil.",
-      "buildsOn":"{{path}}, başladığın {{on}} yoluna dayanıyor.",
+      "buildsOn": "{{path}}, başladığın {{on}} yoluna dayanıyor.",
       "buildsOnLevel": "{{path}}, {{on}} yoluna dayanıyor ve orada {{level}} seviyesini bitirdin.",
       "goal": "Şuna doğru çalıştığını söyledin: “{{goal}}”",
       "open": "{{path}} yolunu aç",

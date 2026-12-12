@@ -110,20 +110,45 @@ export default function SettingsTimeline({ sections, containerRef }: SettingsTim
       sectionEls.forEach((el) => {
         contentRight = Math.max(contentRight, el.getBoundingClientRect().right);
       });
+      // From 1700px the rail stands 48px right of the column, ticks first and
+      // the labels reading on to their right (w3-polish2 S2): pinned to the
+      // window's edge it sat ~600px from the sheet at 2560, out of the eye
+      // line. The column's edge is measured, so a docked Ask is followed.
+      const anchored = window.innerWidth >= 1700;
+      if (anchored) {
+        rail.style.setProperty("--stl-left", `${Math.round(contentRight + 48)}px`);
+        rail.dataset.anchored = "";
+      } else if ("anchored" in rail.dataset) {
+        rail.style.removeProperty("--stl-left");
+        delete rail.dataset.anchored;
+      }
       // The ticks, not the rail's box: the rail is a flex column whose own
       // width is not the ticks'.
       let railLeft = Infinity;
+      let railRight = -Infinity;
       tickRefs.current.forEach((tick) => {
-        if (tick) railLeft = Math.min(railLeft, tick.getBoundingClientRect().left);
+        if (!tick) return;
+        const r = tick.getBoundingClientRect();
+        railLeft = Math.min(railLeft, r.left);
+        railRight = Math.max(railRight, r.right);
       });
-      if (!Number.isFinite(railLeft)) railLeft = rail.getBoundingClientRect().left;
-      // 8px of air between the sheet and anything the rail draws.
+      if (!Number.isFinite(railLeft)) {
+        const r = rail.getBoundingClientRect();
+        railLeft = r.left;
+        railRight = r.right;
+      }
+      // 8px of air between the sheet and anything the rail draws, and (when
+      // anchored) between the ticks and the window's edge.
       const gutter = railLeft - contentRight - 8;
-      setRailFits(gutter >= 0);
+      setRailFits(gutter >= 0 && (!anchored || railRight <= window.innerWidth - 8));
       setLabelFits((prev) => {
         const next = tipRefs.current.map((tip, i) => {
           const tick = tickRefs.current[i];
           if (!tip || !tick) return false;
+          if (anchored) {
+            // The label's left edge is 10px right of its tick's right edge.
+            return tick.getBoundingClientRect().right + 10 + tip.offsetWidth <= window.innerWidth - 8;
+          }
           // The label's right edge is 10px left of its tick's left edge.
           const labelLeft = tick.getBoundingClientRect().left - 10 - tip.offsetWidth;
           return labelLeft >= contentRight + 8;

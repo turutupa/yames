@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Tu semana, del coach",
       "kick": "Tu semana · del {{from}} al {{to}}",
+      "allTime": "En total",
       "say": {
         "ungraded": "Esa semana: {{sessions}} sesiones, {{minutes}} minutos tocando, ejercicios tocados: {{exercises}}.",
         "ungradedLeftOut": "Esa semana, sin contar tus propios ejercicios ni las tomas marcadas como no justas: {{sessions}} sesiones, {{minutes}} minutos tocando, ejercicios tocados: {{exercises}}.",
-        "held": "Ningún tempo limpio se movió esa semana, en {{sessions}} sesiones.",
+        "held": "Ningún tempo limpio se movió esa semana.",
         "benchOnly": "Ningún tempo limpio se movió esa semana, y la toma de referencia es más pareja que el día {{fromDay}}.",
         "one": "Un tempo limpio se movió esa semana.",
         "oneAndBench": "Un tempo limpio se movió esa semana, y la toma de referencia es más pareja que el día {{fromDay}}.",
@@ -66,7 +67,7 @@
       "chip": "Sugerir una ruta",
       "next": "De las rutas que no has empezado, {{path}} es la primera en el orden del currículo a la que no le falta nada de lo que le sirve de base.",
       "readyGoal": "{{path}} encaja con lo que dijiste que quieres lograr, y no falta nada de lo que le sirve de base.",
-      "buildsOn":"{{path}} se apoya en {{on}}, que ya empezaste.",
+      "buildsOn": "{{path}} se apoya en {{on}}, que ya empezaste.",
       "buildsOnLevel": "{{path}} se apoya en {{on}}, y ahí ya pasaste {{level}}.",
       "goal": "Dijiste que trabajas hacia: “{{goal}}”",
       "open": "Abrir {{path}}",

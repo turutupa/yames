@@ -1,7 +1,8 @@
 {
   "drill": {
     "startingIn": "Begint over",
-    "stepBar": "Stap {{step}} · Maat {{bar}}/{{bars}}",
+    "stepBar": "Tempo {{step}} van {{total}} · Maat {{bar}}/{{bars}}",
+    "tempoBar": "Tempo {{step}} · Maat {{bar}}/{{bars}}",
     "beatsSummary": "{{count}} beat per maat",
     "beatsSummary_other": "{{count}} beats per maat",
     "everyBars": "elke maat",
@@ -23,7 +24,7 @@
     "beats": "Beats",
     "repeats": "Herhalingen",
     "countdown": "Voortelling",
-    "cyclic": "Op en neer",
+    "cyclic": "Heen en terug",
     "finished": "Klaar!",
     "climbTitle": "De klim",
     "climbLegend": "Één kolom per tempo · één vakje per maat",
@@ -34,7 +35,7 @@
     "lastRunToday": "Vandaag",
     "lastRunYesterday": "Gisteren",
     "lastRunDaysAgo": "{{days}} dagen geleden",
-    "runStats": "{{steps}} stappen · {{bars}} maten · {{time}}",
+    "runStats": "{{steps}} tempo's · {{bars}} maten · {{time}}",
     "aboutTime": "ongeveer {{time}}",
     "timeRemaining": "Nog {{time}}",
     "desc": {

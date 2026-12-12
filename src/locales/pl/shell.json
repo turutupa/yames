@@ -78,7 +78,8 @@
     "listenHintSongs": "Włącz, aby trener słuchał tu twojej gry. Korzysta z twojego wejścia audio, dopóki go nie wyłączysz albo nie opuścisz Utworów.",
     "countIn": "Odliczenie",
     "backToStart": "Wróć na początek",
-    "setUpInput": "Ustaw wejście"
+    "setUpInput": "Ustaw wejście",
+    "inputNamed": "Wejście: {{name}}"
   },
   "rail": {
     "label": "Tryby i biblioteka",

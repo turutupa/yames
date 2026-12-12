@@ -19,14 +19,20 @@ import { AboutSection } from "./AboutSection";
 
 afterEach(cleanup);
 
-const view = (updateStatus: UpdateStatus, onCheckUpdate = vi.fn(), updateCheckError: string | null = null) => {
+const view = (
+  updateStatus: UpdateStatus,
+  onCheckUpdate = vi.fn(),
+  updateCheckError: string | null = null,
+  latestVersion = "1.2.2",
+  onInstallUpdate = vi.fn(),
+) => {
   render(
     <AboutSection
       appVersion="1.2.1"
       updateStatus={updateStatus}
       updateCheckError={updateCheckError}
-      latestVersion="1.2.2"
-      onInstallUpdate={vi.fn()}
+      latestVersion={latestVersion}
+      onInstallUpdate={onInstallUpdate}
       onCheckUpdate={onCheckUpdate}
     />,
   );
@@ -39,9 +45,11 @@ const checkButton = () => document.querySelector(".update-check-btn");
 describe("asking for updates again", () => {
   // The three answers a check can land on. Every one of them is a dead end
   // without a way back to the updater.
+  // "failed" here is an install that failed with no version known to retry
+  // (w3-polish2 #15); with one known, the Install is the way back (below).
   for (const status of ["idle", "up-to-date", "failed", "check-failed"] as const) {
     it(`offers the check when the last answer was "${status}"`, () => {
-      const onCheck = view(status);
+      const onCheck = view(status, vi.fn(), null, status === "failed" ? "" : "1.2.2");
       const button = checkButton();
       expect(button, `no way to check again after "${status}"`).not.toBeNull();
       fireEvent.click(button!);
@@ -64,12 +72,37 @@ describe("asking for updates again", () => {
     expect(checkButton(), "checking again is not the useful act here").toBeNull();
   });
 
-  it("says a check failed rather than showing an empty row", () => {
-    view("failed");
-    // The status arm for "failed" did not exist: the row rendered the label
-    // "Updates" and nothing beside it.
-    expect(screen.getByText("Check failed")).toBeTruthy();
+});
+
+describe("after a failed install (w3-polish2 #15)", () => {
+  // "failed" is the INSTALL failing (useAppUpdates), not the check: the row
+  // said "Check failed", which was untrue. It says what happened, with the
+  // alert glyph, and never an empty row.
+  it("says the update did not work and offers the solid Install again", () => {
+    const onInstall = vi.fn();
+    view("failed", vi.fn(), null, "1.2.2", onInstall);
+    const words = screen.getByText("The update did not work");
+    expect(words.querySelector("svg[aria-hidden='true']")).not.toBeNull();
+    expect(screen.queryByText("Check failed")).toBeNull();
+    const install = screen.getByRole("button", { name: "v1.2.2 available — Install" });
+    expect(install.className).toBe("update-available-btn");
+    expect(checkButton(), "the Install is the retry; no second button").toBeNull();
+    fireEvent.click(install);
+    expect(onInstall).toHaveBeenCalledTimes(1);
   });
+
+  it("with no version known, says so and offers Check again", () => {
+    const onCheck = view("failed", vi.fn(), null, "");
+    expect(screen.getByText("The update did not work")).toBeTruthy();
+    expect(document.querySelector(".update-available-btn")).toBeNull();
+    const again = screen.getByRole("button", { name: "Check again" });
+    expect(again.className).toBe("update-check-btn");
+    fireEvent.click(again);
+    expect(onCheck).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("the row's other answers", () => {
 
   it("says it is up to date, and still lets you look again", () => {
     view("up-to-date");

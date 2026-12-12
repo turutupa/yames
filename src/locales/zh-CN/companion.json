@@ -10,10 +10,11 @@
     "weekly": {
       "label": "教练看你这一周",
       "kick": "你的一周 · {{from}} 至 {{to}}",
+      "allTime": "累计",
       "say": {
         "ungraded": "那一周：练习 {{sessions}} 次，弹奏 {{minutes}} 分钟，弹过的练习：{{exercises}}。",
         "ungradedLeftOut": "那一周（不含你自己的练习和标为不公平的遍）：练习 {{sessions}} 次，弹奏 {{minutes}} 分钟，弹过的练习：{{exercises}}。",
-        "held": "那一周没有干净速度提高（共练习 {{sessions}} 次）。",
+        "held": "那一周没有干净速度提高。",
         "benchOnly": "那一周没有干净速度提高，基准测试那一遍比第 {{fromDay}} 天更均匀。",
         "one": "那一周有一个干净速度提高了。",
         "oneAndBench": "那一周有一个干净速度提高了，基准测试那一遍比第 {{fromDay}} 天更均匀。",
@@ -66,7 +67,7 @@
       "chip": "建议一条路线",
       "next": "在你还没开始的路线中，{{path}} 是按课程顺序、它所依赖的内容都已具备的第一条。",
       "readyGoal": "{{path}} 与你说过想要达成的目标相符，它所依赖的内容都不缺。",
-      "buildsOn":"{{path}} 建立在你已开始的 {{on}} 之上。",
+      "buildsOn": "{{path}} 建立在你已开始的 {{on}} 之上。",
       "buildsOnLevel": "{{path}} 建立在 {{on}} 之上，而你已经完成了那里的 {{level}}。",
       "goal": "你说过你的目标是：“{{goal}}”",
       "open": "打开 {{path}}",
