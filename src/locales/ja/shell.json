@@ -79,7 +79,8 @@
     "countIn": "カウントイン",
     "backToStart": "最初に戻る",
     "setUpInput": "入力を設定",
-    "inputDone": "完了"
+    "inputDone": "完了",
+    "inputNamed": "入力: {{name}}"
   },
   "rail": {
     "label": "モードとライブラリ",

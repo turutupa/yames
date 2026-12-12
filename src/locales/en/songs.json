@@ -59,6 +59,7 @@
       "private": "The file stays on this device. Nothing is uploaded.",
       "bodyShort": "Guitar Pro or MusicXML. Drop the file anywhere on this screen, or choose one.",
       "what": "Both are tab files. Most tab sites and many lesson books offer them as a download.",
+      "bodyMobile": "Open a Guitar Pro or MusicXML file and Yames shows you the tab, keeps time, and follows where you are.",
       "stays": "It stays on this device, and Yames keeps its own copy."
     },
     "tab": {

@@ -79,7 +79,8 @@
     "countIn": "Count-in",
     "backToStart": "Back to the start",
     "setUpInput": "Set up input",
-    "inputDone": "Done"
+    "inputDone": "Done",
+    "inputNamed": "Input: {{name}}"
   },
   "rail": {
     "label": "Modes and library",

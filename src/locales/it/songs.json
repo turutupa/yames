@@ -64,6 +64,7 @@
       "private": "Il file resta su questo dispositivo. Non viene caricato nulla.",
       "bodyShort": "Guitar Pro o MusicXML. Lascia il file in un punto qualsiasi di questa schermata, oppure scegline uno.",
       "what": "Sono entrambi file di tablatura. Quasi tutti i siti di tablature e molti metodi li offrono da scaricare.",
+      "bodyMobile": "Apri un file Guitar Pro o MusicXML e Yames ti mostra la tablatura, tiene il tempo e ti segue.",
       "stays": "Resta su questo dispositivo, e Yames ne conserva una copia sua."
     },
     "tab": {

@@ -79,7 +79,8 @@
     "countIn": "카운트인",
     "backToStart": "처음으로",
     "setUpInput": "입력 설정",
-    "inputDone": "완료"
+    "inputDone": "완료",
+    "inputNamed": "입력: {{name}}"
   },
   "rail": {
     "label": "모드 및 라이브러리",

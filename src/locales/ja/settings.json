@@ -62,7 +62,7 @@
       "betaHint": "実験的機能 — バージョンによって挙動が変わる場合があります",
       "beta": "ベータ",
       "brain": "コーチのモデル",
-      "brainHint": "このコンピューター上のモデルが、ツールの「聴く」のメモを自分の言葉で言い換えることがあります。セッションのメモと「聞く」の答えはアプリ自身のものです。オフなら、すべてのメモがアプリ自身のものです。",
+      "brainHint": "スタンダードとスタジオは、このコンピューター上で、ツールの「聴く」のメモを自分の言葉で言い換えます。セッションのメモと「聞く」の答えは変わりません。",
       "brainOffHint": "モデルなし: すべてのメモはアプリ自身のもの",
       "brainStandard": "スタンダード",
       "brainStandardHint": "Qwen3 4B。ダウンロード約2.5GB、実行時は約4GBのRAM。GPUがなければCPUで動きます。",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "答え",
         "voice": "声",
-        "suggestions": "提案",
+        "suggestions": "声かけ",
         "notebook": "ノート",
         "tools": "ツールで"
       },
@@ -442,7 +442,6 @@
       "upToDate": "最新です ✓",
       "checkUpdates": "アップデートを確認",
       "checkAgain": "もう一度確認",
-      "failed": "確認できませんでした",
       "sounds": "音源",
       "soundsCredit": "クラブのキットは Versilian Studios と Karoryfer Samples による Virtuosity Drums、演奏は Austin McMahon（パブリックドメイン）。スタジオのキットは DrumGizmo プロジェクトの DRSKit（CC BY 4.0）。",
       "madeWith": "{{heart}} を込めて、世界中のミュージシャンへ",

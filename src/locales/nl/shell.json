@@ -79,7 +79,8 @@
     "countIn": "Aftellen",
     "backToStart": "Terug naar het begin",
     "setUpInput": "Ingang instellen",
-    "inputDone": "Klaar"
+    "inputDone": "Klaar",
+    "inputNamed": "Ingang: {{name}}"
   },
   "rail": {
     "label": "Modi en bibliotheek",

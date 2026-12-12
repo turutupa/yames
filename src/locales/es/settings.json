@@ -62,7 +62,7 @@
       "betaHint": "Experimental: el comportamiento puede cambiar entre versiones",
       "beta": "Beta",
       "brain": "Modelo del coach",
-      "brainHint": "Un modelo en este ordenador puede poner con sus propias palabras las notas de Escuchar de las herramientas. Las notas de una sesión y las respuestas de Preguntar siguen siendo las de la app; Apagado deja todas las notas como las de la app.",
+      "brainHint": "Estándar y Studio ponen con sus propias palabras las notas de Escuchar de las herramientas, en este ordenador. Las notas de una sesión y las respuestas de Preguntar no cambian.",
       "brainOffHint": "Sin modelo: todas las notas son las de la app",
       "brainStandard": "Estándar",
       "brainStandardHint": "Qwen3 4B. ~2,5 GB de descarga y ~4 GB de RAM en ejecución. Funciona en la CPU si no tienes GPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Respuestas",
         "voice": "Voz",
-        "suggestions": "Sugerencias",
+        "suggestions": "Avisos",
         "notebook": "Cuaderno",
         "tools": "En las herramientas"
       },
@@ -442,7 +442,6 @@
       "upToDate": "Estás al día ✓",
       "checkUpdates": "Buscar actualizaciones",
       "checkAgain": "Buscar de nuevo",
-      "failed": "No se pudo comprobar",
       "sounds": "Sonidos",
       "soundsCredit": "La batería Club es Virtuosity Drums, de Versilian Studios y Karoryfer Samples, tocada por Austin McMahon (dominio público). La batería Estudio es DRSKit, del proyecto DrumGizmo (CC BY 4.0).",
       "madeWith": "Hecho con {{heart}} para músicos de todo el mundo",

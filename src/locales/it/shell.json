@@ -79,7 +79,8 @@
     "countIn": "Conteggio iniziale",
     "backToStart": "Torna all'inizio",
     "setUpInput": "Imposta l'ingresso",
-    "inputDone": "Fatto"
+    "inputDone": "Fatto",
+    "inputNamed": "Ingresso: {{name}}"
   },
   "rail": {
     "label": "Modalità e libreria",

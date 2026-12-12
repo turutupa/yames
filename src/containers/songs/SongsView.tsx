@@ -987,7 +987,9 @@ export function SongsView({ session, currentBeat, isPlaying, themeId, listening 
               its own copy, so clearing your downloads loses nothing), and
               the search folded behind a question only somebody without a
               file needs to read. */}
-          <p className="songs-empty-body">{t("songs.empty.bodyShort")}</p>
+          {/* A phone has no drag and drop, so its line does not offer one
+              (w3-polish2 item 14). */}
+          <p className="songs-empty-body">{t(IS_MOBILE ? "songs.empty.bodyMobile" : "songs.empty.bodyShort")}</p>
           {/* What those two are and where players get them (w3-setup F2):
               one quieter line. It names no tab site, as "Find a tab for it"
               names none; a locale test holds every language to that. */}

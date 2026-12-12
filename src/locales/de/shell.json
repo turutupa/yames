@@ -79,7 +79,8 @@
     "countIn": "Einzähler",
     "backToStart": "Zurück zum Anfang",
     "setUpInput": "Eingang einrichten",
-    "inputDone": "Fertig"
+    "inputDone": "Fertig",
+    "inputNamed": "Eingang: {{name}}"
   },
   "rail": {
     "label": "Modi und Bibliothek",

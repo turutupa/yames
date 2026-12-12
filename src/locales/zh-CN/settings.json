@@ -62,7 +62,7 @@
       "betaHint": "实验性功能 —— 行为可能随版本变化",
       "beta": "测试版",
       "brain": "教练模型",
-      "brainHint": "这台电脑上的模型可以用自己的话改写工具里“聆听”的笔记。课程的笔记和“提问”的回答仍由应用自己给出；关闭后，所有笔记都由应用自己给出。",
+      "brainHint": "标准和工作室会在这台电脑上，用自己的话改写工具里“聆听”的笔记。课程的笔记和“提问”的回答保持不变。",
       "brainOffHint": "无模型：所有笔记都由应用自己给出",
       "brainStandard": "标准",
       "brainStandardHint": "Qwen3 4B。下载约 2.5 GB，运行时约 4 GB 内存。没有 GPU 时在 CPU 上运行。",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "回答",
         "voice": "语音",
-        "suggestions": "建议",
+        "suggestions": "主动提醒",
         "notebook": "笔记",
         "tools": "在工具里"
       },
@@ -442,7 +442,6 @@
       "upToDate": "已是最新 ✓",
       "checkUpdates": "检查更新",
       "checkAgain": "重新检查",
-      "failed": "检查失败",
       "sounds": "音色",
       "soundsCredit": "俱乐部鼓组是 Versilian Studios 与 Karoryfer Samples 的 Virtuosity Drums，由 Austin McMahon 演奏（公有领域）。录音棚鼓组是 DrumGizmo 项目的 DRSKit（CC BY 4.0）。",
       "madeWith": "用 {{heart}} 为全世界的音乐人而作",

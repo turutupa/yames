@@ -914,9 +914,13 @@
 }
 
 /* A player who is not in the band is still listed, faint: the row is where
-   you turn them back on, so removing it would hide its own control. */
+   you turn them back on, so removing it would hide its own control. The fade
+   is on what the row says, not on the row: its switch is how you bring the
+   player back, and at half opacity it fell under 3:1 (w3-polish2 item 10). */
 .jam-band-lane[data-off] {
   background: none;
+}
+.jam-band-lane[data-off] > :not(.jam-switch) {
   opacity: 0.5;
 }
 
@@ -950,6 +954,14 @@
   flex-grow: 1;
   min-width: 0;
   overflow: hidden;
+}
+
+/* The bass's chips fade out before the slider instead of being cut through a
+   letter (w3-polish2 item 21: the "E" was cut in half). The prefixed property
+   is for WKWebView and older Android WebViews. */
+.jam-band-live:has(.jam-band-note) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 22px), transparent);
 }
 
 /* The bass's notes for this bar, one cell per tick. A rest is an empty cell

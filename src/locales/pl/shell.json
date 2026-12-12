@@ -79,7 +79,8 @@
     "countIn": "Odliczenie",
     "backToStart": "Wróć na początek",
     "setUpInput": "Ustaw wejście",
-    "inputDone": "Gotowe"
+    "inputDone": "Gotowe",
+    "inputNamed": "Wejście: {{name}}"
   },
   "rail": {
     "label": "Tryby i biblioteka",

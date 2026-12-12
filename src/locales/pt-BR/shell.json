@@ -79,7 +79,8 @@
     "countIn": "Contagem inicial",
     "backToStart": "Voltar ao início",
     "setUpInput": "Configurar entrada",
-    "inputDone": "Pronto"
+    "inputDone": "Pronto",
+    "inputNamed": "Entrada: {{name}}"
   },
   "rail": {
     "label": "Modos e biblioteca",

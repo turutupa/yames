@@ -79,7 +79,8 @@
     "countIn": "Giriş sayımı",
     "backToStart": "Başa dön",
     "setUpInput": "Girişi ayarla",
-    "inputDone": "Bitti"
+    "inputDone": "Bitti",
+    "inputNamed": "Giriş: {{name}}"
   },
   "rail": {
     "label": "Modlar ve kitaplık",

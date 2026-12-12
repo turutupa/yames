@@ -79,7 +79,8 @@
     "countIn": "預備拍",
     "backToStart": "回到開頭",
     "setUpInput": "設定輸入",
-    "inputDone": "完成"
+    "inputDone": "完成",
+    "inputNamed": "輸入：{{name}}"
   },
   "rail": {
     "label": "模式與資料庫",

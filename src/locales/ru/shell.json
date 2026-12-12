@@ -79,7 +79,8 @@
     "countIn": "Отсчёт",
     "backToStart": "В начало",
     "setUpInput": "Настроить вход",
-    "inputDone": "Готово"
+    "inputDone": "Готово",
+    "inputNamed": "Вход: {{name}}"
   },
   "rail": {
     "label": "Режимы и библиотека",

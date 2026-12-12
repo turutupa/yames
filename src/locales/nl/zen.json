@@ -1,7 +1,8 @@
 {
   "zen": {
     "startingIn": "Begint over",
-    "rampStep": "Stap {{step}}",
+    "rampStep": "Tempo {{step}}",
+    "rampStepOf": "Tempo {{step}} van {{total}}",
     "fullscreen": "Volledig scherm",
     "exit": "Zen verlaten",
     "exitHint": "Dubbelklik of druk op Esc om te verlaten",

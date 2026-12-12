@@ -79,7 +79,8 @@
     "countIn": "Đếm vào",
     "backToStart": "Về đầu bài",
     "setUpInput": "Thiết lập đầu vào",
-    "inputDone": "Xong"
+    "inputDone": "Xong",
+    "inputNamed": "Đầu vào: {{name}}"
   },
   "rail": {
     "label": "Chế độ và thư viện",

@@ -85,7 +85,7 @@ number means it is drawn over it`,
  * width a desktop window is dragged to.
  */
 test.describe("the section index", () => {
-  for (const width of [900, 1024, 1180, 1300, 1400, 2000]) {
+  for (const width of [900, 1024, 1180, 1300, 1400, 2000, 2560]) {
     test(`never draws over the sheet at ${width}px`, async ({ page }) => {
       await openShot(page, "settings-update", { width, height: 800 });
       const hits: string[] = [];
@@ -126,6 +126,65 @@ test.describe("the section index", () => {
       expect([...new Set(hits)], "the section index is drawn over the settings sheet").toEqual([]);
     });
   }
+});
+
+/*
+ * w3-polish2 S2: on a 32-inch monitor the index sat pinned to the window's
+ * edge, ~600px from the sheet and out of the eye line. From 1700px it stands
+ * 48px right of the column, ticks first, the names reading on to the right
+ * and all of them whole. Below 1700px it is where it was.
+ */
+test.describe("the section index next to the column (w3-polish2 S2)", () => {
+  for (const width of [1700, 2000, 2560]) {
+    test(`stands 48px right of the sheet at ${width}px, names to its right`, async ({ page }) => {
+      await openShot(page, "settings-update", { width, height: 1000 });
+      await page.waitForTimeout(400);
+      const m = await page.evaluate(() => {
+        const c = document.querySelector<HTMLElement>(".view-transition-wrapper")!;
+        const right = Math.max(
+          ...[...c.querySelectorAll("section.settings-section, section.hotkeys-section")].map((s) => s.getBoundingClientRect().right),
+        );
+        const ticks = [...document.querySelectorAll<HTMLElement>(".settings-timeline .stl-tick")];
+        const tips = [...document.querySelectorAll<HTMLElement>(".settings-timeline .stl-tooltip")];
+        return {
+          right,
+          tickLeft: Math.min(...ticks.map((t) => t.getBoundingClientRect().left)),
+          tips: tips.map((t, i) => ({
+            text: t.textContent,
+            left: t.getBoundingClientRect().left,
+            right: t.getBoundingClientRect().right,
+            tickRight: ticks[i].getBoundingClientRect().right,
+            hidden: getComputedStyle(t).visibility === "hidden" || Number(getComputedStyle(t).opacity) === 0,
+            clipped: t.scrollWidth > t.clientWidth + 1,
+          })),
+          vw: window.innerWidth,
+        };
+      });
+      const gap = m.tickLeft - m.right;
+      expect(gap, `the rail starts ${Math.round(gap)}px from the sheet`).toBeGreaterThanOrEqual(40);
+      expect(gap).toBeLessThanOrEqual(64);
+      for (const t of m.tips) {
+        expect(t.hidden, `"${t.text}" is not shown`).toBe(false);
+        expect(t.left, `"${t.text}" is not to the right of its tick`).toBeGreaterThanOrEqual(t.tickRight);
+        expect(t.right, `"${t.text}" runs off the window`).toBeLessThanOrEqual(m.vw);
+        expect(t.clipped, `"${t.text}" is cut`).toBe(false);
+      }
+    });
+  }
+
+  test("is where it was at 1440px: at the window's edge, names to its left", async ({ page }) => {
+    await openShot(page, "settings-update", { width: 1440, height: 900 });
+    await page.waitForTimeout(400);
+    const m = await page.evaluate(() => {
+      const rail = document.querySelector<HTMLElement>(".settings-timeline")!;
+      const tick = rail.querySelector<HTMLElement>(".stl-tick")!.getBoundingClientRect();
+      const tip = rail.querySelector<HTMLElement>(".stl-tooltip")!.getBoundingClientRect();
+      return { anchored: rail.hasAttribute("data-anchored"), right: window.innerWidth - rail.getBoundingClientRect().right, tipRight: tip.right, tickLeft: tick.left };
+    });
+    expect(m.anchored).toBe(false);
+    expect(Math.round(m.right)).toBe(18);
+    expect(m.tipRight).toBeLessThanOrEqual(m.tickLeft);
+  });
 });
 
 test.describe("About's update button in a light theme (final panel, fix 4)", () => {

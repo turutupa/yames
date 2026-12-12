@@ -62,7 +62,7 @@
       "betaHint": "실험 기능 — 빌드에 따라 동작이 달라질 수 있습니다",
       "beta": "베타",
       "brain": "코치 모델",
-      "brainHint": "이 컴퓨터의 모델이 도구의 듣기 메모를 자체 표현으로 바꿔 쓸 수 있습니다. 세션의 메모와 묻기의 답변은 앱이 직접 만든 그대로입니다. 끄면 모든 메모가 앱이 직접 만든 것입니다.",
+      "brainHint": "기본과 스튜디오는 이 컴퓨터에서 도구의 듣기 메모를 자체 표현으로 바꿔 씁니다. 세션의 메모와 묻기의 답변은 그대로입니다.",
       "brainOffHint": "모델 없음: 모든 메모는 앱이 직접 만든 것",
       "brainStandard": "기본",
       "brainStandardHint": "Qwen3 4B. 다운로드 약 2.5GB, 실행 시 약 4GB RAM. GPU가 없으면 CPU에서 실행됩니다.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "답변",
         "voice": "음성",
-        "suggestions": "제안",
+        "suggestions": "귀띔",
         "notebook": "노트",
         "tools": "도구에서"
       },
@@ -442,7 +442,6 @@
       "upToDate": "최신 버전입니다 ✓",
       "checkUpdates": "업데이트 확인",
       "checkAgain": "다시 확인",
-      "failed": "확인하지 못했습니다",
       "sounds": "사운드",
       "soundsCredit": "클럽 드럼은 Versilian Studios와 Karoryfer Samples의 Virtuosity Drums이며 Austin McMahon이 연주했습니다(퍼블릭 도메인). 스튜디오 드럼은 DrumGizmo 프로젝트의 DRSKit입니다(CC BY 4.0).",
       "madeWith": "전 세계 음악가들을 위해 {{heart}}로 만들었습니다",
