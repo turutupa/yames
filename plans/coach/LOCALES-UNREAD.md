@@ -87,6 +87,7 @@ listed here, not fixed in a leg.
 | `settings:settings.about.failed` (removed) | f1a36c32 | w3-polish2 | "Check failed" (About, after a failed install; now settings.about.betaFailed) |
 | `settings:settings.coach.brainHint` (changed) | f677e91e | w3-polish2 | "Standard and Studio put the tools' Listen notes in their own words, on this computer. A Session's notes and Ask's answers stay the same." (Settings → Practice coach → Coach model) |
 | `settings:settings.coach.groups.suggestions` (changed) | f677e91e | w3-polish2 | "Nudges" (Settings → Practice coach, the group over Suggestions and Practice reminder) |
+| `help:help.entry.screen.step` (changed again) | 9456c6df3d | w3-polish2 | "…or Skip by testing out tries each one you haven't passed in a single Take…" (the Step help now names the button by its label, `session.paths.testOut`, in each locale; ru quotes it in «» because the label has a comma) |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 
@@ -106,3 +107,4 @@ language. This was an agent review.
 - r24's two keys were translated by the leg's own agent, plainly, not by a translator helper.
 
 - de: the Progress week footer says "Diese Woche" for "That week" (`de/companion.json`, older than wave 3; seen by w3-polish, not fixed in w3-polish2).
+- ru: "Nudges" (`settings.coach.groups.suggestions`, `ru/settings.json` 155) is «Подсказки», which clashes with the same card's tier lines «Подсказки во время игры» (in-play tips), the heading-vs-row clash w3-polish2 item 11 set out to remove. A reader could pick «Напоминания» or «Подталкивания» (final panel, tech #7; not fixed).
