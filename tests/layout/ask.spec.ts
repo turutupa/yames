@@ -260,8 +260,9 @@ test.describe("Ask on a phone", () => {
       const s = (await sheet.boundingBox())!;
       expect(s.height / size.height, "92% high").toBeGreaterThan(0.88);
       expect(s.height / size.height).toBeLessThan(0.95);
-      // Head: the selector, then the context line; no model, the honest sentence.
-      await expect(page.locator(".ask-sheet .ask-head .coach-model-button")).toBeVisible();
+      // Head: the context line; no model, the honest sentence. Leg w3-askoff: a phone has no model to
+      // choose, so the lone "Off" selector is not drawn in the head.
+      await expect(page.locator(".ask-sheet .ask-head .coach-model-button")).toHaveCount(0);
       await expect(page.locator(".ask-sheet .ask-empty")).toBeVisible();
       await expect(page.locator(".ask-sheet .ask-footer")).toBeVisible();
       for (const sel of [".ask-input", ".ask-send", ".sheet-close"]) {
@@ -277,7 +278,9 @@ test.describe("Ask on a phone", () => {
       await expect(page.locator(".ask-sheet .ask-footer")).toBeHidden();
       await page.locator(".sheet--ask .ask-input").fill("why is 90 slow?");
       await page.keyboard.press("Enter");
+      // Leg w3-askoff: still a plain line (the fallback), never a Path pointer.
       await expect(page.locator(".ask-sheet .ask-turn-app")).toBeVisible();
+      await expect(page.locator(".ask-sheet [data-testid=ask-pointer]")).toHaveCount(0);
       await shot(page, `${theme}-phone-sheet-typing`);
 
       // Closed by its close button.

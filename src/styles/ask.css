@@ -601,7 +601,7 @@
   min-height: 36px;
   padding: 7px 14px;
   border-radius: 10px;
-  font: 600 14px/1.25 inherit;
+  font: 600 14px/1.25 var(--font-body, sans-serif);
   text-align: center;
   text-wrap: balance;
   cursor: pointer;
@@ -612,7 +612,7 @@
   border: 0;
   background: transparent;
   color: var(--text-secondary);
-  font: 500 14px/1.25 inherit;
+  font: 500 14px/1.25 var(--font-body, sans-serif);
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
@@ -718,8 +718,15 @@
   flex: none;
   padding: 0 12px 8px;
 }
-.ask-chip-row .ask-card-chips + .ask-chips {
-  margin-top: 8px;
+/* One wrapped row (leg w3-askoff, mocks): the action chips first, the question chips after them on the same
+   lines. The two groups keep their own elements and test ids; their chips flow as one. */
+.ask-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.ask-chip-row .ask-chips {
+  display: contents;
 }
 /* The question chip's leading "?" (DESIGN 3.6), in the label's own ink. */
 .ask-chip-lead {
@@ -739,7 +746,7 @@
   border-radius: 999px;
   background: transparent;
   color: var(--text-primary);
-  font: 600 14px/1.25 inherit;
+  font: 600 14px/1.25 var(--font-body, sans-serif);
   text-align: left;
   text-wrap: balance;
   overflow-wrap: anywhere;
@@ -983,4 +990,66 @@
     border-left: 1px solid var(--border);
     border-radius: 16px 0 0 16px;
   }
+}
+
+/* Leg w3-askoff (Ask with the model Off; mocks SPEC 1a-1c). */
+/* 1a. The pointer: the proposal card's frame, the Path's own words quoted (.ask-about's 2 px rule, 9 px in, on the
+   stronger --ask-line so it shows in Ember; --text-faint in the light themes), "Also:" as quiet links, one a line. */
+.ask-pointer {
+  gap: 10px;
+}
+/* The card inside it: the proposal card's own column (SPEC table: gap 8). */
+.ask-pointer .ask-proposal {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ask-proposal-quote {
+  margin: 0;
+  padding-left: 9px;
+  border-left: 2px solid var(--ask-line);
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+:root[data-theme-group="light"] .ask-proposal-quote {
+  border-left-color: var(--text-faint);
+}
+.ask-also {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+.ask-also .ask-tool-quiet {
+  padding-left: 0;
+  padding-right: 0;
+  text-align: start;
+}
+.ask-also-lead {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--text-secondary);
+}
+/* 1b. A card's sentence in Ask at the thread's 15 px, not the coach note's 13 px. */
+.ask-card-blocks .coach-block-sentence {
+  font-size: 15px;
+  line-height: 1.5;
+}
+/* 1c. A phone with the keyboard up: the chip row is ONE line that scrolls sideways, action chips first (the two
+   groups keep their own test ids, side by side). */
+.ask-sheet[data-typing] .ask-chip-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.ask-sheet[data-typing] .ask-chip-row .ask-chip {
+  flex: none;
+  white-space: nowrap;
 }

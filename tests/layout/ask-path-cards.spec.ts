@@ -56,7 +56,8 @@ async function turnsHold(page: Page, panel: string, where: string) {
   const items = await page.evaluate(
     (sel) =>
       [...document.querySelectorAll(`${sel} :is(.ask-turn-card, .ask-turn-card *, .ask-tool, .ask-tool *, .ask-chip)`)]
-        .filter((e) => e.getBoundingClientRect().width > 0 && !(e instanceof SVGElement))
+        // The keyboard-up chip row scrolls sideways by design (leg w3-askoff): its chips are scrolled to, not cut off.
+        .filter((e) => e.getBoundingClientRect().width > 0 && !(e instanceof SVGElement) && !e.closest(".ask-sheet[data-typing] .ask-chip-row"))
         .map((e) => {
           const r = e.getBoundingClientRect();
           return { cls: `${e.tagName.toLowerCase()}.${e.className}`, left: r.left, right: r.right, overflow: e.scrollWidth - e.clientWidth };

@@ -209,6 +209,12 @@ function ProposalCard({ id, body }: { id: string; body: ToolBody & { kind: "prop
         </p>
       )}
       {proposal.preview && <MakeExercisePreview preview={proposal.preview} />}
+      {/* The app's facts first (leg w3-askoff): "This Exercise goes from 60 to 120 BPM." */}
+      {body.facts?.map((fact, i) => (
+        <p key={i} className="ask-proposal-fact" data-testid="ask-proposal-fact">
+          {lineText(t, fact)}
+        </p>
+      ))}
       <p className="ask-proposal-line">{lineText(t, proposal.line)}</p>
       {proposal.preview && (
         <p className="ask-proposal-fact" data-testid="ask-make-graded">
