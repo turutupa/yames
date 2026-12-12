@@ -620,12 +620,13 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
 }
 
 /* The Step's title is a link to its page since w3-polish2 (#179 item 3): a
-   thumb's 44 px on a phone, grown into the space around it so the page does
-   not move (it was 25 px tall, w3-int). */
+   thumb's 44 px on a phone (it was 25 px tall, w3-int). Its 5 px top margin
+   becomes padding, so the text stays put and the box meets the kicker above
+   without running over it; the rest of the thumb is under the words. */
 .main-window.is-mobile .session-page .session-where-title {
   min-height: 44px;
   align-items: center;
-  padding-block: 9.5px;
-  margin-top: -4.5px;
-  margin-bottom: -7.5px;
+  margin-top: 0;
+  padding-top: 5px;
+  padding-bottom: 14px;
 }
