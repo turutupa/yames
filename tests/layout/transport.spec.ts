@@ -59,7 +59,28 @@ async function open(page: Page, scene: string, size: { width: number; height: nu
   expect(await page.evaluate(() => window.__SHOT_ERROR__), `w3a-${scene} built`).toBeUndefined();
 }
 
+/**
+ * Every entrance finished (the view's own transition into the Session scales
+ * the page for a moment): a measurement sees where things rest. Infinite ones
+ * (the scoring spinner, a pulse) cannot finish and do not move anything.
+ */
+async function settle(page: Page) {
+  await page.evaluate(async () => {
+    for (const a of document.getAnimations()) {
+      const iterations = a.effect?.getTiming().iterations;
+      if (iterations === Infinity) continue;
+      try {
+        a.finish();
+      } catch {
+        // Not finishable: left as it is.
+      }
+    }
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
 async function measure(page: Page) {
+  await settle(page);
   return page.evaluate(() => {
     const box = (id: string) => {
       const r = document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();

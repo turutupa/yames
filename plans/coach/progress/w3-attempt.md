@@ -62,3 +62,50 @@ jumping to a rung. On the ladder every existing planner test is unchanged.
 - Full vitest (job 9073, on the tree after `f99791c68a`): 578 files passed, 1 failed (`cleanTempoRows.test.ts`, a
   source check pinned to the inline `raised` expression), fixed deliberately in the next commit and re-run green
   with `grade.test.ts` and `focusedEnter.test.tsx`. 54867 tests passed, 20 skipped.
+
+# w3-attempt, UI half (the transport cluster, the ready band, scenes, tests)
+
+Built to the approved mocks (`fw-shots/w3-attempt/mocks/SPEC.md` pass 4) and design v3. Branch `w3-attempt`.
+
+## What is built
+
+- `TransportCluster.tsx` (memo, primitive props) drawn from `transportModel.ts` (pure: `takeTransport`,
+  `timedTransport`, `loopTransport`, `captionText`), props built by `hooks/useTransport.ts` with
+  `useStableHandlers`. Used by TakeScreen (Neck / Tab), RunwayTakeScreen, ResultScreen, NoCatchScreen,
+  UngradedResultScreen, TimedScreen and LoopScreen, inside a bottom band `.session-dock` (sticky at the page's
+  bottom padding on a desktop; on a phone the cluster is `position: fixed` to the screen and the page reserves
+  240 px, 148 px for the slim block while a Take, the scoring or a loop runs).
+- Second slot: Next (kicker + title, tooltip "Next: <title>", phone "Next →") / Restart / empty (keeps its 220 px).
+  600 ms guard (aria-disabled, `data-guard`) when it turns from Restart into Next, through scoring's empty slot too.
+- Stepper `session-tempo-stepper`, − / + `session-slower` / `session-faster`, `aria-disabled` (never `disabled`),
+  the number in a 3ch tabular box; locked (faded, focusable) while a Take runs or is scored.
+- Play slot `session-play-slot`: the same button element across ready → playing → practice try; its label shrinks
+  to fit one line (`useFitOneLine`, floor 16 px), never an ellipsis. Icons play / stop / pause / busy.
+- Note line (reserved 24 px row on a desktop): the counts line, the practice try ("Practice try · stopped in bar 3
+  of 10 · 83% of notes heard · mostly early · not counted"), three tries with `try 75?` (`session-try-slower`: one
+  step down, then focus on the play slot), the warm-up's `Next: <title> →` (`session-next-link`), the loop's how.
+- Caption: first rung / floor (from `nudges.slowerWhy === "floor"`) / learning / below (+ clean) / pass tempo (+ clean)
+  / remembered / "Suggested 90 · stay at 80" (`session-stay-tempo`) / timed / loop. "− for a learning tempo" is
+  dropped while a Take runs or is scored (v3 item 2).
+- Test ids as v3 item 3 (`transportModel.test.ts` pins each state's).
+- Scoring: a Take played to its end stays on its own screen, frozen (`data-phase="playing"` + `data-scoring`, so
+  every running-Take rule and the zoom guard hold it), "Listening back…" over the picture, the play slot disabled
+  "Scoring…". `ListeningScreen` only remains for a Take with nothing loaded.
+- Results: the result's own secondaries (Up to N, the loop, the eyes' Take) stay in the result column; Go again,
+  Next and the tempo are the cluster's. Header (v3 item 1): "Passed · exercise done" when `passesExercise`,
+  "Clean at 80 BPM" for a clean Take under the pass tempo.
+- Ready band (card #188): the compact coach note (3 px rule, 20 px headline, 32 px chips), one line
+  "Hand: … · HOW ⌄ · WHY ⌄"; HOW and WHY open as a strip over the band (≤ 84 px, full band width); WHY open the
+  first time an Exercise is met (`localStorage` "session.whySeen" by Exercise id), Escape closes it first (capture
+  listener), Start / Space close it (it unmounts with the ready note). At D the reasons are inline and WHY is gone.
+  "Listening. Play a note to check." (ReadyInput) is in the header's meta line, Neck/Tab and Runway alike.
+- The Runway's ready screen follows the same band (its coach note out of the top row; HOW holds "The runway starts
+  with the Take…" and the how-to). "Skip this" left the Session bar.
+- Strings: `session.transport.*` (+ `session.transport.why`, `session.result.decidedDone/decidedClean`) in all
+  15 locales (plurals: counts, tries). Retired: `session.run.playTake`, `endTake`, `goAgain`, `goAgainUp`,
+  `playUngraded`, `session.result.moveOn`, `session.timed.skip`, `session.ask.graded` (removed from
+  `src/test/parity/locale-keys.en.json`). `bigLabel` (the coach's "what next" answer) follows the new labels.
+- Scenes `w3a-*` (src/shots/scenarios.ts) + driver: `tempo` presses, `remembered` (seeds `session.chosenTempos`),
+  `practiceTry` / `threeTries` (Stop pressed in bar 3 / bar 2 through the real hook path; the mock paces the Take
+  with `__SHOT_TAKE_PACE_MS__`), `scoring` (`__SHOT_HOLD_GRADE__` holds `close_open_segment` and
+  `clear_score_schedule`), `timedPaused`; `?view=` on any Take scene.

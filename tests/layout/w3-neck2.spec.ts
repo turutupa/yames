@@ -75,23 +75,26 @@ test.describe("D: the ready screen's neck is the Take's (a user review)", () => 
   }
 
   for (const [ready, playing] of [["w3-ready-fourfingers", "w3-playing-fourfingers"], ["w3-ready-emstrings", "w3-playing-emstrings"]]) {
-    // The frets already match (cameraPlan frames the ready window). The box does not yet: the ready
-    // screen's coach card, hand line, How and actions take height under the neck (843-872 against 900 px
-    // at 2560, ~240 against ~395 px board at 1440). The approved design (fw-shots/w3-neck2/mocks d-*,
-    // ANNOTATIONS "D") moves them into the bottom band beside the attempt leg's cluster: theirs to build
-    // (card #187). Un-fixme this when it lands.
-    test.fixme(`at 2560x1440 the ready slot and the Take's are one box (${ready})`, async ({ page }) => {
-      const slotOf = async (scene: string) => {
-        await openShot(page, scene, QHD);
-        await expect(page.getByTestId("practice-neck")).toBeVisible();
-        await page.waitForTimeout(600);
-        return box(page, ".session-body > .practice-neck");
-      };
-      const a = await slotOf(ready);
-      const b = await slotOf(playing);
-      // The frets framed are the same (cameraPlan = the ready window when the pattern fits); the box:
-      expect(Math.abs(a.height - b.height), "the slot's height, ready against the Take").toBeLessThanOrEqual(2);
-    });
+    // The frets already match (cameraPlan frames the ready window). The box: the ready screen's coach
+    // card, hand line, How and actions took height under the neck (843-872 against 900 px at 2560, ~240
+    // against ~395 px board at 1440). The approved design (fw-shots/w3-neck2/mocks d-*, ANNOTATIONS "D")
+    // moved them into the bottom band beside the transport cluster: built by w3-attempt (card #188), so
+    // the box is one at 1280x720 and 1440x900 too.
+    for (const size of [QHD, { width: 1440, height: 900 }, { width: 1280, height: 720 }]) {
+      test(`at ${size.width}x${size.height} the ready slot and the Take's are one box (${ready})`, async ({ page }) => {
+        const slotOf = async (scene: string) => {
+          await openShot(page, scene, size);
+          await expect(page.getByTestId("practice-neck")).toBeVisible();
+          await page.waitForTimeout(600);
+          return box(page, ".session-body > .practice-neck");
+        };
+        const a = await slotOf(ready);
+        const b = await slotOf(playing);
+        // The frets framed are the same (cameraPlan = the ready window when the pattern fits); the box:
+        expect(Math.abs(a.height - b.height), "the slot's height, ready against the Take").toBeLessThanOrEqual(2);
+        expect(Math.abs(a.y - b.y), "the slot's top, ready against the Take").toBeLessThanOrEqual(2);
+      });
+    }
   }
 });
 

@@ -127,7 +127,8 @@ async function walk(page: Page, where: string) {
         big: document.querySelector('[data-testid="session-big"]')?.textContent ?? "",
       }));
       expect(calm.alarms, `${at}: an input alarm in the tour's Session`).toEqual([]);
-      if (IN_ENGLISH) expect(calm.big, `${at}: the big button`).toMatch(/^Start take, \d+ BPM$/);
+      // No tempo on a play label since w3-attempt: the stepper beside it carries it.
+      if (IN_ENGLISH) expect(calm.big, `${at}: the big button`).toMatch(/^Start take(?! ·)/);
     }
     // The bubble never covers what it points at.
     for (const ring of m.rings) {
@@ -244,8 +245,10 @@ test.describe("Show me around, under the phone's top bar", () => {
 /**
  * The result on a phone, in every theme (owner, 2026-11-18): the big button on
  * one line ("Go again, up to 90 BPM" took two in Aurora at 390 px), the
- * number inside its column (Neon's "87%" ran off the screen), and Slower,
- * Faster and Move on sharing a row ("Move on" wrapped alone in Neon).
+ * number inside its column (Neon's "87%" ran off the screen), and the result's
+ * own secondaries sharing a row ("Move on" wrapped alone in Neon; since
+ * w3-attempt Slower, Faster and Next are the cluster's, and the row is Up to N,
+ * the loop and the eyes' Take).
  */
 test.describe("the result's big button on a phone", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });

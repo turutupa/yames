@@ -377,8 +377,8 @@ test.describe("the learning side on a phone", () => {
           expect(Math.round(box.y), "Start begins above the window").toBeGreaterThanOrEqual(0);
           expect(Math.round(box.y + box.height), "Start is under the fold").toBeLessThanOrEqual(size.height);
           expect(await notHitTestable(page, '[data-testid="session-big"]')).toEqual([]);
-          // What rides with it: a Take's Slower and Faster, a warm-up's Skip.
-          const beside = scene === "session-ready" ? ".session-nudges button" : '[data-testid="session-skip"]';
+          // What rides with it (the transport cluster, w3-attempt): the stepper's − / +, and Next.
+          const beside = '[data-testid="session-tempo-stepper"] button, [data-testid="session-second"] button';
           for (const b of await page.locator(beside).all()) {
             const r = (await b.boundingBox())!;
             expect(Math.round(r.y + r.height), "a footer control is under the fold").toBeLessThanOrEqual(Math.round(box.y) + 1);

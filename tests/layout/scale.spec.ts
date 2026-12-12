@@ -334,7 +334,7 @@ test.describe("a large window shows more, not bigger", () => {
       } else {
         expect(m.dot, `${where}: a dot no smaller than wave3's`).toBeGreaterThanOrEqual(was.dot - 1);
       }
-      const go = await one(page, ".session-actions");
+      const go = await one(page, '[data-testid="session-transport"]');
       expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
     }
   });
@@ -349,7 +349,7 @@ test.describe("a large window shows more, not bigger", () => {
       const m = await neckNow(page);
       const was = await uncapped(page);
       expect(Math.abs(m.slot - was.slot), `${where}: the slot as wave3 (${m.slot} against ${was.slot})`).toBeLessThanOrEqual(1);
-      const go = await one(page, ".session-actions");
+      const go = await one(page, '[data-testid="session-transport"]');
       expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
     }
   });
