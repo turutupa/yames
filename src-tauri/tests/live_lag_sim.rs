@@ -1062,9 +1062,9 @@ fn an_early_note_waits_for_its_tick_on_the_slowest_rig() {
 /// The quarter a player who stops after ten quarters is let rest on, on a
 /// rig `lag` behind with `stored`, read from a clean run (slack 10 ms: a
 /// note scored late reads as less silence, and the margins are 15 to 25).
-/// `midi_then_guitar`: the notes are MIDI, and four acoustic onsets come
-/// between the ticks after the stop, so the wait is taken up after the MIDI
-/// notes were scored.
+/// `midi_then_guitar`: the notes are MIDI, and five acoustic onsets come
+/// between the ticks after the stop (five of the last eight onsets heard,
+/// a majority), so the wait is taken up after the MIDI notes were scored.
 fn rests_on(bpm: f64, lag: f64, stored: Option<f64>, midi_then_guitar: bool) -> Option<u32> {
     // 24 quarters, the stop at 10, the resting by 12.
     let pattern = Pattern { name: "rest", bpm, click: 1, played: ONE, quarters: 24 };
@@ -1084,8 +1084,8 @@ fn rests_on(bpm: f64, lag: f64, stored: Option<f64>, midi_then_guitar: bool) -> 
                 // Around half a beat after the eleventh tick, far from both
                 // of its neighbours.
                 let mid = now_ns() + 200_000_000 + 10 * quarter_ns + quarter_ns / 2;
-                for k in 0..4u64 {
-                    extras.extra_onsets.push(acoustic_onset(mid - 20_000_000 + k * 12_000_000));
+                for k in 0..5u64 {
+                    extras.extra_onsets.push(acoustic_onset(mid - 24_000_000 + k * 12_000_000));
                 }
             }
             drive(pattern, lag, stored, !midi_then_guitar, 0.0, extras, |q, _| (q < 10).then_some(0.0))
@@ -1124,7 +1124,7 @@ fn a_slow_rig_rests_when_a_fast_one_does() {
     assert_eq!(rests_on(205.0, 100.0, Some(100.0), false), fast, "205 BPM: a slow rig rests earlier than a fast one");
 }
 
-/// MIDI notes scored with no wait, then a guitar (four acoustic onsets)
+/// MIDI notes scored with no wait, then a guitar (five acoustic onsets)
 /// after the player stops: that takes the wait up for the ticks after it,
 /// but the resting check must not take off a wait the MIDI notes never
 /// had. Stored 75 (the cache's figure also seeds the calibration, and a
@@ -1498,6 +1498,67 @@ fn a_tick_logged_before_a_close_pairs_at_its_release() {
             match last {
                 Some(r) if r <= 150.0 => Ok(()),
                 other => Err(format!("the last tick, logged before the close (at +50), was paired at {other:?} ms; want within 100 ms of the close")),
+            }
+        },
+    );
+}
+
+/// A guitar that comes in after the grace on the slowest rig honoured: 150
+/// ms stored (a wait of 105 ms), quarters at 80 BPM, nothing played until
+/// quarter 6. The wait applies from the first acoustic onset heard, so
+/// every note from the second on keeps its own tick. The FIRST note does
+/// not: it reaches the loop at +150, and its tick, released at +110 with
+/// nothing yet heard to say a rig is playing, was paired without it.
+#[test]
+fn a_guitar_entering_late_on_a_slow_rig_keeps_its_ticks_from_the_second_note() {
+    const PATTERN: Pattern = Pattern { name: "q80", bpm: 80.0, click: 1, played: ONE, quarters: 16 };
+    on_a_clean_run(
+        750.0,
+        &flat(105.0),
+        15.0,
+        || drive(PATTERN, 150.0, Some(150.0), true, 0.0, Extras::default(), |q, _| (q >= 6).then_some(0.0)),
+        |run| {
+            let mut by_time: Vec<(&Note, &NoteOutcome)> = run.notes.iter().zip(&run.outcomes).collect();
+            by_time.sort_by_key(|(n, _)| n.position_ns);
+            let first = by_time.first().map(|(_, o)| o.own);
+            let rest: Vec<bool> = by_time.iter().skip(1).map(|(_, o)| o.own).collect();
+            if rest.iter().all(|&own| own) && first == Some(false) {
+                Ok(())
+            } else {
+                Err(format!("entering late on a 150 ms rig: first note paired {first:?} (expected: lost), the rest {rest:?} (expected: all paired)"))
+            }
+        },
+    );
+}
+
+/// A MIDI instrument the microphone also hears: each note is a MIDI onset
+/// on the click and an acoustic twin 30 ms later, half the onsets heard.
+/// Half is not a majority: the wait stays off, as for any MIDI session
+/// (stored 75, which would make it 30 ms), and every tick is paired when it
+/// always was.
+#[test]
+fn a_midi_instrument_with_an_audible_twin_keeps_todays_wait() {
+    const PATTERN: Pattern = Pattern { name: "q120", bpm: 120.0, click: 1, played: ONE, quarters: 16 };
+    let expected_ms = tempo_aware_window_ms(500.0) + 30.0;
+    on_a_clean_run(
+        500.0,
+        &flat(0.0),
+        15.0,
+        || {
+            let mut extras = Extras::default();
+            let base = now_ns() + 200_000_000;
+            for q in 0..16u64 {
+                extras.extra_onsets.push(acoustic_onset(base + q * 500_000_000 + 30_000_000));
+            }
+            drive(PATTERN, 0.0, Some(75.0), false, 0.0, extras, |_, _| Some(0.0))
+        },
+        |run| {
+            let mut rel: Vec<f64> = run.releases.iter().map(|&(_, r)| r as f64 / 1e6).collect();
+            rel.sort_by(f64::total_cmp);
+            if rel.len() >= 12 && rel[rel.len() * 9 / 10] < expected_ms + 15.0 {
+                Ok(())
+            } else {
+                Err(format!("a MIDI instrument with an audible twin waited: pairing times {rel:?} ms after the tick; want ~{expected_ms}"))
             }
         },
     );
