@@ -281,8 +281,14 @@ async function drive() {
         await until("the input step", () => !!document.querySelector('[data-step="audio-input"]'));
         const at = (id: string) => () => !!document.querySelector(`[data-step="${id}"]`);
         // The input step has no footer Skip, only its own "Skip, I'll set this up later".
+        // The coach step on a build with no model has no Skip (w3-setup D):
+        // Next goes on, keeping Off.
         const skip = () =>
-          (button(i18n.t("onboarding.skip")) ?? document.querySelector<HTMLButtonElement>('[data-testid="audio-input-skip"]'))?.click();
+          (
+            button(i18n.t("onboarding.skip")) ??
+            document.querySelector<HTMLButtonElement>('[data-testid="audio-input-skip"]') ??
+            (document.querySelector('[data-testid="coach-nomodel"]') ? button(i18n.t("onboarding.next")) : null)
+          )?.click();
         // It asks first (owner, 2026-11-18): "Should Yames listen to your
         // playing and grade it?". The question itself is `inputAsk`; the
         // tools' steps are reached by "No", the input's own screens by "Yes".

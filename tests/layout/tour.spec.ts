@@ -221,6 +221,15 @@ test.describe("Show me around, under the phone's top bar", () => {
       const bar = document.querySelector(".main-header")!.getBoundingClientRect();
       const el = [...document.querySelectorAll(sel)].find((n) => n.getBoundingClientRect().height > 0)!;
       const want = scroller.scrollTop + el.getBoundingClientRect().top - (bar.bottom - 24);
+      // Room to scroll that far whatever the fonts make of Today's height: on
+      // Windows the page ended 1.8 px short of it (RTX gate 781e2385). Below
+      // everything, so nothing the tour points at moves.
+      if (scroller.scrollHeight - scroller.clientHeight < want) {
+        const room = document.createElement("div");
+        room.style.height = `${Math.ceil(want - (scroller.scrollHeight - scroller.clientHeight)) + 40}px`;
+        room.setAttribute("aria-hidden", "true");
+        scroller.appendChild(room);
+      }
       scroller.scrollTop = want;
       return { want, got: scroller.scrollTop, top: el.getBoundingClientRect().top, barBottom: bar.bottom };
     }, plan);

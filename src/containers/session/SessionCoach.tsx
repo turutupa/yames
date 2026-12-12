@@ -438,6 +438,9 @@ function whySeen(): Record<string, number> {
  * time an Exercise is met, closed after that (a "seen" flag per Exercise), and
  * Escape closes it before it stops anything that sounds.
  */
+/** What is above WHY's strip, so Escape closes it before WHY. */
+const ESCAPE_FIRST = '[role="menu"], [role="dialog"], [role="alertdialog"], [role="listbox"]';
+
 export function useWhyDisclosure(exerciseId: string | null): [boolean, (open: boolean) => void] {
   const [open, setOpen] = useState(() => !!exerciseId && !whySeen()[exerciseId]);
   const [shownFor, setShownFor] = useState(exerciseId);
@@ -459,6 +462,9 @@ export function useWhyDisclosure(exerciseId: string | null): [boolean, (open: bo
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
+      // A menu or a dialog open over the Session (the Sound menu, Ask) is
+      // what Escape puts away first, on its own handler (w3-int).
+      if (document.querySelector(ESCAPE_FIRST)) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       setOpen(false);

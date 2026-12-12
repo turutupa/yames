@@ -7,6 +7,7 @@
 import { test, expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { openShot, MOBILE_URL, noSidewaysScroll, insideViewport } from "./fits";
+import { withModels } from "./wizard-models";
 
 const SHOTS_DIR = process.env.YAMES_SHOT_DIR;
 
@@ -86,6 +87,9 @@ test.describe("the wizard's coach step", () => {
     { width: 620, height: 780 },
   ]) {
     test(`one question, Off and the tiers, no listening box, at ${size.width}`, async ({ page }) => {
+      // The question and the tiers are a build that can run a model's; one
+      // that cannot says so in one line instead (w3-setup D, w3-setup-d-shots).
+      await withModels(page);
       await openShot(page, "firstrun-coach", size);
       await expect(page.getByTestId("coach-question")).toBeVisible();
       await expect(page.locator('[data-testid="coach-tiers"] button')).toHaveCount(3);
