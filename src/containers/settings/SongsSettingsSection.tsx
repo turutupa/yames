@@ -91,11 +91,14 @@ export function SongsSettingsSection() {
       <h2>{t("settings.songs.title")}</h2>
       <div className="setting-row">
         <div className="setting-label">
-          <label>{t("settings.songs.catchDownloads")}</label>
+          <label id="setting-catch-downloads-label">{t("settings.songs.catchDownloads")}</label>
           <span className="setting-hint">{t("settings.songs.catchDownloadsHint")}</span>
         </div>
         <button
           className={`toggle-btn setting-switch ${setting.enabled ? "active" : ""}`}
+          role="switch"
+          aria-checked={setting.enabled}
+          aria-labelledby="setting-catch-downloads-label"
           onClick={() => {
             const next = { ...setting, enabled: !setting.enabled };
             // Stopped here as well as by the Songs screen's own effect: the
