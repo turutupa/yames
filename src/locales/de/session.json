@@ -1001,18 +1001,24 @@
         "locked": "Das Tempo ist gesperrt, solange ein Take läuft."
       },
       "caption": {
-        "firstRung": "Bestanden bei {{pass}} BPM · − für ein Lerntempo",
-        "floor": "Langsamstes Tempo · bestanden bei {{pass}} BPM",
-        "learning": "Lerntempo · bestanden bei {{pass}} BPM",
-        "below": "Bestanden bei {{pass}} BPM",
-        "belowClean": "Bestanden bei {{pass}} BPM · bisher sauber {{clean}}",
+        "firstRung": "Übung besteht bei {{pass}} BPM · − für ein Lerntempo",
+        "floor": "Langsamstes Tempo · Übung besteht bei {{pass}} BPM",
+        "learning": "Lerntempo · Übung besteht bei {{pass}} BPM",
+        "below": "Übung besteht bei {{pass}} BPM",
+        "belowClean": "Übung besteht bei {{pass}} BPM · bisher sauber {{clean}}",
         "passTempo": "Tempo zum Bestehen",
         "passTempoClean": "Tempo zum Bestehen · bisher sauber {{clean}}",
-        "remembered": "Zuletzt hast du {{bpm}} eingestellt · bestanden bei {{pass}} BPM",
+        "remembered": "Zuletzt hast du {{bpm}} eingestellt · Übung besteht bei {{pass}} BPM",
         "suggested": "Vorschlag {{bpm}} · ",
         "stay": "bei {{bpm}} bleiben",
         "timed": "Aufwärmen · ohne Wertung · jedes Tempo",
-        "loop": "Schleifentempo · ohne Wertung"
+        "loop": "Schleifentempo · ohne Wertung",
+        "short": {
+          "passes": "Übung besteht bei {{pass}} BPM",
+          "learning": "Lernen · Übung bei {{pass}} BPM",
+          "floor": "Langsamst · Übung bei {{pass}} BPM",
+          "remembered": "Du: {{bpm}} · Übung bei {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Zählt, wenn du den ganzen Takt spielst. Jederzeit stoppen: Nichts wird gespeichert.",

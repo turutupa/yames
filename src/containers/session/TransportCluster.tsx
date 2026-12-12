@@ -270,7 +270,8 @@ export const TransportCluster = memo(function TransportCluster(props: TransportC
         </div>
       </div>
       <div className="session-transport-caption" data-testid="session-tempo-caption" data-empty={props.caption ? undefined : ""}>
-        {props.caption}
+        <span className="session-caption-long">{props.caption}</span>
+        {props.captionShort !== props.caption && <span className="session-caption-short">{props.captionShort}</span>}
         {props.stayLabel && (
           <button type="button" className="session-transport-link" onClick={thenPlay(props.onStay)} data-testid="session-stay-tempo">
             {props.stayLabel}

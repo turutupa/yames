@@ -999,18 +999,24 @@
         "locked": "這一遍進行時無法調整速度。"
       },
       "caption": {
-        "firstRung": "{{pass}} BPM 通過 · − 為學習速度",
-        "floor": "最慢速度 · {{pass}} BPM 通過",
-        "learning": "學習速度 · {{pass}} BPM 通過",
-        "below": "{{pass}} BPM 通過",
-        "belowClean": "{{pass}} BPM 通過 · 目前乾淨 {{clean}}",
+        "firstRung": "練習 {{pass}} BPM 通過 · − 為學習速度",
+        "floor": "最慢速度 · 練習 {{pass}} BPM 通過",
+        "learning": "學習速度 · 練習 {{pass}} BPM 通過",
+        "below": "練習 {{pass}} BPM 通過",
+        "belowClean": "練習 {{pass}} BPM 通過 · 目前乾淨 {{clean}}",
         "passTempo": "通過速度",
         "passTempoClean": "通過速度 · 目前乾淨 {{clean}}",
-        "remembered": "上次設為 {{bpm}} · {{pass}} BPM 通過",
+        "remembered": "上次設為 {{bpm}} · 練習 {{pass}} BPM 通過",
         "suggested": "建議 {{bpm}} · ",
         "stay": "維持 {{bpm}}",
         "timed": "熱身 · 不評分 · 速度隨意",
-        "loop": "循環速度 · 不評分"
+        "loop": "循環速度 · 不評分",
+        "short": {
+          "passes": "練習 {{pass}} BPM 通過",
+          "learning": "學習 · 練習 {{pass}} BPM",
+          "floor": "最慢 · 練習 {{pass}} BPM",
+          "remembered": "上次 {{bpm}} · 練習 {{pass}} BPM"
+        }
       },
       "note": {
         "counts_other": "彈完全部 {{count}} 小節才算數。隨時可以停止：什麼都不會儲存。",

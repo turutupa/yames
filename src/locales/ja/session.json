@@ -999,18 +999,24 @@
         "locked": "テイク中はテンポを変えられません。"
       },
       "caption": {
-        "firstRung": "{{pass}} BPM で合格 · − で練習用テンポ",
-        "floor": "いちばん遅いテンポ · {{pass}} BPM で合格",
-        "learning": "練習用テンポ · {{pass}} BPM で合格",
-        "below": "{{pass}} BPM で合格",
-        "belowClean": "{{pass}} BPM で合格 · ここまでのクリーン {{clean}}",
+        "firstRung": "エクササイズは {{pass}} BPM で合格 · − で練習用テンポ",
+        "floor": "いちばん遅いテンポ · エクササイズは {{pass}} BPM で合格",
+        "learning": "練習用テンポ · エクササイズは {{pass}} BPM で合格",
+        "below": "エクササイズは {{pass}} BPM で合格",
+        "belowClean": "エクササイズは {{pass}} BPM で合格 · ここまでのクリーン {{clean}}",
         "passTempo": "合格テンポ",
         "passTempoClean": "合格テンポ · ここまでのクリーン {{clean}}",
-        "remembered": "前回は {{bpm}} に設定 · {{pass}} BPM で合格",
+        "remembered": "前回は {{bpm}} に設定 · エクササイズは {{pass}} BPM で合格",
         "suggested": "おすすめ {{bpm}} · ",
         "stay": "{{bpm}} のまま",
         "timed": "ウォームアップ · 採点なし · テンポ自由",
-        "loop": "ループのテンポ · 採点なし"
+        "loop": "ループのテンポ · 採点なし",
+        "short": {
+          "passes": "エクササイズは {{pass}} BPM で合格",
+          "learning": "練習用 · 合格は {{pass}} BPM",
+          "floor": "最遅 · 合格は {{pass}} BPM",
+          "remembered": "前回 {{bpm}} · 合格は {{pass}} BPM"
+        }
       },
       "note": {
         "counts_other": "全{{count}}小節を弾くと記録されます。いつでも止められます。何も保存されません。",

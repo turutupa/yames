@@ -1001,18 +1001,24 @@
         "locked": "Tempo is locked while a Take runs."
       },
       "caption": {
-        "firstRung": "Passes at {{pass}} BPM · − for a learning tempo",
-        "floor": "Slowest tempo · passes at {{pass}} BPM",
-        "learning": "Learning tempo · passes at {{pass}} BPM",
-        "below": "Passes at {{pass}} BPM",
-        "belowClean": "Passes at {{pass}} BPM · clean so far {{clean}}",
+        "firstRung": "Exercise passes at {{pass}} BPM · − for a learning tempo",
+        "floor": "Slowest tempo · exercise passes at {{pass}} BPM",
+        "learning": "Learning tempo · exercise passes at {{pass}} BPM",
+        "below": "Exercise passes at {{pass}} BPM",
+        "belowClean": "Exercise passes at {{pass}} BPM · clean so far {{clean}}",
         "passTempo": "Pass tempo",
         "passTempoClean": "Pass tempo · clean so far {{clean}}",
-        "remembered": "You set {{bpm}} last time · passes at {{pass}} BPM",
+        "remembered": "You set {{bpm}} last time · exercise passes at {{pass}} BPM",
         "suggested": "Suggested {{bpm}} · ",
         "stay": "stay at {{bpm}}",
         "timed": "Warm-up · not graded · any tempo",
-        "loop": "Loop tempo · not graded"
+        "loop": "Loop tempo · not graded",
+        "short": {
+          "passes": "Exercise passes at {{pass}} BPM",
+          "learning": "Learning · exercise at {{pass}} BPM",
+          "floor": "Slowest · exercise at {{pass}} BPM",
+          "remembered": "You set {{bpm}} · exercise at {{pass}} BPM"
+        }
       },
       "note": {
         "counts": "Counts when you play the whole bar. Stop any time: nothing is saved.",

@@ -88,6 +88,18 @@ test.describe("w3-attempt: the built screens beside the mocks", () => {
       await open(page, shot);
       await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
       await page.waitForTimeout(400);
+      // Every entrance finished (the result's number falls in, the metric fades in): where things rest.
+      await page.evaluate(async () => {
+        for (const a of document.getAnimations()) {
+          if (a.effect?.getTiming().iterations === Infinity) continue;
+          try {
+            a.finish();
+          } catch {
+            // Not finishable.
+          }
+        }
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      });
       const rects = await page.evaluate(() => {
         const r = (id: string) => {
           const b = document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect();

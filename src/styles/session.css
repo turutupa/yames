@@ -7981,3 +7981,90 @@ button.session-input-chip:hover {
   order: -1;
   margin-left: 0;
 }
+/* Final panel (w3-attempt): on a short phone the Take's cue is the mock's
+   small one line (ellipsis), and a running warm-up's block drops the caption
+   (the kicker says "not graded" already), so the picture's notes clear the
+   block; the page reserves the block's height exactly. */
+@media (max-width: 480px) and (max-height: 760px) {
+  .session-body > .session-dock > .session-dock-left {
+    align-self: stretch;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .main-window .session-dock-left .coach-order {
+    align-self: stretch;
+    max-width: 100%;
+    font-size: 16px;
+    font-weight: 500;
+    gap: 8px;
+  }
+  .session-dock-left .coach-order > span {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+@media (max-width: 480px) {
+  .session-transport:is([data-state="timedRunning"], [data-state="timedPaused"]) > .session-transport-caption {
+    display: none;
+  }
+  .main-window .session-page.session-run:has(.session-transport:is([data-state="timedRunning"], [data-state="timedPaused"])) {
+    padding-bottom: 182px;
+  }
+}
+/* The caption's one-line phone form (final panel): the long one at 481 and up. */
+.session-caption-short {
+  display: none;
+}
+@media (max-width: 480px) {
+  .session-transport-caption:has(> .session-caption-short) > .session-caption-long {
+    display: none;
+  }
+  .session-caption-short {
+    display: inline;
+  }
+  .session-transport-caption {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    display: block;
+  }
+}
+/* Under a laptop's width a Take's band note is page content (over the cluster),
+   and the cluster alone sticks: nothing of the note sticks over the picture. */
+@media (min-width: 481px) and (max-width: 1279px) {
+  .session-body:is([data-testid="session-take"], [data-testid="session-timed"], [data-testid="session-loop-screen"]) > .session-dock {
+    display: contents;
+  }
+  .session-body:is([data-testid="session-take"], [data-testid="session-timed"], [data-testid="session-loop-screen"]) > .session-dock > .session-transport {
+    position: sticky;
+    bottom: 20px;
+    z-index: 6;
+    align-self: flex-end;
+    margin-top: auto;
+  }
+}
+/* A phone's − / + are a thumb's 44 px (the learning side's rule): the stepper's
+   edge is drawn inside its box so the buttons can fill it. */
+@media (max-width: 480px) {
+  .session-tempo-stepper {
+    padding: 0;
+    border: 0;
+    box-shadow: inset 0 0 0 1px var(--l-line2);
+  }
+  .session-page .session-tempo-btn {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+  }
+}
+/* A phone's link-style buttons in the cluster (stay at 80, try 75?, Next →)
+   take a thumb's 44 px without moving the lines they sit in. */
+@media (max-width: 480px) {
+  .session-page .session-transport-link {
+    padding-block: 11px;
+    margin-block: -11px;
+    min-width: 44px;
+  }
+}

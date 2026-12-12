@@ -1001,18 +1001,24 @@
         "locked": "Het tempo staat vast zolang een take loopt."
       },
       "caption": {
-        "firstRung": "Gehaald op {{pass}} BPM · − voor een leertempo",
-        "floor": "Langzaamste tempo · gehaald op {{pass}} BPM",
-        "learning": "Leertempo · gehaald op {{pass}} BPM",
-        "below": "Gehaald op {{pass}} BPM",
-        "belowClean": "Gehaald op {{pass}} BPM · tot nu toe schoon {{clean}}",
+        "firstRung": "Oefening gehaald op {{pass}} BPM · − voor een leertempo",
+        "floor": "Langzaamste tempo · oefening gehaald op {{pass}} BPM",
+        "learning": "Leertempo · oefening gehaald op {{pass}} BPM",
+        "below": "Oefening gehaald op {{pass}} BPM",
+        "belowClean": "Oefening gehaald op {{pass}} BPM · tot nu toe schoon {{clean}}",
         "passTempo": "Haaltempo",
         "passTempoClean": "Haaltempo · tot nu toe schoon {{clean}}",
-        "remembered": "Vorige keer stelde je {{bpm}} in · gehaald op {{pass}} BPM",
+        "remembered": "Vorige keer stelde je {{bpm}} in · oefening gehaald op {{pass}} BPM",
         "suggested": "Voorgesteld {{bpm}} · ",
         "stay": "blijf op {{bpm}}",
         "timed": "Warming-up · zonder beoordeling · elk tempo",
-        "loop": "Looptempo · zonder beoordeling"
+        "loop": "Looptempo · zonder beoordeling",
+        "short": {
+          "passes": "Oefening gehaald op {{pass}} BPM",
+          "learning": "Leren · oefening op {{pass}} BPM",
+          "floor": "Langzaamst · oefening op {{pass}} BPM",
+          "remembered": "Jij: {{bpm}} · oefening op {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Telt als je de hele maat speelt. Stop wanneer je wilt: er wordt niets opgeslagen.",

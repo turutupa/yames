@@ -1000,18 +1000,24 @@
         "locked": "Deneme sürerken tempo kilitli."
       },
       "caption": {
-        "firstRung": "{{pass}} BPM'de geçersin · − ile öğrenme temposu",
-        "floor": "En yavaş tempo · {{pass}} BPM'de geçersin",
-        "learning": "Öğrenme temposu · {{pass}} BPM'de geçersin",
-        "below": "{{pass}} BPM'de geçersin",
-        "belowClean": "{{pass}} BPM'de geçersin · şimdiye kadar temiz {{clean}}",
+        "firstRung": "Alıştırma {{pass}} BPM'de geçilir · − ile öğrenme temposu",
+        "floor": "En yavaş tempo · alıştırma {{pass}} BPM'de geçilir",
+        "learning": "Öğrenme temposu · alıştırma {{pass}} BPM'de geçilir",
+        "below": "Alıştırma {{pass}} BPM'de geçilir",
+        "belowClean": "Alıştırma {{pass}} BPM'de geçilir · şimdiye kadar temiz {{clean}}",
         "passTempo": "Geçme temposu",
         "passTempoClean": "Geçme temposu · şimdiye kadar temiz {{clean}}",
-        "remembered": "Geçen sefer {{bpm}} seçtin · {{pass}} BPM'de geçersin",
+        "remembered": "Geçen sefer {{bpm}} seçtin · alıştırma {{pass}} BPM'de geçilir",
         "suggested": "Önerilen {{bpm}} · ",
         "stay": "{{bpm}}'de kal",
         "timed": "Isınma · notlanmaz · herhangi bir tempo",
-        "loop": "Döngü temposu · notlanmaz"
+        "loop": "Döngü temposu · notlanmaz",
+        "short": {
+          "passes": "Alıştırma {{pass}} BPM'de geçilir",
+          "learning": "Öğrenme · alıştırma {{pass}} BPM",
+          "floor": "En yavaş · alıştırma {{pass}} BPM",
+          "remembered": "Seçtiğin {{bpm}} · alıştırma {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Tüm ölçüyü çalarsan sayılır. İstediğin an durdur: hiçbir şey kaydedilmez.",

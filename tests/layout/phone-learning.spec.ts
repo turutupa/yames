@@ -414,7 +414,9 @@ test.describe("the learning side on a phone", () => {
             return { top: Math.round(r.top), left: Math.round(r.left), right: Math.round(r.right), w: Math.round(r.width), h: Math.round(r.height) };
           }),
         );
-        expect(rects.length, "Watch, Sound and what the footer carries").toBeGreaterThanOrEqual(3);
+        // Watch and Sound (and a warm-up's "Again" link when there is one): the tempo's − / + are the
+        // transport cluster's since w3-attempt, not this row's.
+        expect(rects.length, "Watch, Sound and what the footer carries").toBeGreaterThanOrEqual(2);
         const rowBox = (await row.boundingBox())!;
         // What the fit saw, for a failure: `data-fit` and the row's own overflow.
         const overflow = await row.evaluate((el) => `scrollWidth ${el.scrollWidth}, clientWidth ${el.clientWidth}`);

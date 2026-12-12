@@ -73,6 +73,8 @@ export type TransportModel = {
   noteLinkDoes: "" | "slower" | "next";
   /** The caption under the stepper, and "stay at 80" after it on a suggestion. */
   caption: string;
+  /** The caption's one-line phone form (the same when there is no shorter one). */
+  captionShort: string;
   stayLabel: string;
   /** AskStart: "Just play" beside / above the play slot, and the ask's one line. */
   justPlay: string;
@@ -100,13 +102,14 @@ export type TransportInput = {
   loopBpm?: number | null;
 };
 
-const EMPTY: Pick<TransportModel, "noteLead" | "noteText" | "noteLink" | "noteLinkTestId" | "noteLinkDoes" | "caption" | "stayLabel" | "justPlay" | "askLine"> = {
+const EMPTY: Pick<TransportModel, "noteLead" | "noteText" | "noteLink" | "noteLinkTestId" | "noteLinkDoes" | "caption" | "captionShort" | "stayLabel" | "justPlay" | "askLine"> = {
   noteLead: "",
   noteText: "",
   noteLink: "",
   noteLinkTestId: "",
   noteLinkDoes: "",
   caption: "",
+  captionShort: "",
   stayLabel: "",
   justPlay: "",
   askLine: "",
@@ -134,19 +137,23 @@ export function captionText(
   t: T,
   input: Pick<TransportInput, "run" | "exercise" | "tempoCaption" | "nudges" | "nextTakeBpm">,
   locked: boolean,
+  /** The phone's one-line form (final panel): "Exercise passes at 100 BPM" without the rest. */
+  short = false,
 ): string {
   const { run, exercise, tempoCaption: cap, nudges, nextTakeBpm } = input;
   if (!cap || !exercise) return "";
   const pass = exercise.tempo.passAtBpm;
-  if (cap.remembered !== null && pass !== null) return t("session.transport.caption.remembered", { bpm: cap.remembered, pass });
+  const k = (long: string, brief: string) => `session.transport.caption.${short ? `short.${brief}` : long}`;
+  if (cap.remembered !== null && pass !== null) return t(k("remembered", "remembered"), { bpm: cap.remembered, pass });
   switch (cap.kind) {
     case "learning":
-      if (!locked && nudges.slowerWhy === "floor") return t("session.transport.caption.floor", { pass: cap.passAt });
-      return t("session.transport.caption.learning", { pass: cap.passAt });
+      if (!locked && nudges.slowerWhy === "floor") return t(k("floor", "floor"), { pass: cap.passAt });
+      return t(k("learning", "learning"), { pass: cap.passAt });
     case "below": {
       const step = currentStep(run);
       const atFirst = learnsBelowLadder(step) && nextTakeBpm === firstRung(exercise);
-      if (atFirst && !locked && nudges.slower) return t("session.transport.caption.firstRung", { pass: cap.passAt });
+      if (atFirst && !locked && nudges.slower) return t(k("firstRung", "passes"), { pass: cap.passAt });
+      if (short) return t(k("below", "passes"), { pass: cap.passAt });
       return cap.clean !== null
         ? t("session.transport.caption.belowClean", { pass: cap.passAt, clean: cap.clean })
         : t("session.transport.caption.below", { pass: cap.passAt });
@@ -186,6 +193,7 @@ export function takeTransport(t: T, input: TransportInput, title: (step: PlanSte
   const phase = run.phase;
   const locked = phase === "playing" || phase === "listening";
   const caption = captionText(t, input, locked);
+  const captionShort = captionText(t, input, locked, true);
   const nextLabel = nextTitle(run, big, t, title);
   const tips = {
     slowerTip:
@@ -239,6 +247,7 @@ export function takeTransport(t: T, input: TransportInput, title: (step: PlanSte
       playInput: "",
       noteText: scoring ? "" : counts,
       caption,
+      captionShort,
     };
   }
 
@@ -269,6 +278,7 @@ export function takeTransport(t: T, input: TransportInput, title: (step: PlanSte
       playDoes: again ? "go" : "restart",
       playInput: "",
       caption: suggested ? t("session.transport.caption.suggested", { bpm: suggested.to }) : caption,
+      captionShort: suggested ? t("session.transport.caption.suggested", { bpm: suggested.to }) : captionShort,
       stayLabel: suggested ? t("session.transport.caption.stay", { bpm: suggested.from }) : "",
     };
   }
@@ -310,6 +320,7 @@ export function takeTransport(t: T, input: TransportInput, title: (step: PlanSte
     playInput: start?.needsInput ? (start.busy ? "starting" : "off") : "",
     ...note,
     caption,
+    captionShort,
     justPlay: ask ? t("session.ask.justPlay") : "",
     askLine: ask ? t("session.ask.line") : "",
   };
@@ -368,6 +379,7 @@ export function timedTransport(
     noteLinkTestId: restart ? "session-next-link" : "",
     noteLinkDoes: restart ? "next" : "",
     caption,
+    captionShort: caption,
   };
 }
 
@@ -400,5 +412,6 @@ export function loopTransport(t: T, input: Pick<TransportInput, "keys">, bpm: nu
     playInput: "",
     noteText: t(ungraded ? "session.loop.howUngraded" : "session.loop.how"),
     caption: t("session.transport.caption.loop"),
+    captionShort: t("session.transport.caption.loop"),
   };
 }

@@ -1069,18 +1069,24 @@
         "locked": "Tempo jest zablokowane, gdy trwa podejście."
       },
       "caption": {
-        "firstRung": "Zaliczasz przy {{pass}} BPM · − dla tempa do nauki",
-        "floor": "Najwolniejsze tempo · zaliczasz przy {{pass}} BPM",
-        "learning": "Tempo do nauki · zaliczasz przy {{pass}} BPM",
-        "below": "Zaliczasz przy {{pass}} BPM",
-        "belowClean": "Zaliczasz przy {{pass}} BPM · czysto do tej pory {{clean}}",
+        "firstRung": "Ćwiczenie zaliczasz przy {{pass}} BPM · − dla tempa do nauki",
+        "floor": "Najwolniejsze tempo · ćwiczenie zaliczasz przy {{pass}} BPM",
+        "learning": "Tempo do nauki · ćwiczenie zaliczasz przy {{pass}} BPM",
+        "below": "Ćwiczenie zaliczasz przy {{pass}} BPM",
+        "belowClean": "Ćwiczenie zaliczasz przy {{pass}} BPM · czysto do tej pory {{clean}}",
         "passTempo": "Tempo zaliczenia",
         "passTempoClean": "Tempo zaliczenia · czysto do tej pory {{clean}}",
-        "remembered": "Ostatnio ustawiono {{bpm}} · zaliczasz przy {{pass}} BPM",
+        "remembered": "Ostatnio ustawiono {{bpm}} · ćwiczenie zaliczasz przy {{pass}} BPM",
         "suggested": "Sugerowane {{bpm}} · ",
         "stay": "zostań przy {{bpm}}",
         "timed": "Rozgrzewka · bez oceny · dowolne tempo",
-        "loop": "Tempo pętli · bez oceny"
+        "loop": "Tempo pętli · bez oceny",
+        "short": {
+          "passes": "Ćwiczenie zaliczone przy {{pass}} BPM",
+          "learning": "Nauka · ćwiczenie przy {{pass}} BPM",
+          "floor": "Najwolniej · ćwiczenie przy {{pass}} BPM",
+          "remembered": "Ustawiono {{bpm}} · ćwiczenie przy {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Liczy się, gdy zagrasz cały takt. Możesz przerwać w każdej chwili: nic się nie zapisze.",

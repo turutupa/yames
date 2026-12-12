@@ -225,3 +225,22 @@ the 1440x900 ready-vs-Take framing; to confirm on the after/ pictures (ready-nec
 - Phone 360x640 playing (Tab): the coach's order under the tab wraps to two lines and its second line sits under
   the block's fade (the mock's tab is shorter). Not fixed.
 - Not built: a played-out warm-up scene (timed-ended).
+
+## Final panel fixes (2026-12-12)
+
+1. 360x640 running warm-up (Tab): the block drops its caption while a timed step runs or is paused (the kicker
+   says "not graded"), the page reserves exactly its height: the tab's notes clear the block
+   (after-timed-running-ember-360x640.png). The bar's two rows (Previous, the blocks) are the shell's, unchanged.
+2. Phone Take at short heights: the cue is one 16 px line with an ellipsis, held to the width
+   (after-playing-ember-360x640.png).
+3. The loop's cue is back, bottom left on a desktop and above the slim block on a phone (after-loop-ember-1440/412).
+4. result-up 412: the picture was taken mid-entrance; the shots spec now finishes entrances first
+   (after-result-up-ember-412.png shows 78 → 87%).
+5. Captions name the Exercise: "Exercise passes at 100 BPM · − for a learning tempo", "Learning tempo · exercise
+   passes at …", "You set 60 last time · exercise passes at …", with one-line phone forms
+   (`session.transport.caption.short.*`), 15 locales.
+6. session.spec green: under 1280 a Take's band note is page content and the cluster alone sticks.
+Also from phone-learning: a phone's − / + and the cluster's link buttons take 44 px; `fits.ts overlapping()`
+no longer counts the fixed phone block over the page's scrolling content (the page reserves its height).
+Runs: transport 139/139, session 95/95, coach-loop 11 + 19 skipped (shots only), phone-learning 204/210 (the 6:
+Path pages' `session-where-title` 25 px tall at 360/412, w3-polish2's, not this leg's), tsc clean, unit 443/443.

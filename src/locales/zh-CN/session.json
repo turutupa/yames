@@ -999,18 +999,24 @@
         "locked": "这一遍进行时无法调整速度。"
       },
       "caption": {
-        "firstRung": "{{pass}} BPM 通过 · − 为学习速度",
-        "floor": "最慢速度 · {{pass}} BPM 通过",
-        "learning": "学习速度 · {{pass}} BPM 通过",
-        "below": "{{pass}} BPM 通过",
-        "belowClean": "{{pass}} BPM 通过 · 目前干净 {{clean}}",
+        "firstRung": "练习 {{pass}} BPM 通过 · − 为学习速度",
+        "floor": "最慢速度 · 练习 {{pass}} BPM 通过",
+        "learning": "学习速度 · 练习 {{pass}} BPM 通过",
+        "below": "练习 {{pass}} BPM 通过",
+        "belowClean": "练习 {{pass}} BPM 通过 · 目前干净 {{clean}}",
         "passTempo": "通过速度",
         "passTempoClean": "通过速度 · 目前干净 {{clean}}",
-        "remembered": "上次设为 {{bpm}} · {{pass}} BPM 通过",
+        "remembered": "上次设为 {{bpm}} · 练习 {{pass}} BPM 通过",
         "suggested": "建议 {{bpm}} · ",
         "stay": "保持 {{bpm}}",
         "timed": "热身 · 不打分 · 速度随意",
-        "loop": "循环速度 · 不打分"
+        "loop": "循环速度 · 不打分",
+        "short": {
+          "passes": "练习 {{pass}} BPM 通过",
+          "learning": "学习 · 练习 {{pass}} BPM",
+          "floor": "最慢 · 练习 {{pass}} BPM",
+          "remembered": "上次 {{bpm}} · 练习 {{pass}} BPM"
+        }
       },
       "note": {
         "counts_other": "弹完全部 {{count}} 小节才算数。随时可以停止：什么都不会保存。",

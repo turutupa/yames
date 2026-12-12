@@ -1035,18 +1035,24 @@
         "locked": "Le tempo est verrouillé pendant une prise."
       },
       "caption": {
-        "firstRung": "Réussi à {{pass}} BPM · − pour un tempo d’apprentissage",
-        "floor": "Tempo le plus lent · réussi à {{pass}} BPM",
-        "learning": "Tempo d’apprentissage · réussi à {{pass}} BPM",
-        "below": "Réussi à {{pass}} BPM",
-        "belowClean": "Réussi à {{pass}} BPM · propre jusqu’ici {{clean}}",
+        "firstRung": "L’exercice est réussi à {{pass}} BPM · − pour un tempo d’apprentissage",
+        "floor": "Tempo le plus lent · exercice réussi à {{pass}} BPM",
+        "learning": "Tempo d’apprentissage · exercice réussi à {{pass}} BPM",
+        "below": "Exercice réussi à {{pass}} BPM",
+        "belowClean": "Exercice réussi à {{pass}} BPM · propre jusqu’ici {{clean}}",
         "passTempo": "Tempo de réussite",
         "passTempoClean": "Tempo de réussite · propre jusqu’ici {{clean}}",
-        "remembered": "Tu as réglé {{bpm}} la dernière fois · réussi à {{pass}} BPM",
+        "remembered": "Tu as réglé {{bpm}} la dernière fois · exercice réussi à {{pass}} BPM",
         "suggested": "Suggéré {{bpm}} · ",
         "stay": "rester à {{bpm}}",
         "timed": "Échauffement · non noté · tempo libre",
-        "loop": "Tempo de la boucle · non noté"
+        "loop": "Tempo de la boucle · non noté",
+        "short": {
+          "passes": "Exercice réussi à {{pass}} BPM",
+          "learning": "Apprentissage · exercice à {{pass}} BPM",
+          "floor": "Plus lent · exercice à {{pass}} BPM",
+          "remembered": "Réglé {{bpm}} · exercice à {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Compte si tu joues la mesure entière. Arrête quand tu veux : rien n’est enregistré.",

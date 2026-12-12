@@ -999,18 +999,24 @@
         "locked": "Tempo bị khóa khi một lượt đang chạy."
       },
       "caption": {
-        "firstRung": "Đạt ở {{pass}} BPM · − để dùng tempo học",
-        "floor": "Tempo chậm nhất · đạt ở {{pass}} BPM",
-        "learning": "Tempo học · đạt ở {{pass}} BPM",
-        "below": "Đạt ở {{pass}} BPM",
-        "belowClean": "Đạt ở {{pass}} BPM · sạch đến giờ {{clean}}",
+        "firstRung": "Bài tập đạt ở {{pass}} BPM · − để dùng tempo học",
+        "floor": "Tempo chậm nhất · bài tập đạt ở {{pass}} BPM",
+        "learning": "Tempo học · bài tập đạt ở {{pass}} BPM",
+        "below": "Bài tập đạt ở {{pass}} BPM",
+        "belowClean": "Bài tập đạt ở {{pass}} BPM · sạch đến giờ {{clean}}",
         "passTempo": "Tempo để đạt",
         "passTempoClean": "Tempo để đạt · sạch đến giờ {{clean}}",
-        "remembered": "Lần trước bạn đặt {{bpm}} · đạt ở {{pass}} BPM",
+        "remembered": "Lần trước bạn đặt {{bpm}} · bài tập đạt ở {{pass}} BPM",
         "suggested": "Gợi ý {{bpm}} · ",
         "stay": "giữ {{bpm}}",
         "timed": "Khởi động · không chấm điểm · tempo tùy ý",
-        "loop": "Tempo vòng lặp · không chấm điểm"
+        "loop": "Tempo vòng lặp · không chấm điểm",
+        "short": {
+          "passes": "Bài tập đạt ở {{pass}} BPM",
+          "learning": "Học · bài tập ở {{pass}} BPM",
+          "floor": "Chậm nhất · bài tập ở {{pass}} BPM",
+          "remembered": "Bạn đặt {{bpm}} · bài tập ở {{pass}} BPM"
+        }
       },
       "note": {
         "counts_other": "Tính khi bạn chơi hết {{count}} ô nhịp. Dừng lúc nào cũng được: không lưu gì cả.",

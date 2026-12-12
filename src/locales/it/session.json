@@ -1035,18 +1035,24 @@
         "locked": "Il tempo è bloccato mentre un take è in corso."
       },
       "caption": {
-        "firstRung": "Si supera a {{pass}} BPM · − per un tempo di apprendimento",
-        "floor": "Tempo più lento · si supera a {{pass}} BPM",
-        "learning": "Tempo di apprendimento · si supera a {{pass}} BPM",
-        "below": "Si supera a {{pass}} BPM",
-        "belowClean": "Si supera a {{pass}} BPM · pulito finora {{clean}}",
+        "firstRung": "L’esercizio si supera a {{pass}} BPM · − per un tempo di apprendimento",
+        "floor": "Tempo più lento · esercizio superato a {{pass}} BPM",
+        "learning": "Tempo di apprendimento · esercizio superato a {{pass}} BPM",
+        "below": "Esercizio superato a {{pass}} BPM",
+        "belowClean": "Esercizio superato a {{pass}} BPM · pulito finora {{clean}}",
         "passTempo": "Tempo per superare",
         "passTempoClean": "Tempo per superare · pulito finora {{clean}}",
-        "remembered": "L’ultima volta hai messo {{bpm}} · si supera a {{pass}} BPM",
+        "remembered": "L’ultima volta hai messo {{bpm}} · esercizio superato a {{pass}} BPM",
         "suggested": "Suggerito {{bpm}} · ",
         "stay": "resta a {{bpm}}",
         "timed": "Riscaldamento · senza voto · qualsiasi tempo",
-        "loop": "Tempo del loop · senza voto"
+        "loop": "Tempo del loop · senza voto",
+        "short": {
+          "passes": "Esercizio superato a {{pass}} BPM",
+          "learning": "Apprendimento · esercizio a {{pass}} BPM",
+          "floor": "Più lento · esercizio a {{pass}} BPM",
+          "remembered": "Hai messo {{bpm}} · esercizio a {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Conta se suoni la battuta intera. Fermati quando vuoi: non si salva nulla.",

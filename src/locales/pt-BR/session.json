@@ -1035,18 +1035,24 @@
         "locked": "O andamento fica travado enquanto uma tomada roda."
       },
       "caption": {
-        "firstRung": "Passa a {{pass}} BPM · − para um andamento de aprendizado",
-        "floor": "Andamento mais lento · passa a {{pass}} BPM",
-        "learning": "Andamento de aprendizado · passa a {{pass}} BPM",
-        "below": "Passa a {{pass}} BPM",
-        "belowClean": "Passa a {{pass}} BPM · limpo até agora {{clean}}",
+        "firstRung": "O exercício passa a {{pass}} BPM · − para um andamento de aprendizado",
+        "floor": "Andamento mais lento · exercício passa a {{pass}} BPM",
+        "learning": "Andamento de aprendizado · exercício passa a {{pass}} BPM",
+        "below": "Exercício passa a {{pass}} BPM",
+        "belowClean": "Exercício passa a {{pass}} BPM · limpo até agora {{clean}}",
         "passTempo": "Andamento para passar",
         "passTempoClean": "Andamento para passar · limpo até agora {{clean}}",
-        "remembered": "Você definiu {{bpm}} da última vez · passa a {{pass}} BPM",
+        "remembered": "Você definiu {{bpm}} da última vez · exercício passa a {{pass}} BPM",
         "suggested": "Sugerido {{bpm}} · ",
         "stay": "ficar em {{bpm}}",
         "timed": "Aquecimento · sem nota · qualquer andamento",
-        "loop": "Andamento da repetição · sem nota"
+        "loop": "Andamento da repetição · sem nota",
+        "short": {
+          "passes": "Exercício passa a {{pass}} BPM",
+          "learning": "Aprendizado · exercício a {{pass}} BPM",
+          "floor": "Mais lento · exercício a {{pass}} BPM",
+          "remembered": "Você: {{bpm}} · exercício a {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Vale se você tocar o compasso inteiro. Pare quando quiser: nada é salvo.",

@@ -257,3 +257,14 @@ describe("timed steps and loops", () => {
     expect(m.tempoLocked).toBe(false);
   });
 });
+
+describe("final panel: the caption cannot read as the pass mark's tempo", () => {
+  it("names the Exercise, with a one-line phone form", () => {
+    const m = takeTransport(t, input(), title);
+    expect(m.caption).toBe('session.transport.caption.firstRung{"pass":100}');
+    expect(m.captionShort).toBe('session.transport.caption.short.passes{"pass":100}');
+    const run = runOf({ bpm: 60 });
+    const learning = takeTransport(t, input({ run, nextTakeBpm: 60, tempoCaption: { kind: "learning", passAt: 100, remembered: null } }), title);
+    expect(learning.captionShort).toBe('session.transport.caption.short.learning{"pass":100}');
+  });
+});

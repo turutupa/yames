@@ -999,18 +999,24 @@
         "locked": "테이크 중에는 템포를 바꿀 수 없어요."
       },
       "caption": {
-        "firstRung": "{{pass}} BPM에서 통과 · − 로 연습용 템포",
-        "floor": "가장 느린 템포 · {{pass}} BPM에서 통과",
-        "learning": "연습용 템포 · {{pass}} BPM에서 통과",
-        "below": "{{pass}} BPM에서 통과",
-        "belowClean": "{{pass}} BPM에서 통과 · 지금까지 클린 {{clean}}",
+        "firstRung": "연습은 {{pass}} BPM에서 통과 · − 로 연습용 템포",
+        "floor": "가장 느린 템포 · 연습은 {{pass}} BPM에서 통과",
+        "learning": "연습용 템포 · 연습은 {{pass}} BPM에서 통과",
+        "below": "연습은 {{pass}} BPM에서 통과",
+        "belowClean": "연습은 {{pass}} BPM에서 통과 · 지금까지 클린 {{clean}}",
         "passTempo": "통과 템포",
         "passTempoClean": "통과 템포 · 지금까지 클린 {{clean}}",
-        "remembered": "지난번엔 {{bpm}}로 설정 · {{pass}} BPM에서 통과",
+        "remembered": "지난번엔 {{bpm}}로 설정 · 연습은 {{pass}} BPM에서 통과",
         "suggested": "추천 {{bpm}} · ",
         "stay": "{{bpm}} 유지",
         "timed": "워밍업 · 채점 없음 · 아무 템포",
-        "loop": "반복 템포 · 채점 없음"
+        "loop": "반복 템포 · 채점 없음",
+        "short": {
+          "passes": "연습 통과 {{pass}} BPM",
+          "learning": "연습용 · 통과 {{pass}} BPM",
+          "floor": "최저속 · 통과 {{pass}} BPM",
+          "remembered": "지난번 {{bpm}} · 통과 {{pass}} BPM"
+        }
       },
       "note": {
         "counts_other": "{{count}}마디를 모두 연주하면 기록돼요. 언제든 멈춰도 돼요. 아무것도 저장되지 않아요.",

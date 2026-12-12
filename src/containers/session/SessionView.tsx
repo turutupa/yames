@@ -525,7 +525,10 @@ function LoopScreen({
   const { run, loopPlan, live } = session;
   const loop = run.loop;
   const transport = useLoopTransport(session, loop?.bpm ?? run.bpm, keys);
+  // The cue the loop is for (the mock's bottom-left line), as a Take's order.
+  const cue = useNextCue(session);
   if (!loop || !loopPlan) return null;
+  const order = session.exercise ? takeOrderText(session.exercise, cue) : null;
   const view = session.practiceView;
   // The strip only when something is listening: with grading off nothing is
   // said about the playing, not even a dot.
@@ -568,7 +571,7 @@ function LoopScreen({
       {picture}
       {/* The loop's how is the cluster's note line; its − / + the stepper, live. */}
       <div className="session-dock" data-testid="session-dock">
-        <div className="session-dock-left" />
+        <div className="session-dock-left">{order && <TakeOrder text={order} />}</div>
         <TransportCluster {...transport} />
       </div>
     </div>

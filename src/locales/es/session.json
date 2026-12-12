@@ -1035,18 +1035,24 @@
         "locked": "El tempo queda bloqueado mientras corre una toma."
       },
       "caption": {
-        "firstRung": "Se pasa a {{pass}} BPM · − para un tempo de aprendizaje",
-        "floor": "Tempo más lento · se pasa a {{pass}} BPM",
-        "learning": "Tempo de aprendizaje · se pasa a {{pass}} BPM",
-        "below": "Se pasa a {{pass}} BPM",
-        "belowClean": "Se pasa a {{pass}} BPM · limpio hasta ahora {{clean}}",
+        "firstRung": "El ejercicio se pasa a {{pass}} BPM · − para un tempo de aprendizaje",
+        "floor": "Tempo más lento · el ejercicio se pasa a {{pass}} BPM",
+        "learning": "Tempo de aprendizaje · el ejercicio se pasa a {{pass}} BPM",
+        "below": "El ejercicio se pasa a {{pass}} BPM",
+        "belowClean": "El ejercicio se pasa a {{pass}} BPM · limpio hasta ahora {{clean}}",
         "passTempo": "Tempo para pasar",
         "passTempoClean": "Tempo para pasar · limpio hasta ahora {{clean}}",
-        "remembered": "Pusiste {{bpm}} la última vez · se pasa a {{pass}} BPM",
+        "remembered": "Pusiste {{bpm}} la última vez · el ejercicio se pasa a {{pass}} BPM",
         "suggested": "Sugerido {{bpm}} · ",
         "stay": "quedarse en {{bpm}}",
         "timed": "Calentamiento · sin nota · cualquier tempo",
-        "loop": "Tempo del bucle · sin nota"
+        "loop": "Tempo del bucle · sin nota",
+        "short": {
+          "passes": "Ejercicio: pasa a {{pass}} BPM",
+          "learning": "Aprendizaje · ejercicio a {{pass}} BPM",
+          "floor": "Más lento · ejercicio a {{pass}} BPM",
+          "remembered": "Pusiste {{bpm}} · ejercicio a {{pass}} BPM"
+        }
       },
       "note": {
         "counts_one": "Cuenta si tocas el compás entero. Para cuando quieras: no se guarda nada.",
