@@ -831,6 +831,21 @@
   color: var(--text-primary);
 }
 
+/* Every desktop width (w3-sizes I.2, J4): a taller cell and a chord name sized
+   by its own cell, so twelve bars at 1440 read at about 16.5 px and thirty-two
+   keep today's 11.5. The cell is the container (`cqi`); the plain size comes
+   first for a webview without container units (macOS 10.15's Safari 13-15),
+   which drops the clamp and keeps it. Not on a phone: its cells are its own. */
+.main-window:not(.is-mobile) .jam-timeline-cell {
+  height: 44px;
+  container-type: inline-size;
+}
+
+.main-window:not(.is-mobile) .jam-timeline-chord {
+  font-size: 0.72rem;
+  font-size: clamp(11.5px, 20cqi, 17px);
+}
+
 /* A bar the band sits out. Dimmed rather than marked, because the silence is
    the absence of the band and the cell should look like less, not like more. */
 .jam-timeline-cell[data-band="silent"] {
@@ -2188,6 +2203,68 @@
 
 .main-content.has-jam-sheet.jam-sheet-wide .jam-head-row {
   justify-content: flex-start;
+}
+
+/* ── The wide tier (w3-sizes I.2, user review F16) ─────────────────────────
+   On a 32-inch screen the chart was 11.5 px chord names in a 1080 px column
+   with half the window empty. Behind the same gates as the other modes' wide
+   tier (session.css): the column grows to 1680 (content 1552), and the chart,
+   the headline of the mode, takes the width: 72 px cells, names up to 28 px.
+
+   The push variant comes after the plain one, and after the push rule above:
+   with the sheet docked (always, at 2560) the stage's cap and its right
+   padding must still count the sheet, or the stage runs under it (I2-M1). */
+@media (min-width: 1800px) and (min-height: 1000px) {
+  .main-content[data-view="jam"] {
+    --stage-band: 1680px;
+  }
+
+  .main-content[data-view="jam"] > .view-transition-wrapper {
+    max-width: 1680px;
+    padding-left: 64px;
+    padding-right: 64px;
+  }
+
+  .main-content.has-jam-sheet.jam-sheet-wide > .view-transition-wrapper {
+    --stage-band: calc(1680px + var(--jam-sheet-width));
+    max-width: calc(1680px + var(--jam-sheet-width));
+    padding-right: calc(var(--jam-sheet-width) + 64px);
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline {
+    gap: 24px;
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline-cells {
+    gap: 6px;
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline-cell {
+    height: 72px;
+    gap: 3px;
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline-chord {
+    font-size: 0.72rem;
+    font-size: clamp(11.5px, 22cqi, 28px);
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline-number {
+    font-size: 13px;
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline-where {
+    font-size: 16px;
+  }
+
+  .main-window:not(.is-mobile) .jam-timeline-fill {
+    font-size: 11px;
+  }
+
+  /* The next chord beside NOW, read from further away (guitarist N7). */
+  .main-window:not(.is-mobile) .jam-now-next {
+    font-size: 20px;
+  }
 }
 
 /* The band rows need no rule here any more: the section is its own container
