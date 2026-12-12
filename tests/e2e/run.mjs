@@ -814,10 +814,10 @@ async function scenarioTwoPaths() {
   try {
     await d.clickText(/^Paths$/);
     await d.clickText(new RegExp(`^${secondPath.title}`));
-    await d.clickText(/^Subscribe$/);
+    await d.clickText(/^Add to my Paths$/);
     await sleep(500);
     await shot(d, "path-subscribed");
-    await d.waitText(/Subscribed/i, 5000);
+    await d.waitText(/Remove from my Paths/, 5000);
     check(`${secondPath.title}: subscribed from its page`, true);
     await d.clickText(/^Today$/);
     await d.waitText(/How long have you got/, 15000);
