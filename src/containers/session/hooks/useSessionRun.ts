@@ -62,6 +62,9 @@ import { useListenDemo } from "./useListenDemo";
 import { useHearBack } from "./useHearBack";
 import { NO_DEMO, demoEdge, playedMs } from "../../../session/playedClock";
 import type { DemoClock } from "../../../session/playedClock";
+import { countedSessionMs } from "../../../session/sessionSpan";
+import type { ActivitySpan } from "../../../session/sessionSpan";
+import { saveRecordedSession } from "../../../session/sessionLog";
 import { newAttemptId } from "../../../songs/attempt";
 import { DEFAULT_MIX_SETTING, engineMix } from "../../../songs/songEngine";
 import type { BeatPosition } from "../../../songs/position";
@@ -100,11 +103,11 @@ import {
   factsOf,
   isStepPassed,
   isSubscribed,
-  lastCaughtTake,
   levelEntryStep,
   levelOfStep,
   levelStartIndex,
   nextStepAfterPass,
+  raisesCleanTempo,
   shownCleanTempoOf,
   takesOf,
   withHeardIt,
@@ -140,8 +143,24 @@ import {
   timedTempoAdjustable,
   timedTempoLive,
   tempoNudges,
+  learnsBelowLadder,
+  leanOfDeviations,
+  nextTakeBpm,
+  pedalActionFor,
+  tempoCaption,
+  tryLine,
 } from "../../../session/runner";
 import type { BigAction, LoopHeard, LoopRefusal, RunState, TakeOutcome, UngradedWhy } from "../../../session/runner";
+import type { PedalGesture } from "../../../session/pedalGesture";
+import {
+  chosenTempoId,
+  loadChosenTempos,
+  playStartTempo,
+  saveChosenTempos,
+  withChosenTempo,
+  withRememberedTempos,
+} from "../../../session/chosenTempo";
+import type { ChosenTempos } from "../../../session/chosenTempo";
 import { spotOf, takeNote } from "../../../coach/takeNote";
 import { pickDirectionMatters } from "../../../session/caveats";
 import { loopHeardOf } from "../../../coach/loopLine";
@@ -486,6 +505,10 @@ export function useSessionRun(input: SessionRunInput) {
   const [chosenKeys, setChosenKeys] = useState<Record<string, string>>({});
   const chosenKeysRef = useRef(chosenKeys);
   chosenKeysRef.current = chosenKeys;
+  /** The tempo the player set per Exercise (`chosenTempo.ts`, w3-attempt): read once, written by the stepper. */
+  const [chosenTempos, setChosenTempos] = useState<ChosenTempos>(() => loadChosenTempos());
+  const chosenTemposRef = useRef(chosenTempos);
+  chosenTemposRef.current = chosenTempos;
   /** The band on the engine now (a Take's, or the finisher's), for live volume moves. */
   const loadedBand = useRef<SongBacking | null>(null);
   /** The song on the engine is the finisher's, which its step's stop clears. */
@@ -800,9 +823,10 @@ export function useSessionRun(input: SessionRunInput) {
   );
   // Swaps belong to the plan they were made in: another focus, another plan.
   const todaySwaps = useMemo(() => swapsIn(swapMemory, todayFocus), [swapMemory, todayFocus]);
+  // The tempos the player set last time (w3-attempt): Today shows the tempo the Session will start at.
   const plan: SessionPlan = useMemo(
-    () => applySwaps(basePlan, todaySwaps, swapContext),
-    [basePlan, todaySwaps, swapContext],
+    () => withRememberedTempos(applySwaps(basePlan, todaySwaps, swapContext), chosenTempos, progress),
+    [basePlan, todaySwaps, swapContext, chosenTempos, progress],
   );
   /**
    * Today's plan as it would be with other minutes or another focus, built the
@@ -824,9 +848,9 @@ export function useSessionRun(input: SessionRunInput) {
         chosen,
         finisher,
       });
-      return applySwaps(base, swapsIn(swapMemory, next.focus), swapContext);
+      return withRememberedTempos(applySwaps(base, swapsIn(swapMemory, next.focus), swapContext), chosenTempos, progress);
     },
-    [today, myPaths, offMix, minutes, planClock, progress, swapMemory, grading, swapContext, chosen, finisher],
+    [today, myPaths, offMix, minutes, planClock, progress, swapMemory, grading, swapContext, chosen, finisher, chosenTempos],
   );
 
   /** What Today's row `index` can be swapped for (owner, 2026-11-18). */
@@ -924,7 +948,14 @@ export function useSessionRun(input: SessionRunInput) {
     hintPhase.current = run.phase;
   }, [run.phase, dismissViewHint]);
   const takeNumber = `${run.stepIndex}|${run.takes}`;
-  const prepared = take !== null && preparedTake === takeKey(take, takeNumber);
+  /**
+   * Practice tries dropped this Session (w3-attempt). A try counts no Take, so
+   * `takeNumber` stays; the Take after it is still a new one to load (its
+   * schedule went with the try's stop), and a Start must wait for that.
+   */
+  const [drops, setDrops] = useState(0);
+  const preparedKey = `${takeNumber}#${drops}`;
+  const prepared = take !== null && preparedTake === takeKey(take, preparedKey);
   // What the recording session is told the Take is (card #109): read when it
   // is loaded, from this render.
   const captureStepRef = useRef<{ stepId?: string; stepKind?: string; variantSeed: number | null; ungraded: boolean; takeNumber: string }>({
@@ -1001,6 +1032,66 @@ export function useSessionRun(input: SessionRunInput) {
   useEffect(() => {
     setDemoClock((c) => demoEdge(c, listen.playing, Date.now(), runRef.current.startedAt));
   }, [listen.playing]);
+
+  /**
+   * The Session's stretches of playing (w3-attempt-recap): a Take with its
+   * count-in and its scoring, a practice try, a timed step from Start to its
+   * pause or end, a loop. Not a demo (Hear it first, hear-back, a preview):
+   * a demo is not practice (P2-11), though it may sit in a counted gap like
+   * any pause. Edges only, in a ref: nothing per beat,
+   * nothing in the audio path. `countedSessionMs` turns them into the time the
+   * recap shows and `sessionLog` records for Progress.
+   */
+  const activity = useRef<{ startedAt: number; spans: ActivitySpan[]; since: number | null }>({
+    startedAt: 0,
+    spans: [],
+    since: null,
+  });
+  const active =
+    run.phase === "playing" ||
+    run.phase === "listening" ||
+    run.phase === "looping" ||
+    (run.phase === "timed" && !run.paused && !run.ended);
+  /** The time this Session counts if it ends at `end`: a stretch still running ends there. */
+  const countedAt = useCallback((end: number): number => {
+    const a = activity.current;
+    const spans = a.since === null ? a.spans : [...a.spans, { start: a.since, end }];
+    return countedSessionMs({ start: a.startedAt, end, spans });
+  }, []);
+  /** Write what the Session counts, ending at `end` (never for the tour's look). */
+  const recordSession = useCallback(
+    (end: number) => {
+      const a = activity.current;
+      if (previewRef.current || a.startedAt === 0) return;
+      const countedMs = countedAt(end);
+      if (countedMs > 0) saveRecordedSession({ start: a.startedAt, end, countedMs });
+    },
+    [countedAt],
+  );
+  useEffect(() => {
+    const a = activity.current;
+    if (run.phase === "idle") return;
+    if (a.startedAt !== run.startedAt) activity.current = { startedAt: run.startedAt, spans: [], since: null };
+    const b = activity.current;
+    // On the recap the Session ended at the recap's clock: the stretch ends there too.
+    const now = run.phase === "recap" ? run.now : Date.now();
+    if (active && b.since === null) b.since = now;
+    else if (!active && b.since !== null) {
+      b.spans.push({ start: b.since, end: Math.max(b.since, now) });
+      b.since = null;
+      // Kept up to date as it goes, so a crash or a closed window loses no more than the tail.
+      if (run.phase !== "recap") recordSession(now);
+    }
+  }, [active, run.phase, run.startedAt, run.now, recordSession]);
+  // The window closed mid-Session: what it counted so far, to now.
+  useEffect(() => {
+    const flush = () => {
+      const phase = runRef.current.phase;
+      if (phase !== "idle" && phase !== "recap") recordSession(Date.now());
+    };
+    window.addEventListener("pagehide", flush);
+    return () => window.removeEventListener("pagehide", flush);
+  }, [recordSession]);
   // A move of the slider (or the input changing) is heard at once, on the band loaded now.
   useEffect(() => {
     void enqueue(async () => {
@@ -1214,13 +1305,15 @@ export function useSessionRun(input: SessionRunInput) {
           countInBars: TAKE_COUNT_IN_BARS,
         });
         await loadScoreSchedule(take.schedule, take.exercise.passBars, take.pitches, take.details);
-        if (prepareId.current === mine) setPreparedTake(takeKey(take, takeNumber));
+        if (prepareId.current === mine) setPreparedTake(takeKey(take, preparedKey));
       } catch (err) {
         if (prepareId.current !== mine) return;
         setEngineTrouble(typeof err === "string" ? err : "load");
       }
     });
-  }, [run.phase, take, onExercise, enqueue, demoOn]);
+    // `drops`: a try dropped from `playing` comes back to this same `ready`, and loads again.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [run.phase, take, onExercise, enqueue, demoOn, drops]);
 
   const loadFinisher = useCallback(async (finisher: TakePlan, preservePosition: boolean) => {
     const band = buildTakeBand(finisher.exercise, finisher.bars, finisher.bpm, latest.current.lineup ?? GUITAR_BAND);
@@ -1373,6 +1466,19 @@ export function useSessionRun(input: SessionRunInput) {
   const playedOut = useRef(false);
   /** When the Take on the stage started, for its row in the history. */
   const takeStartedAt = useRef(0);
+  /**
+   * The player asked this Take to stop (Stop, Space, Enter, K, Escape, the
+   * pedal, Restart, a block jumped to): its end is a practice try, dropped
+   * (w3-attempt, design §1). Unset, the engine stopped it by itself: the song
+   * played to its end. Read at the falling edge, not `playedOut`: the engine
+   * sends `state-changed` (not playing) BEFORE `jam-ended`, so at the edge
+   * `playedOut` may not be known yet, and the listener for it goes with `playing`.
+   */
+  const stopAsked = useRef(false);
+  /** The engine's beat says it is still in the count-in. */
+  const countingIn = useRef(false);
+  const liveRef = useRef(live);
+  liveRef.current = live;
   useEffect(() => {
     const was = wasPlaying.current;
     wasPlaying.current = isPlaying;
@@ -1380,10 +1486,32 @@ export function useSessionRun(input: SessionRunInput) {
     if (isPlaying && !was && run.phase === "ready" && onExercise && !demoOn) {
       barsReached.current = 0;
       playedOut.current = false;
+      stopAsked.current = false;
+      countingIn.current = true;
       takeStartedAt.current = Date.now();
       dispatch({ type: "takeStarted", now: takeStartedAt.current });
     } else if (!isPlaying && was && run.phase === "playing") {
-      dispatch({ type: "takeStopped", now: Date.now() });
+      const asked = stopAsked.current && !playedOut.current;
+      stopAsked.current = false;
+      if (!asked) {
+        // Played to its end: scored, as it always was.
+        dispatch({ type: "takeStopped", now: Date.now() });
+        return;
+      }
+      // A practice try: nothing scored, saved or counted. The scorer's settle
+      // for it lands on a ready screen (or is dropped by the next Take's
+      // start, `useSongAttempt`'s generation) and the verdict ignores it.
+      const heard = liveRef.current;
+      const scored = heard.heard + heard.missed;
+      setDrops((n) => n + 1);
+      dispatch({
+        type: "takeAbandoned",
+        bars: countingIn.current ? 0 : barsReached.current,
+        totalBars: takeRef.current?.bars ?? 0,
+        heardPct: scored > 0 ? heard.heard / scored : null,
+        lean: leanOfDeviations(heard.deviations),
+        now: Date.now(),
+      });
     }
   }, [isPlaying, run.phase, onExercise, demoOn]);
 
@@ -1425,7 +1553,8 @@ export function useSessionRun(input: SessionRunInput) {
 
   useEffect(() => {
     if (run.phase !== "playing" || !beat) return;
-    const bars = beat.songBar === null ? 0 : beat.songBar + 1;
+    countingIn.current = beat.songCountIn;
+    const bars = beat.songCountIn || beat.songBar === null ? 0 : beat.songBar + 1;
     if (bars > barsReached.current) barsReached.current = bars;
     setLive((now) => {
       const finished = Math.max(0, barsReached.current - 1);
@@ -1514,8 +1643,7 @@ export function useSessionRun(input: SessionRunInput) {
     const metric = grade.headline?.metric;
     const cleanBefore = cleanTempoOf(progress, path.id, exercise.id);
     const now = Date.now();
-    const raised =
-      grade.cleanBpm !== null && (cleanBefore === null || grade.cleanBpm > cleanBefore);
+    const raised = raisesCleanTempo(cleanBefore, grade.cleanBpm);
     // Where it sat in time per bar of the pattern, for tomorrow's line (DESIGN 9.3).
     const lean = takeLean(attempt.review, exercise.bars);
     const facts: TakeFacts = {
@@ -1717,23 +1845,29 @@ export function useSessionRun(input: SessionRunInput) {
   useEffect(() => {
     if (run.phase === "recap" && !endedRef.current) {
       endedRef.current = true;
+      // The Session ends at the recap: the time it shows is the time recorded.
+      recordSession(runRef.current.now);
       teardown();
     }
     if (run.phase === "idle") endedRef.current = false;
-  }, [run.phase, teardown]);
+  }, [run.phase, teardown, recordSession]);
 
   /** Walking away by any other door, a tab hotkey or an opened file, is leaving. */
   useEffect(() => {
     if (run.phase === "idle" || run.phase === "recap") return;
     if (view === "session" || view === "settings") return;
+    recordSession(Date.now());
     teardown();
     dispatch({ type: "cancel" });
-  }, [view, run.phase, teardown]);
+  }, [view, run.phase, teardown, recordSession]);
 
   // --- what the player can do ----------------------------------------------
   const begin = useCallback(
-    (next: SessionPlan, options: { untimed?: boolean; at?: number; preview?: boolean } = {}) => {
-      if (next.steps.length === 0) return;
+    (planned: SessionPlan, options: { untimed?: boolean; at?: number; preview?: boolean } = {}) => {
+      if (planned.steps.length === 0) return;
+      // Where the plan becomes the run: an ordinary step starts at the tempo the
+      // player set last time, while no whole Take has been played since (w3-attempt).
+      const next = withRememberedTempos(planned, chosenTemposRef.current, progress);
       const isPreview = options.preview === true;
       previewRef.current = isPreview;
       setPreview(isPreview);
@@ -1856,9 +1990,18 @@ export function useSessionRun(input: SessionRunInput) {
     (path: PathDoc, exercise: Exercise) => {
       const takes = takesOf(progress, path.id, exercise.id);
       return {
-        bpm: lastCaughtTake(takes)?.bpm ?? exercise.tempo.rungs[0]?.bpm ?? 60,
+        // A tempo the player set and has not played a whole Take at since, else the last Take heard (w3-attempt).
+        bpm: playStartTempo(progress, path.id, exercise, chosenTempos).bpm,
         variantSeed: CHOSEN_VARIANT.seed ?? stepPageSeed(exercise, takes, chosenKeysRef.current[chosenKeyId(path.id, exercise.id)]),
       };
+    },
+    [progress, chosenTempos],
+  );
+  /** `rememberedBpm` for a step that starts at the tempo the player set, or nothing. */
+  const rememberedOf = useCallback(
+    (pathId: string, exercise: Exercise): { rememberedBpm?: number } => {
+      const { remembered } = playStartTempo(progress, pathId, exercise, chosenTemposRef.current);
+      return remembered === null ? {} : { rememberedBpm: remembered };
     },
     [progress],
   );
@@ -1881,13 +2024,14 @@ export function useSessionRun(input: SessionRunInput) {
             exerciseId: exercise.id,
             title: exercise.title,
             ...stepPlayback(path, exercise),
+            ...rememberedOf(path.id, exercise),
             minutes: 5,
             why: { code: "chosen", values: { step: pathStep.title } },
           },
         ],
       }, { untimed: true });
     },
-    [begin, stepPlayback],
+    [begin, stepPlayback, rememberedOf],
   );
 
   /**
@@ -2072,6 +2216,26 @@ export function useSessionRun(input: SessionRunInput) {
 
   const exercise = current?.exercise ?? null;
   const big: BigAction = useMemo(() => bigAction(run, exercise), [run, exercise]);
+  // w3-attempt: the practice-try line, the stepper's caption and its state, for the transport.
+  const tryLineNow = useMemo(() => tryLine(run, exercise), [run, exercise]);
+  const rememberedTempo = step?.kind === "exercise" ? (step.rememberedBpm ?? null) : null;
+  const captionNow = useMemo(
+    () =>
+      tempoCaption(
+        run,
+        exercise,
+        step?.kind === "exercise" ? shownCleanTempoOf(progress, step.pathId, step.exerciseId) : null,
+        rememberedTempo,
+      ),
+    [run, exercise, step, progress, rememberedTempo],
+  );
+  const nudgesNow = useMemo(() => tempoNudges(run, exercise), [run, exercise]);
+  const nextBpmNow = useMemo(() => nextTakeBpm(run, exercise), [run, exercise]);
+  /** On a result: the app suggests another tempo for the next Take (after a pass, the climb). Null: none. */
+  const suggested = useMemo(
+    () => (run.phase === "result" && nextBpmNow !== run.bpm ? { from: run.bpm, to: nextBpmNow } : null),
+    [run.phase, run.bpm, nextBpmNow],
+  );
 
   /**
    * "Not yet" twice on this Exercise's ungraded Takes (DESIGN 4.4): the loop
@@ -2238,7 +2402,14 @@ export function useSessionRun(input: SessionRunInput) {
     }
   }, [listening]);
 
+  /**
+   * Stop the running Take at the player's word: a practice try, dropped at the
+   * falling edge (w3-attempt). Every door the player has to a stop comes here
+   * (Stop, Space, Enter, K, Escape, the pedal's hold, a block jumped to).
+   */
   const endTake = useCallback(() => {
+    if (runRef.current.phase === "playing") stopAsked.current = true;
+    autoStart.current = false;
     void enqueue(() => setPlaying(false));
   }, [enqueue]);
 
@@ -2246,7 +2417,8 @@ export function useSessionRun(input: SessionRunInput) {
   // once its song is on the engine and the input is open (or it is ungraded).
   useEffect(() => {
     if (run.phase !== "ready") {
-      if (run.phase !== "result") autoStart.current = false;
+      // `playing`: a Restart is on its way back to this ready screen, to start again.
+      if (run.phase !== "result" && run.phase !== "playing") autoStart.current = false;
       return;
     }
     if (!autoStart.current || engineTrouble) {
@@ -2385,13 +2557,14 @@ export function useSessionRun(input: SessionRunInput) {
     if (index === null) return;
     const state = runRef.current;
     if (state.phase === "playing" || state.phase === "listening") {
-      // Stop the Take; the jump waits for its verdict, which is kept.
+      // Stop the Take (a practice try, dropped); the jump waits for the ready
+      // screen, or for the verdict of a Take already being scored.
       pendingJump.current = index;
-      if (state.phase === "playing") void enqueue(() => setPlaying(false));
+      if (state.phase === "playing") endTake();
       return;
     }
     dispatch({ type: "jump", index, now: Date.now() });
-  }, [jumpAsked, enqueue]);
+  }, [jumpAsked, endTake]);
   const stayHere = useCallback(() => setJumpAsked(null), []);
   useEffect(() => {
     if (pendingJump.current === null || !canJump(run)) return;
@@ -2420,31 +2593,55 @@ export function useSessionRun(input: SessionRunInput) {
     return true;
   }, []);
 
+  /**
+   * The player moved the tempo of an ordinary step: kept for this Exercise, so
+   * it starts there next time until a whole Take is played (`chosenTempo.ts`).
+   */
+  const rememberTempo = useCallback(() => {
+    const state = runNow.current;
+    const here = currentStep(state);
+    if (!learnsBelowLadder(here) || here?.kind !== "exercise" || state.bpm <= 0) return;
+    const next = withChosenTempo(chosenTemposRef.current, chosenTempoId(here.pathId, here.exerciseId), state.bpm, Date.now());
+    chosenTemposRef.current = next;
+    setChosenTempos(next);
+    saveChosenTempos(next);
+  }, []);
+
   // Locked on a Test out, whose Take has to be at the pass tempo (`tempoNudges`).
   const slower = useCallback(() => {
     if (nudgeTimed(-1)) return;
     if (exercise && tempoNudges(runRef.current, exercise).slower) {
       dispatch({ type: "slower", exercise, now: Date.now() });
+      rememberTempo();
     }
-  }, [exercise, nudgeTimed]);
+  }, [exercise, nudgeTimed, rememberTempo]);
 
   const faster = useCallback(() => {
     if (nudgeTimed(1)) return;
     if (exercise && tempoNudges(runRef.current, exercise).faster) {
       dispatch({ type: "faster", exercise, now: Date.now() });
+      rememberTempo();
     }
-  }, [exercise, nudgeTimed]);
-
-  /** Pause a running timed step, or resume a paused one. */
-  const togglePause = useCallback(() => {
-    const state = runRef.current;
-    if (state.phase !== "timed" || state.ended) return;
-    dispatch({ type: state.paused ? "resume" : "pause", now: Date.now() });
-  }, []);
+  }, [exercise, nudgeTimed, rememberTempo]);
 
   /**
-   * Go again: a timed step from the top (running or paused), a graded result
-   * at the same tempo. Nothing anywhere else.
+   * K: pause a running timed step, or resume a paused one. An exercise Take
+   * cannot be held (the engine refuses a graded hold), so there K is Stop: a
+   * practice try (w3-attempt, design §1).
+   */
+  const togglePause = useCallback(() => {
+    const state = runRef.current;
+    if (state.phase === "playing") return endTake();
+    if (state.phase !== "timed" || state.ended) return;
+    dispatch({ type: state.paused ? "resume" : "pause", now: Date.now() });
+  }, [endTake]);
+
+  /**
+   * R, the Restart button, the pedal's hold (its tap while a Take runs): again
+   * from the top, in one press (w3-attempt, design v2 §1). A ready screen
+   * starts its Take; a running Take is dropped (a practice try) and goes
+   * straight into the count-in again; a result goes again at its tempo; a
+   * timed step from the top (running or paused). Nothing anywhere else.
    */
   const restart = useCallback(() => {
     const state = runRef.current;
@@ -2452,8 +2649,17 @@ export function useSessionRun(input: SessionRunInput) {
     else if (state.phase === "result") {
       autoStart.current = true;
       dispatch({ type: "again", now: Date.now() });
+    } else if (state.phase === "ready") {
+      go();
+    } else if (state.phase === "playing") {
+      endTake();
+      // Answered by the ready screen the drop goes back to, once the Take is loaded again.
+      autoStart.current = true;
+    } else if (state.phase === "looping") {
+      // The loop from its first bar: the runner hands it back anew, and the loop's effect loads it again.
+      dispatch({ type: "restart", now: Date.now() });
     }
-  }, []);
+  }, [go, endTake]);
 
   /** Back to the warm-up (or the timed step) just before this one, before anything is played here. */
   const back = useCallback(() => {
@@ -2470,6 +2676,42 @@ export function useSessionRun(input: SessionRunInput) {
     if (state.phase === "timed" && !state.ended) return togglePause();
     go();
   }, [go, togglePause]);
+
+  /**
+   * "Stay at 80" beside the suggested tempo (`suggested`): from a result, to
+   * the ready screen at the Take's own tempo, as − / + go to the ready screen
+   * at theirs. No count-in by itself, and not remembered: the player did not
+   * set a tempo, they declined a change.
+   */
+  const stayAtTempo = useCallback(() => {
+    const state = runRef.current;
+    if (state.phase !== "result") return;
+    autoStart.current = false;
+    dispatch({ type: "again", bpm: state.bpm, now: Date.now() });
+  }, []);
+
+  /**
+   * The single footswitch (`useSessionPedal`'s gestures), by `pedalActionFor`:
+   * while a Take runs, tap restarts it and hold stops it; elsewhere tap is
+   * Space, double is slower, hold is Restart.
+   */
+  const pedal = useCallback(
+    (gesture: PedalGesture) => {
+      switch (pedalActionFor(runRef.current, gesture)) {
+        case "goKey":
+          return goKey();
+        case "slower":
+          return slower();
+        case "restart":
+          return restart();
+        case "stop":
+          return endTake();
+        case "none":
+          return;
+      }
+    },
+    [goKey, slower, restart, endTake],
+  );
 
   /** Go again at this tempo, whatever the big button is offering: straight into the count-in. */
   const again = useCallback(() => {
@@ -2547,8 +2789,7 @@ export function useSessionRun(input: SessionRunInput) {
     if (here?.kind === "exercise" && here.why.code === "chosen" && !r.plan?.steps[r.stepIndex + 1]) {
       const following = followingExercise(paths, here.pathId, here.exerciseId);
       if (following) {
-        const takes = takesOf(progress, following.path.id, following.exercise.id);
-        const last = lastCaughtTake(takes);
+        const start = playStartTempo(progress, following.path.id, following.exercise, chosenTemposRef.current);
         dispatch({
           type: "next",
           now,
@@ -2560,7 +2801,8 @@ export function useSessionRun(input: SessionRunInput) {
             stepId: following.step.id,
             exerciseId: following.exercise.id,
             title: following.exercise.title,
-            bpm: last?.bpm ?? following.exercise.tempo.rungs[0]?.bpm ?? 60,
+            bpm: start.bpm,
+            ...(start.remembered === null ? {} : { rememberedBpm: start.remembered }),
             minutes: 5,
             variantSeed: null,
             why: { code: "chosen", values: { step: following.step.title } },
@@ -2614,10 +2856,13 @@ export function useSessionRun(input: SessionRunInput) {
 
   const exit = useCallback(() => {
     setLeaveAsked(false);
+    // Leaving mid-Session ends it now (the recap already recorded its own end).
+    const phase = runRef.current.phase;
+    if (phase !== "idle" && phase !== "recap") recordSession(Date.now());
     teardown();
     dispatch({ type: "cancel" });
     setView(origin.current);
-  }, [teardown, setView]);
+  }, [teardown, setView, recordSession]);
 
   /**
    * Escape in a Session (UX audit NAV-2, 2026-11-17). A running Take is
@@ -2628,12 +2873,18 @@ export function useSessionRun(input: SessionRunInput) {
    * leaves at once.
    */
   const escape = useCallback(() => {
-    const phase = runRef.current.phase;
+    const state = runRef.current;
+    const phase = state.phase;
+    // Whatever is sounding stops first (w3-attempt, UXR F13); leaving is the next press.
     if (phase === "playing") return endTake();
     if (phase === "listening") return;
-    if (!leaveNeedsAsking(runRef.current)) return exit();
+    if (phase === "looping") return endLoop();
+    if (listen.active) return listen.stop({ tail: false });
+    if (hear.active) return hear.stop({ tail: false });
+    if (phase === "timed" && !state.ended && !state.paused) return togglePause();
+    if (!leaveNeedsAsking(state)) return exit();
     setLeaveAsked(true);
-  }, [endTake, exit]);
+  }, [endTake, endLoop, listen, hear, togglePause, exit]);
 
   /** The Exit button: the same question as Escape, by the same rule (acceptance P2-2). */
   const requestExit = useCallback(() => {
@@ -2761,6 +3012,32 @@ export function useSessionRun(input: SessionRunInput) {
     live,
     lights,
     big,
+    /**
+     * The quiet line after a practice try, on the ready screen (`tryLine`,
+     * w3-attempt): where it stopped, or "three tries at 80, try 75?". Null: none.
+     */
+    tryLine: tryLineNow,
+    /**
+     * The tempo the step on screen started at because the player set it last
+     * time (`chosenTempo.ts`), or null. The caption says it while the stepper is on it.
+     */
+    rememberedTempo,
+    /** The line under the stepper, as data (`tempoCaption`); the words are the screen's. */
+    tempoCaption: captionNow,
+    /**
+     * The tempo the next Take will play: what the stepper shows (`nextTakeBpm`).
+     * On a result whose big action is "again", that action's tempo; else `run.bpm`.
+     * − / + step from it.
+     */
+    nextTakeBpm: nextBpmNow,
+    /**
+     * On a result, the tempo change the app suggests for the next Take
+     * (`{ from: the Take's tempo, to: nextTakeBpm }`), for "Stay at {from}"
+     * (`actions.stayAtTempo`). Null when the next Take is at the same tempo.
+     */
+    suggested,
+    /** What − / + can do now, and why one is off (`tempoNudges`, under the ladder on ordinary steps). */
+    nudges: nudgesNow,
     /** "Loop the first bar", when it is offered here, and whether it leads the tonal row. */
     loop,
     /** "Hear bar N: yours, then the demo" on the result note (c5b2). */
@@ -2776,6 +3053,11 @@ export function useSessionRun(input: SessionRunInput) {
     listen,
     /** Milliseconds played this Session, less the time the Watch demo played. */
     playedMs: playedMs(run.startedAt, run.now, demoClock),
+    /**
+     * On the recap, the milliseconds this Session counts (`countedSessionMs`):
+     * exactly what it recorded for Progress (w3-attempt-recap). Null elsewhere.
+     */
+    countedMs: run.phase === "recap" && run.startedAt === activity.current.startedAt ? countedAt(run.now) : null,
     // The tour's look shows a first ready screen, with nothing to go back to.
     canGoBack: !preview && canGoBack(run),
     /** Escape asked "Leave this Session?" and it has not been answered. */
@@ -2818,6 +3100,9 @@ export function useSessionRun(input: SessionRunInput) {
       next,
       togglePause,
       restart,
+      /** One gesture of the single footswitch (MainWindow's `useSessionPedal`). */
+      pedal,
+      stayAtTempo,
       back,
       findEdgeFromHere,
       findEdge,

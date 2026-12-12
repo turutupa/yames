@@ -288,7 +288,8 @@
       "newFromSiblingNoClean": "新しい課題です。{{sibling}}でのテイクから割り出した{{bpm}} BPMから始めます。",
       "focusChosen": "今日は{{path}}を選んだので、セッションはすべてそこから組まれます。",
       "chosenToday": "自作の課題の 1 つで、あなたが今日のセッションに追加しました。",
-      "playedUngraded": "前回の続きから：{{bpm}} BPM。"
+      "playedUngraded": "前回の続きから：{{bpm}} BPM。",
+      "yourTempo": "前回{{bpm}} BPMに設定したので、そこから始めます。"
     },
     "bar": {
       "summary": "合格ライン：{{bpm}} BPM で均等さ {{even}}%、聞き取れた音 {{heard}}%。"
@@ -301,9 +302,6 @@
       "timeUp": "時間です",
       "pathStep": "{{path}}、ステップ {{step}}",
       "bpm": "BPM",
-      "playTake": "テイク開始、{{bpm}} BPM",
-      "endTake": "テイク終了",
-      "goAgain": "もう一度、{{bpm}} BPM",
       "next": "次：{{title}}",
       "finish": "セッションを終える",
       "done": "完了",
@@ -330,20 +328,17 @@
       "skip": "これをスキップ",
       "skipped": "スキップ",
       "honestTiming": "聞いているのはタイミングで、音の高さではありません。ピッキングの向きは聞き取れないので、そこは自分で確かめてください。",
-      "goAgainUp": "もう一度、{{bpm}} BPM に上げて",
       "slowerFloor": "この課題のいちばん遅いテンポです",
       "fasterCeiling": "この課題のいちばん速いテンポです",
       "tempoLocked": "テストは合格テンポで弾くので、ここは変えられません",
       "previous": "前へ",
-      "previousFirst": "最初のブロックなので、前はありません",
-      "playUngraded": "開始、{{bpm}} BPM"
+      "previousFirst": "最初のブロックなので、前はありません"
     },
     "result": {
       "kick": "テイク {{take}} · {{title}} · {{bpm}} BPM · {{bars}} 小節",
       "barMet": "合格ライン達成",
       "cleanFirst": "クリーンテンポ：{{bpm}} BPM。",
       "cleanMoved": "クリーンテンポ：{{from}} → {{bpm}} BPM。",
-      "moveOn": "次へ進む",
       "upTo": "{{bpm}} BPM に上げる",
       "fairAsk": "この判定は妥当でしたか？",
       "fairYes": "はい",
@@ -363,7 +358,9 @@
       "barHeld": "{{n}} 小節目：キープ",
       "barSlipped": "{{n}} 小節目：崩れた",
       "barThin": "{{n}} 小節目：判定するには音が少なすぎ",
-      "barMeasured": "{{bar}}、測定範囲"
+      "barMeasured": "{{bar}}、測定範囲",
+      "decidedDone": "合格 · 課題完了",
+      "decidedClean": "{{bpm}} BPM でクリーン"
     },
     "edge": {
       "kick": "テンポを上げる",
@@ -437,7 +434,6 @@
         "finisher": "バンドの上で、ループで弾きましょう。",
         "drill": "弾くうちにクリックが速くなります。"
       },
-      "skip": "スキップ",
       "startKeys": "Enter、Space、またはペダルで始まります。"
     },
     "pedal": {
@@ -816,7 +812,6 @@
       "bodyOff": "練習時間とテイクにカウントされます。"
     },
     "ask": {
-      "graded": "テイク開始、{{bpm}} BPM・採点あり",
       "justPlay": "ただ弾く",
       "remember": "この選択を記憶する",
       "line": "採点ありなら、マイクか入力で聴きます。ただ弾くなら、クリックと画面だけで採点はしません。"
@@ -988,6 +983,61 @@
       "lastBelow": "直前のテイク：{{bpm}} BPM で合格ラインに届きませんでした。",
       "whatNext": "{{action}}。{{why}}",
       "whatNextAlone": "{{action}}。"
+    },
+    "transport": {
+      "play": {
+        "start": "テイク開始",
+        "startGraded": "テイク開始 · 採点あり",
+        "stop": "停止",
+        "goAgain": "もう一度",
+        "scoring": "採点中…"
+      },
+      "second": {
+        "next": "次へ",
+        "nextTip": "次：{{title}}",
+        "restart": "最初から"
+      },
+      "key": {
+        "space": "スペース"
+      },
+      "stepper": {
+        "label": "テンポ",
+        "locked": "テイク中はテンポを変えられません。"
+      },
+      "caption": {
+        "firstRung": "エクササイズは {{pass}} BPM で合格 · − で練習用テンポ",
+        "floor": "いちばん遅いテンポ · エクササイズは {{pass}} BPM で合格",
+        "learning": "練習用テンポ · エクササイズは {{pass}} BPM で合格",
+        "below": "エクササイズは {{pass}} BPM で合格",
+        "belowClean": "エクササイズは {{pass}} BPM で合格 · ここまでのクリーン {{clean}}",
+        "passTempo": "合格テンポ",
+        "passTempoClean": "合格テンポ · ここまでのクリーン {{clean}}",
+        "remembered": "前回は {{bpm}} に設定 · エクササイズは {{pass}} BPM で合格",
+        "suggested": "おすすめ {{bpm}} · ",
+        "stay": "{{bpm}} のまま",
+        "timed": "ウォームアップ · 採点なし · テンポ自由",
+        "loop": "ループのテンポ · 採点なし",
+        "short": {
+          "passes": "エクササイズは {{pass}} BPM で合格",
+          "learning": "練習用 · 合格は {{pass}} BPM",
+          "floor": "最遅 · 合格は {{pass}} BPM",
+          "remembered": "前回 {{bpm}} · 合格は {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_other": "全{{count}}小節を弾くと記録されます。いつでも止められます。何も保存されません。",
+        "tryLead": "練習トライ",
+        "try": "{{of}}小節中{{n}}小節目で停止 · 音の {{pct}}% を検出 · 記録されません",
+        "try_early": "{{of}}小節中{{n}}小節目で停止 · 音の {{pct}}% を検出 · 全体に早め · 記録されません",
+        "try_late": "{{of}}小節中{{n}}小節目で停止 · 音の {{pct}}% を検出 · 全体に遅め · 記録されません",
+        "tryNoPct": "{{of}}小節中{{n}}小節目で停止 · 記録されません",
+        "threeTries": "{{bpm}} で3回",
+        "tries_other": "{{count}}回 {{bpm}} で",
+        "trySlower": "{{bpm}} を試しますか？",
+        "nextLink": "次：{{title}} →"
+      },
+      "scoringOverlay": "聞き返し中…",
+      "why": "理由"
     }
   }
 }

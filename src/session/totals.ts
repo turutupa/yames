@@ -10,6 +10,11 @@ import type { PathDoc } from "../paths/format";
 import { barLengthTicks } from "../paths/format";
 import { sessionKeyOf } from "./progress";
 import { findExercise } from "./packs";
+import { SESSION_CAP_MS, SESSION_GAP_MS, SESSION_LEAD_MS } from "./sessionSpan";
+import type { RecordedSession } from "./sessionLog";
+import { sessionCountWithRecorded, sessionSecondsWithRecorded } from "./sessionLog";
+
+export { SESSION_CAP_MS, SESSION_GAP_MS, SESSION_LEAD_MS };
 
 /** A Take's own length in seconds, from its bars, its meter and its tempo (0 without a tempo). */
 export function takeSeconds(take: PathTakeRow, paths: readonly PathDoc[]): number {
@@ -36,11 +41,10 @@ function barSecondsOf(take: PathTakeRow, paths: readonly PathDoc[]): number {
  * Session counts at least its Takes' own length and at most `SESSION_CAP_MS`.
  * Older rows without a Session tag are grouped by day, with no lead-in. It
  * undercounts rather than overcounts: the time after the last Take (a jam
- * finisher, a drill block) leaves no row.
+ * finisher, a drill block) leaves no row. A Session that recorded its time
+ * as it ended (`sessionLog.ts`, w3-attempt-recap) counts the larger of the
+ * two (`totalsFrom`'s `recorded`). The constants are `sessionSpan.ts`'s.
  */
-export const SESSION_GAP_MS = 15 * 60_000;
-export const SESSION_LEAD_MS = 15 * 60_000;
-export const SESSION_CAP_MS = 3 * 3_600_000;
 /** The count-in a Take's `startedAt` is taken before (`TAKE_COUNT_IN_BARS` in take.ts). */
 export const COUNT_IN_BARS = 1;
 
@@ -88,11 +92,16 @@ export function sessionSecondsFrom(takes: readonly PathTakeRow[], paths: readonl
  * so a warm-up or a pause is not counted: played, not "spent in the app".
  * Session minutes (`sessionSecondsFrom`) are the time spent in Sessions.
  */
-export function totalsFrom(takes: readonly PathTakeRow[], paths: readonly PathDoc[]) {
+export function totalsFrom(
+  takes: readonly PathTakeRow[],
+  paths: readonly PathDoc[],
+  /** The recorded Sessions in the same range (`recordedSessionsBetween`): a Session with no Take row counts too. */
+  recorded: readonly RecordedSession[] = [],
+) {
   let seconds = 0;
   for (const take of takes) seconds += takeSeconds(take, paths);
-  const sessions = new Set(takes.map(sessionKeyOf)).size;
-  const sessionSeconds = sessionSecondsFrom(takes, paths);
+  const sessions = sessionCountWithRecorded(takes, recorded);
+  const sessionSeconds = sessionSecondsWithRecorded(takes, paths, recorded, sessionSecondsFrom);
   // No count of days in a row (DESIGN; e2e finding 7, owner 2026-11-22): a
   // number that a missed day resets punishes the day, not the playing. The row
   // says what was played: minutes, Sessions and Takes.
@@ -175,9 +184,11 @@ function totalsIn(
   takes: readonly PathTakeRow[],
   paths: readonly PathDoc[],
   span: { start: number; end: number },
+  recorded: readonly RecordedSession[],
 ): WeekTotals {
   const inside = takes.filter((t) => t.startedAt >= span.start && t.startedAt < span.end);
-  const { minutes, seconds, sessionMinutes, sessionSeconds, sessions } = totalsFrom(inside, paths);
+  const recordedIn = recorded.filter((r) => r.start >= span.start && r.start < span.end);
+  const { minutes, seconds, sessionMinutes, sessionSeconds, sessions } = totalsFrom(inside, paths, recordedIn);
   return { ...span, sessions, minutes, seconds, sessionMinutes, sessionSeconds, takes: inside.length };
 }
 
@@ -192,6 +203,8 @@ export function weekTotals(
   paths: readonly PathDoc[],
   now: number,
   weekStart: Weekday,
+  /** Every recorded Session (`loadRecordedSessions()`); each week takes those that started in it. */
+  recorded: readonly RecordedSession[] = [],
 ): { thisWeek: WeekTotals; lastWeek: WeekTotals } {
   const span = weekAround(now, weekStart);
   const d = new Date(span.start);
@@ -199,5 +212,5 @@ export function weekTotals(
     start: new Date(d.getFullYear(), d.getMonth(), d.getDate() - 7).getTime(),
     end: span.start,
   };
-  return { thisWeek: totalsIn(takes, paths, span), lastWeek: totalsIn(takes, paths, before) };
+  return { thisWeek: totalsIn(takes, paths, span, recorded), lastWeek: totalsIn(takes, paths, before, recorded) };
 }

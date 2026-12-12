@@ -28,6 +28,7 @@ import {
 } from "./totals";
 import { TAKE_COUNT_IN_BARS } from "./take";
 import type { Weekday } from "./totals";
+import { SESSION_CAP_MS as SPAN_CAP_MS, SESSION_GAP_MS as SPAN_GAP_MS, countedSessionMs, shownSessionMinutes } from "./sessionSpan";
 import { ALT, DAY, NOW, take } from "./testKit";
 
 const EX = ALT.steps[0].exercises[0];
@@ -250,5 +251,57 @@ describe("weekTotals", () => {
     const old = weekTotals([take(EX.id, { startedAt: at(2026, 3, 1) })], [ALT], now, MON);
     expect(old.thisWeek.takes).toBe(0);
     expect(old.lastWeek.takes).toBe(0);
+  });
+});
+
+// w3-attempt-recap: a Session records the time it counted as it ends
+// (`sessionLog.ts`). Progress counts the larger of that and its Takes' rule,
+// and a recorded Session with no saved Take counts too.
+describe("totals with the recorded Sessions", () => {
+  const MIN = 60_000;
+  const S = NOW - 2 * DAY;
+  const inSession = (start: number, startedAt: number) =>
+    take(EX.id, { startedAt, bpm: 60, bars: 8, facts: { session: start } });
+  const rec = (start: number, countedMs: number) => ({ key: `s${start}`, start, end: start + countedMs, countedMs });
+
+  it("uses the constants of sessionSpan.ts", () => {
+    expect([SESSION_GAP_MS, SESSION_CAP_MS]).toEqual([SPAN_GAP_MS, SPAN_CAP_MS]);
+  });
+
+  it("a Session of only a warm-up and practice tries (no Take row) counts through its record", () => {
+    // Warm-up 1-3, tries 4-4.5 and 5-5.5, Exit at 6: nothing saved.
+    const countedMs = countedSessionMs({
+      start: S,
+      end: S + 6 * MIN,
+      spans: [[1, 3], [4, 4.5], [5, 5.5]].map(([a, b]) => ({ start: S + a * MIN, end: S + b * MIN })),
+    });
+    const totals = totalsFrom([], [ALT], [rec(S, countedMs)]);
+    expect(totals.sessionSeconds).toBe(6 * 60);
+    expect(totals.sessions).toBe(1);
+    expect(totalsFrom([], [ALT]).sessionSeconds).toBe(0);
+    const { thisWeek } = weekTotals([], [ALT], S + 7 * MIN, 1, [rec(S, countedMs)]);
+    expect(thisWeek.sessionSeconds).toBe(6 * 60);
+    expect(thisWeek.sessions).toBe(1);
+  });
+
+  it("recap == Progress for one Session: the recap's minutes are Progress's minutes in Sessions", () => {
+    // A Take at 2 (row saved), a jam finisher 4-12 (no row), the recap at 14.
+    const t = inSession(S, S + 2 * MIN);
+    const countedMs = countedSessionMs({
+      start: S,
+      end: S + 14 * MIN,
+      spans: [
+        { start: S + 2 * MIN, end: S + 2 * MIN + 36_000 },
+        { start: S + 4 * MIN, end: S + 12 * MIN },
+      ],
+    });
+    const recap = shownSessionMinutes(countedMs).minutes;
+    const progress = totalsFrom([t], [ALT], [rec(S, countedMs)]);
+    expect(recap).toBe(14);
+    expect(progress.sessionMinutes).toBe(recap);
+    // Without the record the Takes alone say less: what players read as lost time.
+    expect(totalsFrom([t], [ALT]).sessionMinutes).toBeLessThan(recap);
+    // A record below the Takes' own rule never lowers it.
+    expect(totalsFrom([t], [ALT], [rec(S, 1000)]).sessionSeconds).toBe(totalsFrom([t], [ALT]).sessionSeconds);
   });
 });

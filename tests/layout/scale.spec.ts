@@ -334,7 +334,7 @@ test.describe("a large window shows more, not bigger", () => {
       } else {
         expect(m.dot, `${where}: a dot no smaller than wave3's`).toBeGreaterThanOrEqual(was.dot - 1);
       }
-      const go = await one(page, ".session-actions");
+      const go = await one(page, '[data-testid="session-transport"]');
       expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
     }
   });
@@ -349,7 +349,7 @@ test.describe("a large window shows more, not bigger", () => {
       const m = await neckNow(page);
       const was = await uncapped(page);
       expect(Math.abs(m.slot - was.slot), `${where}: the slot as wave3 (${m.slot} against ${was.slot})`).toBeLessThanOrEqual(1);
-      const go = await one(page, ".session-actions");
+      const go = await one(page, '[data-testid="session-transport"]');
       expect(go.bottom, `${where}: the actions are in the window`).toBeLessThanOrEqual(size.height);
     }
   });
@@ -467,7 +467,9 @@ test.describe("a large window shows more, not bigger", () => {
     }
 
     await openShot(page, "session-ready", LAPTOP);
-    for (const [size, h] of [[LAPTOP, 250], [LAPTOP_L, 309]] as const) {
+    // Re-baselined by w3-attempt (design v3 item 6, card #188): the ready band holds the coach's note
+    // beside the cluster, so the ready neck is the Take's box (was 250 and 309).
+    for (const [size, h] of [[LAPTOP, 393], [LAPTOP_L, 525]] as const) {
       await at(page, size);
       const neck = await one(page, ".session-body > .practice-neck");
       near(neck.left, 27, `session ${size.width} neck left`);

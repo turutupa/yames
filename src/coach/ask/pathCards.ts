@@ -170,6 +170,7 @@ const TEMPO_REASONS: ReadonlySet<Reason["code"]> = new Set<Reason["code"]>([
   "benchmark",
   "finisher",
   "playedUngraded",
+  "yourTempo",
 ]);
 
 function saysTheTempo(reason: Reason): boolean {

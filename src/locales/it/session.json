@@ -302,7 +302,8 @@
       "newFromSiblingNoClean": "Nuovo. Parte da {{bpm}} BPM, calcolati dai tuoi take su {{sibling}}.",
       "focusChosen": "Hai scelto {{path}} per oggi, quindi tutta la sessione viene da lì.",
       "chosenToday": "Uno dei tuoi esercizi, aggiunto da te alla sessione di oggi.",
-      "playedUngraded": "Dove l'hai lasciato: {{bpm}} BPM."
+      "playedUngraded": "Dove l'hai lasciato: {{bpm}} BPM.",
+      "yourTempo": "L'ultima volta hai impostato {{bpm}} BPM, quindi si riparte da lì."
     },
     "bar": {
       "summary": "L'asticella: {{even}}% di regolarità e {{heard}}% delle note sentite, a {{bpm}} BPM."
@@ -315,9 +316,6 @@
       "timeUp": "Tempo scaduto",
       "pathStep": "{{path}}, tappa {{step}}",
       "bpm": "BPM",
-      "playTake": "Avvia il take, {{bpm}} BPM",
-      "endTake": "Chiudi il take",
-      "goAgain": "Ancora, {{bpm}} BPM",
       "next": "Prossimo: {{title}}",
       "finish": "Termina la sessione",
       "done": "Fatto",
@@ -344,20 +342,17 @@
       "skip": "Salta questo",
       "skipped": "Saltato",
       "honestTiming": "Ascolto il tuo tempo, non le altezze. La direzione del plettro non la sento, quella tienila d'occhio tu.",
-      "goAgainUp": "Ancora, sali a {{bpm}} BPM",
       "slowerFloor": "È già il tempo più lento di questo esercizio",
       "fasterCeiling": "È già il tempo più veloce di questo esercizio",
       "tempoLocked": "Un test si suona al tempo di superamento, quindi resta fisso",
       "previous": "Precedente",
-      "previousFirst": "Questo è il primo blocco, prima non c'è niente",
-      "playUngraded": "Inizia, {{bpm}} BPM"
+      "previousFirst": "Questo è il primo blocco, prima non c'è niente"
     },
     "result": {
       "kick": "Take {{take}} · {{title}} · {{bpm}} BPM · {{bars}} battute",
       "barMet": "Asticella superata",
       "cleanFirst": "Tempo pulito: {{bpm}} BPM.",
       "cleanMoved": "Tempo pulito: da {{from}} a {{bpm}} BPM.",
-      "moveOn": "Vai avanti",
       "upTo": "Sali a {{bpm}} BPM",
       "fairAsk": "Questo voto era giusto?",
       "fairYes": "Sì",
@@ -378,7 +373,9 @@
       "barHeld": "Battuta {{n}}: tenuta",
       "barSlipped": "Battuta {{n}}: scivolata",
       "barThin": "Battuta {{n}}: troppe poche note per giudicare",
-      "barMeasured": "{{bar}}, misurata"
+      "barMeasured": "{{bar}}, misurata",
+      "decidedDone": "Superato · esercizio completato",
+      "decidedClean": "Pulito a {{bpm}} BPM"
     },
     "edge": {
       "kick": "Spingi il tempo",
@@ -455,7 +452,6 @@
         "finisher": "Suonalo sopra la band, in loop.",
         "drill": "Il clic accelera mentre suoni."
       },
-      "skip": "Salta",
       "startKeys": "Invio, Spazio o il pedale lo avviano."
     },
     "pedal": {
@@ -847,7 +843,6 @@
       "bodyOff": "Conta per i tuoi minuti e i tuoi take."
     },
     "ask": {
-      "graded": "Avvia il take, {{bpm}} BPM · valutato",
       "justPlay": "Suona e basta",
       "remember": "Ricorda la mia scelta",
       "line": "Valutato, ascolto dal tuo microfono o ingresso. Oppure suona e basta: il clic e l'immagine, niente voto."
@@ -1024,6 +1019,65 @@
       "lastBelow": "Ultimo take: sotto l'asticella a {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Avvia il take",
+        "startGraded": "Avvia il take · valutato",
+        "stop": "Stop",
+        "goAgain": "Ancora",
+        "scoring": "Valutazione…"
+      },
+      "second": {
+        "next": "Prossimo",
+        "nextTip": "Prossimo: {{title}}",
+        "restart": "Ricomincia"
+      },
+      "key": {
+        "space": "Spazio"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Il tempo è bloccato mentre un take è in corso."
+      },
+      "caption": {
+        "firstRung": "L’esercizio si supera a {{pass}} BPM · − per un tempo di apprendimento",
+        "floor": "Tempo più lento · esercizio superato a {{pass}} BPM",
+        "learning": "Tempo di apprendimento · esercizio superato a {{pass}} BPM",
+        "below": "Esercizio superato a {{pass}} BPM",
+        "belowClean": "Esercizio superato a {{pass}} BPM · pulito finora {{clean}}",
+        "passTempo": "Tempo per superare",
+        "passTempoClean": "Tempo per superare · pulito finora {{clean}}",
+        "remembered": "L’ultima volta hai messo {{bpm}} · esercizio superato a {{pass}} BPM",
+        "suggested": "Suggerito {{bpm}} · ",
+        "stay": "resta a {{bpm}}",
+        "timed": "Riscaldamento · senza voto · qualsiasi tempo",
+        "loop": "Tempo del loop · senza voto",
+        "short": {
+          "passes": "Esercizio superato a {{pass}} BPM",
+          "learning": "Apprendimento · esercizio a {{pass}} BPM",
+          "floor": "Più lento · esercizio a {{pass}} BPM",
+          "remembered": "Hai messo {{bpm}} · esercizio a {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_one": "Conta se suoni la battuta intera. Fermati quando vuoi: non si salva nulla.",
+        "counts_many": "Conta se suoni tutte le {{count}} battute. Fermati quando vuoi: non si salva nulla.",
+        "counts_other": "Conta se suoni tutte le {{count}} battute. Fermati quando vuoi: non si salva nulla.",
+        "tryLead": "Prova di allenamento",
+        "try": "fermato alla battuta {{n}} di {{of}} · {{pct}}% delle note sentite · non conta",
+        "try_early": "fermato alla battuta {{n}} di {{of}} · {{pct}}% delle note sentite · per lo più in anticipo · non conta",
+        "try_late": "fermato alla battuta {{n}} di {{of}} · {{pct}}% delle note sentite · per lo più in ritardo · non conta",
+        "tryNoPct": "fermato alla battuta {{n}} di {{of}} · non conta",
+        "threeTries": "Tre tentativi a {{bpm}}",
+        "tries_one": "{{count}} tentativo a {{bpm}}",
+        "tries_many": "{{count}} tentativi a {{bpm}}",
+        "tries_other": "{{count}} tentativi a {{bpm}}",
+        "trySlower": "provare {{bpm}}?",
+        "nextLink": "Prossimo: {{title}} →"
+      },
+      "scoringOverlay": "Riascolto…",
+      "why": "Perché"
     }
   }
 }

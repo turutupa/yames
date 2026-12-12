@@ -32,7 +32,7 @@ import type { Exercise } from "../paths/format";
 import type { BarCell, Line } from "../session/coachWords";
 import { barStrip, decidingCheck, judgedBars, notCaughtHint, shownWindow, takeLine, wholeTakeValue } from "../session/coachWords";
 import type { BarCheck, TakeVerdict } from "../session/grade";
-import { rungAbove } from "../session/ladder";
+import { climbFrom } from "../session/ladder";
 import { factsOf, heardItOf, isUngradedTake, takesOf, type PlayerProgress } from "../session/progress";
 import type { TakeOutcome, TakeSpot } from "../session/runner";
 import type { TakeMeasures } from "../session/takeMeasures";
@@ -941,7 +941,8 @@ function ungradedPart(
     else break;
   }
   const loopFirst = streak?.answer === "notYet" && streak.count >= 2;
-  const above = rungAbove(exercise, outcome.bpm);
+  // Under the ladder a learning tempo climbs 10, never onto a rung far away (w3-attempt).
+  const above = climbFrom(exercise, outcome.bpm);
   const tryBpm = streak?.answer === "yes" && streak.count >= 2 && above > outcome.bpm ? above : null;
   return {
     listenFor,

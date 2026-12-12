@@ -27,6 +27,7 @@ import type { InputFailure } from "../session/inputStart";
 import type { SessionPlan } from "../session/planner";
 import { cleanBeforeOutcome, outcomeCountsTowardCleanTempo, takesOf, type PlayerProgress, type TakeFacts } from "../session/progress";
 import type { DueItem } from "../session/rotation";
+import { nextTakeBpm } from "../session/runner";
 import type { RunState, TakeOutcome } from "../session/runner";
 import { withVariant } from "../session/take";
 import type { SongRecord } from "../songs/library";
@@ -78,7 +79,10 @@ export type CoachInput = {
  * repeat count, M3): optional only so a fixture may leave them out.
  */
 export type CoachRun = Pick<RunState, "phase" | "stepIndex" | "bpm" | "takes" | "outcomes" | "ungraded" | "untimed"> &
-  Partial<Pick<RunState, "plan" | "startedAt">>;
+  Partial<Pick<RunState, "plan" | "startedAt">> & {
+    /** The tempo the next Take will play, as the stepper shows it (`nextTakeBpm`); absent when it is `bpm`. */
+    nextBpm?: number;
+  };
 export type CoachPath = Pick<PathDoc, "id" | "title" | "kind" | "goal" | "gradingLimits">;
 export type CoachStep = Pick<Step, "id" | "order" | "title" | "goal" | "why" | "howTo" | "payoff">;
 
@@ -201,6 +205,10 @@ export function buildCoachContext(latest: CoachSources): CoachContext {
     ctx.variantSeed = played.variantSeed;
     ctx.words = exerciseWords(played.exercise, withVariant(played.exercise, played.variantSeed));
     if (path) ctx.takesHere = takesOf(progress, path.id, played.exercise.id).slice(0, TAKES_HERE);
+    if (run && ctx.run) {
+      const next = nextTakeBpm(run, played.exercise);
+      if (next !== run.bpm) ctx.run.nextBpm = next;
+    }
   }
 
   const lastTake = latest.lastTake?.();

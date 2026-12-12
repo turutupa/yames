@@ -5,9 +5,10 @@ import { openShot, MOBILE_URL, notHitTestable, settleAnimations, noSidewaysScrol
  * Acceptance pass 4 (2026-11-18), measured.
  *
  * P1-3: on a phone held upright, a Take's ready screen keeps the input's
- * state and its ways out in the sticky footer, so the first screen says why a
- * Start will not start; "Start take" spans the column; the input chip sits on
- * the bar's first row when there are no blocks. P2-7/8: Today's rows and its
+ * state and its ways out on the first screen, so it says why a Start will not
+ * start (since w3-attempt, card #188, in the header's meta line, over the
+ * cluster); "Start take" spans the play slot; the input chip sits on the bar's
+ * first row when there are no blocks. P2-7/8: Today's rows and its
  * plan at 1024, with the coach beside it, and on a phone.
  */
 
@@ -24,11 +25,10 @@ async function footer(page: Page) {
     const input = document.querySelector(
       '[data-testid="session-input-failed"], [data-testid="session-no-input"], [data-testid="session-input-on"], [data-testid="session-ungraded-note"]',
     );
-    const actions = document.querySelector(".session-body > .session-actions");
+    const actions = document.querySelector('[data-testid="session-play-slot"]');
     return {
       vh: innerHeight,
       input: box(input),
-      inFooter: !!input?.closest('[data-testid="session-go"]'),
       big: box(document.querySelector('[data-testid="session-big"]')),
       column: box(actions),
       buttons: [
@@ -44,14 +44,13 @@ test.describe("a Take's ready screen on a phone", () => {
   test.use({ baseURL: MOBILE_URL, isMobile: true, hasTouch: true });
 
   for (const scene of ["session-input-failed", "session-input-off", "session-ready"]) {
-    test(`${scene}: the input line is in the footer, on the first screen, Start full width`, async ({ page }) => {
+    test(`${scene}: the input line is on the first screen, over the cluster, Start full width`, async ({ page }) => {
       test.slow();
       await openShot(page, scene, PHONE);
       await settleAnimations(page);
       await noSidewaysScroll(page, `${scene} on a phone`);
       const f = await footer(page);
       expect(f.input, "no input line").not.toBeNull();
-      expect(f.inFooter, "the input line is not in the sticky footer").toBe(true);
       // On the first screen, nothing scrolled.
       expect(f.input!.top).toBeGreaterThanOrEqual(0);
       expect(f.input!.bottom).toBeLessThanOrEqual(f.vh);
@@ -81,12 +80,13 @@ test.describe("a Take's ready screen on a phone", () => {
         pips: document.querySelector('[data-testid="session-pips"]')?.children.length ?? 0,
         exit: top('[data-testid="session-exit"]'),
         chip: top('[data-testid="session-input-chip"]'),
-        skip: top('[data-testid="session-skip-this"]'),
+        ask: top('[data-testid="session-coach-ask"]'),
       };
     });
     expect(rows.pips).toBe(0);
     expect(Math.abs(rows.chip! - rows.exit!)).toBeLessThanOrEqual(2);
-    expect(Math.abs(rows.chip! - rows.skip!)).toBeLessThanOrEqual(2);
+    // "Skip this" left the bar for the cluster's Next (w3-attempt): Ask is its last control now.
+    expect(Math.abs(rows.chip! - rows.ask!)).toBeLessThanOrEqual(2);
   });
 
   // Card #67: Exit 85 + clock 76 + chip 44 + Skip 109 + gaps was 338 px in a
@@ -96,13 +96,14 @@ test.describe("a Take's ready screen on a phone", () => {
     ["ru", { width: 390, height: 844 }],
     ["de", { width: 360, height: 640 }],
   ] as const) {
-    test(`Skip stays on the bar's first row in ${lng} at ${size.width}`, async ({ page }) => {
+    // Skip left the bar for the cluster (w3-attempt); Ask is its last control, held to the same rule.
+    test(`the bar's last control (Ask) stays on its first row in ${lng} at ${size.width}`, async ({ page }) => {
       await openShot(page, "session-ready", size, "ember", { lng });
       await settleAnimations(page);
       // The bar is measured as its width and its faces land: wait for its answer.
       await expect(async () => {
         const tops = await page.evaluate(() =>
-          ['[data-testid="session-exit"]', '[data-testid="session-skip-this"]'].map((s) => document.querySelector(s)!.getBoundingClientRect().top),
+          ['[data-testid="session-exit"]', '[data-testid="session-coach-ask"]'].map((s) => document.querySelector(s)!.getBoundingClientRect().top),
         );
         expect(Math.abs(tops[0] - tops[1])).toBeLessThanOrEqual(4);
       }, "Skip is on a row of its own").toPass({ timeout: 5000 });
@@ -118,7 +119,7 @@ test.describe("a Take's ready screen on a phone", () => {
           vw: innerWidth,
           exit: box('[data-testid="session-exit"]'),
           chip: box('[data-testid="session-input-chip"]'),
-          skip: box('[data-testid="session-skip-this"]'),
+          skip: box('[data-testid="session-coach-ask"]'),
           clock: box(".session-bar-left"),
           clockWords: range.getBoundingClientRect().width,
           clockLines: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size,
@@ -130,7 +131,6 @@ test.describe("a Take's ready screen on a phone", () => {
       // Nothing squeezed to get there: a thumb of height, the clock's words whole.
       // (Exit is 43.4 px in every language; its thumb is `phone-learning`'s to measure.)
       expect(bar.exit.height).toBeGreaterThanOrEqual(43);
-      expect(bar.skip.height).toBeGreaterThanOrEqual(43);
       expect(bar.clockWords).toBeLessThanOrEqual(bar.clock.right - bar.clock.left + 1);
       expect(bar.clockLines).toBeLessThanOrEqual(2);
       expect(bar.clock.left).toBeGreaterThanOrEqual(bar.exit.right);

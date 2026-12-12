@@ -5,8 +5,28 @@
 async function labels(d) {
   return (await d.buttons().catch(() => [])).map((b) => b.replace(/ \(disabled\)$/, ""));
 }
-// A button's text may carry its key on a second line ("Skip this\nN"): match its first line.
+// A button's text may carry its key on a second line ("Stop\nK"): match its first line.
 const has = (list, re) => list.some((b) => b.split(" | ").some((part) => re.test(part.trim().split("\n")[0].trim())));
+
+/**
+ * Press the transport cluster's Next (its second slot, on a ready screen, a
+ * timed step or a result): "session-skip", "session-move-on", or "session-big"
+ * when Next is the accented action. Throws when there is none.
+ */
+export async function clickNext(d, timeoutMs = 10000) {
+  const ok = await d.waitFor(`
+    const live = (el) => el && !el.disabled && el.getAttribute('aria-disabled') !== 'true';
+    let el = document.querySelector('[data-testid="session-skip"]');
+    if (!live(el)) el = document.querySelector('[data-testid="session-move-on"]');
+    // The kicker is drawn upper-case (innerText reads "NEXT"), with its key hints after it.
+    if (!live(el)) { const big = document.querySelector('[data-testid="session-big"]'); el = big && /^next\\b/i.test((big.innerText || '').trim()) ? big : null; }
+    // A running warm-up: "Next: <title> →" on the cluster's note line.
+    if (!live(el)) el = document.querySelector('[data-testid="session-next-link"]');
+    if (!live(el)) return false;
+    el.click();
+    return true;`, timeoutMs);
+  if (!ok) throw new Error("no Next button (session-skip / session-move-on / session-big) to press");
+}
 
 /** Wait until the Session screen is up (its Exit). */
 export async function inSession(d, timeoutMs = 30000) {
@@ -27,20 +47,16 @@ export async function nextTakeOrRecap(d, w, { maxMoves = 12 } = {}) {
     const text = await d.text();
     const b = await labels(d);
     if (/SESSION DONE/i.test(text)) return "recap";
-    if (has(b, /^Start(?: take)?, \d+ BPM/) || has(b, /^Just play$/)) return "take";
-    if (has(b, TIMED_START) || /not graded/i.test(text) && has(b, /^Skip$/)) {
-      await d.clickText(/^Skip(\n|$)|^Next: /);
+    if (has(b, /^Start take/) || has(b, /^Just play$/)) return "take";
+    if (has(b, TIMED_START) || has(b, /^Next$/)) {
+      await clickNext(d);
       continue;
     }
-    if (has(b, /^(Move on|Next: .+)$/)) {
-      await d.clickText(/^(Move on|Next: [^\n]+)(\n|$)/);
+    if (has(b, /^Next: .+$/)) {
+      await d.clickText(/^Next: [^\n]+(\n|$)/);
       continue;
     }
     if (has(b, /^Finish the Session$/)) return "finish";
-    if (has(b, /^Skip this$/)) {
-      await d.clickText(/^Skip this(\n|$)/);
-      continue;
-    }
     // Something is still drawing; the settle above waited for a still page.
   }
   return "stuck";
@@ -60,7 +76,7 @@ export async function placementYesterday(J, w) {
     await d.clickText(/^Got it$/, { timeoutMs: 3000 }).catch(() => {});
     await d.clickText(/^5$/);
     await d.clickText(/^Start(\n|$)/);
-    await d.waitText(/Start take, \d+ BPM/, 30000);
+    await d.waitText(/Start take/, 30000);
     const here = await w.exerciseHere();
     if (!here) throw new Error("no shipped Exercise on the first Take screen");
     const t0 = Date.now() - 1000;
@@ -454,16 +470,12 @@ export async function finishSession(d, w, { maxMoves = 16 } = {}) {
       await d.clickText(/^Finish the Session(\n|$)/);
       continue;
     }
-    if (has(b, /^(Move on|Next: .+)$/)) {
-      await d.clickText(/^(Move on|Next: [^\n]+)(\n|$)/);
+    if (has(b, /^Next$/)) {
+      await clickNext(d);
       continue;
     }
-    if (has(b, /^Skip this$/)) {
-      await d.clickText(/^Skip this(\n|$)/);
-      continue;
-    }
-    if (has(b, /^Skip$/)) {
-      await d.clickText(/^Skip(\n|$)/);
+    if (has(b, /^Next: .+$/)) {
+      await d.clickText(/^Next: [^\n]+(\n|$)/);
       continue;
     }
   }

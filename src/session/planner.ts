@@ -52,7 +52,7 @@
  * (the mocks' open question 11).
  */
 import type { Exercise, PathDoc, Step } from "../paths/format";
-import { firstRung, gradedRungs, hasRungBelow, rungAbove, rungBelow } from "./ladder";
+import { climbFrom, firstRung, gradedRungs, hasRungBelow, rungAbove, rungBelow } from "./ladder";
 import {
   calendarDaysBetween,
   cleanTempoOf,
@@ -119,6 +119,8 @@ export type ReasonCode =
   | "newExercise"
   /** Played only without grading: where the player left it (owner, 2026-11-18). */
   | "playedUngraded"
+  /** The tempo the player set last time with the stepper, not played since (w3-attempt, `chosenTempo.ts`). */
+  | "yourTempo"
   /** New, but started from a sibling's clean tempo rather than the first rung. */
   | "newFromSibling"
   | "newStep"
@@ -206,6 +208,12 @@ export type PlanStep =
       benchmark?: { day: number };
       /** The player swapped this in for the step of this title (`swap.ts`). */
       swappedFrom?: string;
+      /**
+       * It starts at a tempo the player set last time and has not played a
+       * whole Take at since (`chosenTempo.ts`, w3-attempt). Set after planning,
+       * never by the planner.
+       */
+      rememberedBpm?: number;
     }
   | {
       /** The click and nothing else, for a set time. Not graded. */
@@ -588,7 +596,9 @@ export function tempoFor(path: PathDoc, exercise: Exercise, progress: PlayerProg
     const value = facts.headlineValue;
     const min = facts.headlineMin;
     const cleared = typeof value === "number" && typeof min === "number" && value >= min + CLEAR_MARGIN;
-    const next = Math.min(rungAbove(exercise, last.bpm, cleared ? 2 : 1), passAt);
+    // Under the ladder (a learning tempo, w3-attempt) a pass climbs 10, never
+    // past the first rung; on it, a rung or two as always (`climbFrom`).
+    const next = Math.min(climbFrom(exercise, last.bpm, cleared ? 2 : 1), passAt);
     return {
       bpm: next,
       why: {
@@ -882,7 +892,8 @@ function eased(pick: Pick, tempo: Tempo, drop: number, daysAway: number, progres
   // Words only: the ceiling `tempo` came from, when the app shows the same
   // clean tempo (nf1c); otherwise "backEasedNoClean".
   const clean = quotableCleanTempoOf(progress, pick.path.id, pick.exercise.id);
-  const bpm = rungBelow(pick.exercise, tempo.bpm, drop);
+  // Never faster: from a learning tempo `rungBelow` would answer the first rung.
+  const bpm = Math.min(tempo.bpm, rungBelow(pick.exercise, tempo.bpm, drop));
   return {
     bpm,
     why: {

@@ -2258,12 +2258,9 @@ export function MainWindow() {
     active: view === "session",
     midiBindings: midi.bindings,
     keyBinding: keyBindings["session-pedal"],
-    onGesture: (gesture) => {
-      // Tap: the next thing (a running warm-up: pause). Hold: again (UX audit SES-1).
-      if (gesture === "tap") sessionRun.actions.goKey();
-      else if (gesture === "double") sessionRun.actions.slower();
-      else sessionRun.actions.restart();
-    },
+    // Tap: the next thing (a running warm-up: pause), double: slower, hold: again
+    // (UX audit SES-1). While a Take runs: tap restarts it, hold stops it (w3-attempt).
+    onGesture: (gesture) => sessionRun.actions.pedal(gesture),
   });
   pedalPress.current = sessionPedal.press;
 

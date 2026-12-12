@@ -24,9 +24,11 @@ import type { SessionRun } from "../hooks/useSessionRun";
 import { fingeredNotes, kindOfMark, useNeckSlot, useNeckTake, zoomOf } from "../hooks/useNeck";
 import type { TimingMark } from "../../songs/review/marks";
 import { lineText } from "../lineText";
-import { AskStart, LoopButton, ReadyInput, TempoNudges, bigLabel, startButton, takeCanStart } from "../parts";
+import { LoopButton, ReadyInput } from "../parts";
+import { TransportCluster } from "../TransportCluster";
+import { useTakeTransport, type TransportKeys } from "../hooks/useTransport";
 import { TakeOrder } from "../../coach/CoachLine";
-import { ReadyNote, takeOrderText, useNextCue } from "../SessionCoach";
+import { ReadyNote, takeOrderText, useNextCue, useWhyDisclosure } from "../SessionCoach";
 import { Runway } from "./Runway";
 import { ghostNeck, runwayModel } from "./runwayModel";
 import type { Judged } from "./runwayModel";
@@ -58,6 +60,7 @@ export function RunwayTakeScreen({
   listening,
   hasSignal,
   viewKey,
+  keys = { next: "N", restart: "R" },
   onTestInput,
   onChooseInput,
 }: {
@@ -67,12 +70,20 @@ export function RunwayTakeScreen({
   listening: boolean;
   hasSignal: boolean;
   viewKey?: string;
+  keys?: TransportKeys;
   onTestInput: () => void;
   onChooseInput: () => void;
 }) {
   const { t } = useTranslation();
-  const { run, take, exercise, live, lights, big, engineTrouble, actions } = session;
-  const running = run.phase === "playing";
+  const { run, take, exercise, live, lights, engineTrouble } = session;
+  // A Take played to its end, being scored: the Take's screen stays, frozen (w3-attempt).
+  const scoring = run.phase === "listening";
+  const running = run.phase === "playing" || scoring;
+  const transport = useTakeTransport(session, listening, keys);
+  const [why, setWhy] = useWhyDisclosure(exercise?.id ?? null);
+  useEffect(() => {
+    if (running) setWhy(false);
+  }, [running, setWhy]);
   const theory = isTheoryTake(session);
   const neck = useNeck();
   // Watch and Sound, as on the other views (acceptance 5, P1-1).
@@ -167,9 +178,12 @@ export function RunwayTakeScreen({
   const playedEx = take.exercise ?? exercise;
   const words = exerciseWords(exercise, playedEx);
   const scored = live.heard + live.missed;
-  const canStart = takeCanStart(session, listening);
-  const start = startButton(session, listening, t);
   const order = takeOrderText(exercise, cue);
+  // HOW: the runway's "starts with the Take" first, then the how-to lines (card #188).
+  const howLines = [
+    ...(!theory && !watch.showing ? [{ text: t("session.runway.later"), testId: "runway-later" }] : []),
+    ...words.howTo.map((text, i) => ({ text, testId: i === 0 ? "session-how-text" : "session-how-more" })),
+  ];
   const kind = isEdgeStep(step)
     ? t("session.edge.kick")
     : t(categoryTagKey(session.paths, take.pathId));
@@ -178,7 +192,9 @@ export function RunwayTakeScreen({
     <div
       className="session-body"
       data-testid="session-take"
-      data-phase={run.phase}
+      // Scoring is drawn as the running Take it was (see TakeScreen).
+      data-phase={running ? "playing" : run.phase}
+      data-scoring={scoring ? "" : undefined}
       data-view="runway"
       data-theory={theory ? "" : undefined}
     >
@@ -229,20 +245,25 @@ export function RunwayTakeScreen({
               </b>
               <span>{t("session.run.bars")}</span>
             </span>
-            {/* The one order, fixed for the Take (DESIGN 3.4); nothing when
-                the cue is too long for it. */}
-            {order && (
-              <span className="session-compact-coach">
-                <TakeOrder text={order} />
-              </span>
-            )}
           </>
         ) : (
-          // The coach's note: one thing to do before the Take (DESIGN 4.1),
-          // where the coach's line sat beside the tempo.
-          <div className="session-brief">
-            <ReadyNote session={session} step={step} stepNumber={stepNumber} watch={watch} />
-          </div>
+          // The info row (card #188): the pass mark and "Listening. Play a
+          // note to check." beside the tempo; the coach's note is the band's.
+          <span className="session-compact-ready">
+            {/* The bar is what is graded: not said to a player who chose to just play. */}
+            {bar && run.ungraded !== "gradingOff" && run.ungraded !== "chosen" && (
+              <span className="session-why session-runway-passmark" data-testid="session-passmark">
+                {lineText(t, bar)}
+              </span>
+            )}
+            <ReadyInput
+              session={session}
+              listening={listening}
+              hasSignal={hasSignal}
+              onTestInput={onTestInput}
+              onChooseInput={onChooseInput}
+            />
+          </span>
         )}
         <span className="session-compact-stat session-compact-bpm">
           <b>{run.bpm}</b>
@@ -266,72 +287,61 @@ export function RunwayTakeScreen({
 
       {!running && <WatchRow watch={watch} />}
 
-      <div className="session-actions">
-        <div className="session-runway-notes">
-          {/* The ready screen keeps the one picture a hand needs before it
-              plays, the neck (WHERE). The runway is WHEN, so it has nothing to
-              say until the Take runs, and a frozen strip beside the neck would
-              be two pictures at once (QA 2026-11-17 #19). Theory has no runway. */}
-          {!running && !theory && !watch.showing && (
-            <span className="session-why session-runway-later" data-testid="runway-later">
-              {t("session.runway.later")}
-            </span>
-          )}
-          {!running && <HandLine position={handOf(playedEx)} />}
-          {!running && words.howTo[0] && <span className="session-why">{words.howTo[0]}</span>}
-          {/* Further how-to lines (a variant's key and frets), quieter. */}
-          {!running &&
-            words.howTo.slice(1).map((line, i) => (
-              <span key={i} className="session-why session-how-more" data-testid="session-how-more">
-                {line}
-              </span>
-            ))}
-          {/* The bar is what is graded: not said to a player who chose to just play. */}
-          {!running && bar && run.ungraded !== "gradingOff" && run.ungraded !== "chosen" && (
-            <span className="session-why session-runway-passmark">{lineText(t, bar)}</span>
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-runway-notes session-dock-left">
+          {/* Running: the one order, fixed for the Take (DESIGN 3.4); nothing
+              when the cue is too long for it. Ready: the coach's compact note,
+              one thing to do (DESIGN 4.1), its reasons behind WHY (card #188). */}
+          {running ? (
+            order && <TakeOrder text={order} />
+          ) : (
+            <ReadyNote session={session} step={step} stepNumber={stepNumber} watch={watch} whyOpen={why} />
           )}
           {!running && (
-            <ReadyInput
-              session={session}
-              listening={listening}
-              hasSignal={hasSignal}
-              onTestInput={onTestInput}
-              onChooseInput={onChooseInput}
-            />
+            <div className="session-ready-line" data-testid="session-ready-line">
+              <HandLine position={handOf(playedEx)} />
+              {howLines.length > 0 && (
+                <details className="session-how" data-testid="session-how">
+                  <summary>{t("session.paths.howTo")}</summary>
+                  <div className="session-how-body">
+                    {howLines.map((line, i) => (
+                      <div key={i} className={i === 0 ? "session-why" : "session-why session-how-more"} data-testid={line.testId}>
+                        {line.text}
+                      </div>
+                    ))}
+                  </div>
+                </details>
+              )}
+              <button
+                type="button"
+                className="session-why-toggle"
+                aria-expanded={why}
+                onClick={() => setWhy(!why)}
+                data-testid="session-why-toggle"
+              >
+                {t("session.transport.why")}
+              </button>
+            </div>
           )}
+          {/* "Loop the first bar" beside the note (DESIGN 4.2). */}
+          {!running && session.loop && <LoopButton session={session} />}
           {engineTrouble && (
             <div className="session-glass session-card" role="alert">
               <div className="session-why session-bad">{t("session.run.engineTrouble")}</div>
             </div>
           )}
         </div>
-        {/* The nudges and the button travel together, as on the other views:
-            on a phone the pair sticks to the bottom of the window, so Start
-            is on the first screen under the runway's notes too (owner,
-            2026-11-18). A plain run of the row on a desktop. */}
-        <div className="session-go" data-testid="session-go">
-          {!running && session.loop?.front && <LoopButton session={session} />}
-          {!running && <TempoNudges run={run} exercise={exercise} session={session} />}
-          {!running && session.loop && !session.loop.front && <LoopButton session={session} />}
-          {!running && start.ask ? (
-            <AskStart session={session} label={start.label} canStart={canStart} />
-          ) : (
-            <button
-              className="session-big"
-              data-size="mid"
-              onClick={!running && !canStart ? undefined : actions.go}
-              aria-disabled={!running && !canStart ? true : undefined}
-              aria-busy={start.busy ? true : undefined}
-              data-input={!running && start.needsInput ? (start.busy ? "starting" : "off") : undefined}
-              data-testid="session-big"
-            >
-              {running ? bigLabel(big, t) : start.label}
-            </button>
-          )}
-        </div>
+        {/* Start / Stop / Go again, Next / Restart and the tempo: one cluster,
+            the same rect on every screen of the Take (w3-attempt). */}
+        <TransportCluster {...transport} />
       </div>
 
-      {live.countingIn && running && (
+      {scoring && (
+        <div className="session-count session-scoring" role="status" data-testid="session-listening">
+          {t("session.transport.scoringOverlay")}
+        </div>
+      )}
+      {live.countingIn && running && !scoring && (
         <div className="session-count" role="status">
           {t("session.run.countIn")}
         </div>

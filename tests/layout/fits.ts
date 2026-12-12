@@ -470,6 +470,10 @@ export async function overlapping(page: Page, root = ".session-page"): Promise<s
       }
       return { left, right, top, bottom };
     };
+    const pinned = (el: HTMLElement) => {
+      for (let e: HTMLElement | null = el; e; e = e.parentElement) if (getComputedStyle(e).position === "fixed") return true;
+      return false;
+    };
     const out: string[] = [];
     const SLACK = 3;
     for (let i = 0; i < els.length; i++) {
@@ -480,6 +484,9 @@ export async function overlapping(page: Page, root = ".session-page"): Promise<s
         // The neck's foot (the beat, the key) is drawn in the room its slot keeps for it (FOOT_PX).
         const footOf = (x: HTMLElement, y: HTMLElement) => x.matches(".session-slot[data-neck-foot]") && !!y.closest(".practice-neck-foot") && x.parentElement === y.closest(".practice-neck")?.querySelector(".practice-neck-slot")?.parentElement;
         if (footOf(a, b) || footOf(b, a)) continue;
+        // A phone's transport cluster is fixed to the screen (w3-attempt): the page scrolls under it
+        // and reserves its height, so the content clears it at the end of the scroll. Not an overlap.
+        if (pinned(a) !== pinned(b)) continue;
         const ra = drawn(a);
         const rb = drawn(b);
         const w = Math.min(ra.right, rb.right) - Math.max(ra.left, rb.left);

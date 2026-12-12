@@ -7,8 +7,8 @@
  */
 import { heardRecap, heardSince } from "../../jam/heard";
 import type { HeardKeyName } from "../../jam/heard";
-import { useEffect, useRef, useState } from "react";
-import { useFitOneLine, useFitScale } from "./hooks/useFitOneLine";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useFitScale } from "./hooks/useFitOneLine";
 import { useInputQuiet } from "./hooks/useInputQuiet";
 import { setCoachSessionBusy } from "../../hooks/coachLoadGate";
 import { useTranslation } from "react-i18next";
@@ -25,6 +25,7 @@ import {
   shownWindow,
 } from "../../session/coachWords";
 import type { BarCheck } from "../../session/grade";
+import { shownSessionMinutes } from "../../session/sessionSpan";
 import { EDGE_MINUTES, planSession } from "../../session/planner";
 import type { PlanStep } from "../../session/planner";
 import { chosenNotPlayed } from "../../session/chosenToday";
@@ -40,11 +41,14 @@ import {
 } from "../../session/runner";
 import type { TakeOutcome } from "../../session/runner";
 import { PORTRAIT_PHONE_QUERY, useMediaQuery } from "../../hooks/useMediaQuery";
-import { AskStart, LoopButton, ReadyInput, TempoNudges, bigLabel, fasterOnRow, startButton, takeCanStart, timedHowKey } from "./parts";
+import { LoopButton, ReadyInput, timedHowKey } from "./parts";
+import { TransportCluster } from "./TransportCluster";
+import { useLoopTransport, useTakeTransport, useTimedTransport, type TransportKeys } from "./hooks/useTransport";
 import { TakeOrder } from "../coach/CoachLine";
 import {
   CoachAnswerLine,
   ReadyNote,
+  useWhyDisclosure,
   RecapLine,
   ResultNote,
   SessionAsk,
@@ -72,7 +76,7 @@ import { HandLine, handOf } from "./practice/HandLine";
 import { WarmupOpeningNotes } from "./practice/WarmupOpeningNotes";
 import { warmupClockOf } from "./practice/practiceModel";
 import { useTimedPosition, type PracticeBeat } from "./practice/useTimedPosition";
-import { InSessionBar, Key, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
+import { InSessionBar, MetaClock, MetaTempo, PracticeHead, clockText } from "./practice/PracticeChrome";
 import type { TimingMark } from "../songs/review/marks";
 import type { BeatPosition } from "../../songs/position";
 import type { NeckKind, NeckView } from "../../stage3d/api";
@@ -509,16 +513,22 @@ function LoopScreen({
   beat,
   isPlaying,
   viewKey,
+  keys,
 }: {
   session: SessionRun;
   beat: PracticeBeat | null;
   isPlaying: boolean;
   viewKey: string;
+  keys: TransportKeys;
 }) {
   const { t } = useTranslation();
-  const { run, loopPlan, live, big, actions } = session;
+  const { run, loopPlan, live } = session;
   const loop = run.loop;
+  const transport = useLoopTransport(session, loop?.bpm ?? run.bpm, keys);
+  // The cue the loop is for (the mock's bottom-left line), as a Take's order.
+  const cue = useNextCue(session);
   if (!loop || !loopPlan) return null;
+  const order = session.exercise ? takeOrderText(session.exercise, cue) : null;
   const view = session.practiceView;
   // The strip only when something is listening: with grading off nothing is
   // said about the playing, not even a dot.
@@ -547,7 +557,7 @@ function LoopScreen({
         aside={<PracticeViewSwitch view={view} onChange={session.setPracticeView} locked={false} keyLabel={viewKey} />}
         meta={
           <>
-            <MetaTempo bpm={loop.bpm} onSlower={actions.slower} onFaster={actions.faster} slowerKey="↓" fasterKey="↑" />
+            <MetaTempo bpm={loop.bpm} />
             {graded && (
               <span className="session-row session-live practice-live" data-testid="session-loop-strip">
                 <TimingStrip deviations={live.deviations} />
@@ -559,16 +569,10 @@ function LoopScreen({
         statusTone="live"
       />
       {picture}
-      <div className="practice-foot">
-        <span className="practice-note" data-testid="session-loop-how">
-          {t(graded ? "session.loop.how" : "session.loop.howUngraded")}
-        </span>
-        <span className="practice-grow" />
-        <div className="practice-go" data-testid="practice-go">
-          <button className="session-big" data-size="mid" onClick={actions.go} data-testid="session-big">
-            {bigLabel(big, t)}
-          </button>
-        </div>
+      {/* The loop's how is the cluster's note line; its − / + the stepper, live. */}
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-dock-left">{order && <TakeOrder text={order} />}</div>
+        <TransportCluster {...transport} />
       </div>
     </div>
   );
@@ -600,6 +604,7 @@ function TakeScreen({
   listening,
   hasSignal,
   viewKey,
+  keys,
   onTestInput,
   onChooseInput,
 }: {
@@ -609,23 +614,33 @@ function TakeScreen({
   listening: boolean;
   hasSignal: boolean;
   viewKey: string;
+  keys: TransportKeys;
   onTestInput: () => void;
   onChooseInput: () => void;
 }) {
   const { t } = useTranslation();
-  const { run, take, exercise, live, lights, engineTrouble, actions } = session;
+  const { take, exercise, live, lights, engineTrouble } = session;
+  // A Take played to its end, being scored (w3-attempt): the Take's screen
+  // stays, frozen, with "Listening back…" over it and the play slot disabled.
+  // It is drawn as the running Take it was (`data-phase` "playing", so every
+  // rule that shapes a running Take holds it, the zoom's guard included), with
+  // `data-scoring` beside it.
+  const scoring = session.run.phase === "listening";
+  const run = scoring ? { ...session.run, phase: "playing" as const } : session.run;
   const running = run.phase === "playing";
   const tabView = session.practiceView === "tab";
   // A theory Take has no runway: the Neck is shown and the switch says so.
   const noRunway = !takeHasRunway(session.paths, take?.pathId);
   const shownView = shownPracticeView(session.practiceView, !noRunway);
   const step = currentStep(run);
-  // On a phone held upright the input's state and its ways out ride in the
-  // sticky footer, above Slower and Faster (acceptance 4, P1-3): under the
-  // page's flow they sat below the fold, behind the footer, and the first
-  // screen showed a Start that would not start with no word of why.
   const portraitPhone = useMediaQuery(PORTRAIT_PHONE_QUERY);
-  const inputInFooter = portraitPhone && !running;
+  const transport = useTakeTransport(session, listening, keys);
+  // The compact note's reasons, behind WHY: open the first time this Exercise is met (card #188).
+  const [why, setWhy] = useWhyDisclosure(exercise?.id ?? null);
+  // Start (the button, Space, the pedal) closes it in the same press.
+  useEffect(() => {
+    if (running) setWhy(false);
+  }, [running, setWhy]);
   // Watch and Sound under whichever picture is on (acceptance 5, P1-1).
   const watch = useWatch({
     take: run.phase === "ready" ? take : null,
@@ -644,8 +659,6 @@ function TakeScreen({
   const stepNumber = pathTitle?.steps.find((s) => s.exercises.some((e) => e.id === exercise.id))?.order;
   const bar = barLine(exercise, run.bpm);
   const scored = live.heard + live.missed;
-  const canStart = takeCanStart(session, listening);
-  const start = startButton(session, listening, t);
   // Played without grading by choice: no pass mark to meet and nothing
   // listening (owner, 2026-11-18).
   const byChoice = run.ungraded === "gradingOff" || run.ungraded === "chosen";
@@ -679,7 +692,7 @@ function TakeScreen({
   };
 
   return (
-    <div className="session-body" data-testid="session-take" data-phase={run.phase}>
+    <div className="session-body" data-testid="session-take" data-phase={run.phase} data-scoring={scoring ? "" : undefined}>
       <PracticeHead
         kick={
           <>
@@ -719,6 +732,17 @@ function TakeScreen({
                 {gradedLine}
               </span>
             )}
+            {/* "Listening. Play a note to check." in the header's meta line
+                (card #188), where the band under the neck has no room for it. */}
+            {!running && (
+              <ReadyInput
+                session={session}
+                listening={listening}
+                hasSignal={hasSignal}
+                onTestInput={onTestInput}
+                onChooseInput={onChooseInput}
+              />
+            )}
             {running && (
               <span className="session-row session-live practice-live" data-testid="session-live">
                 {/* Nothing scored yet: a quiet "–%", not a green dash that
@@ -739,7 +763,7 @@ function TakeScreen({
         }
         status={
           running
-            ? live.countingIn
+            ? live.countingIn && !scoring
               ? t("session.run.countIn")
               : null
             : // Nothing on the ready screen's head: what the Exercise is was a
@@ -783,8 +807,17 @@ function TakeScreen({
         />
       )}
 
-      <div className="session-mechlow" data-single="">
-        <div className="session-col">
+      {scoring && (
+        <div className="session-count session-scoring" role="status" data-testid="session-listening">
+          {t("session.transport.scoringOverlay")}
+        </div>
+      )}
+
+      {/* The bottom band (w3-attempt, card #188): the coach's note on the
+          left, the transport cluster on the right, bottom-aligned, so the neck
+          above is the same box on the ready screen and in the Take. */}
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-dock-left session-col">
           {/* Ready: the coach's note, one thing to do (DESIGN 4.1). Running:
               the one order, fixed, or nothing when the cue is too long for
               it (DESIGN 3.4). */}
@@ -797,100 +830,59 @@ function TakeScreen({
               stepNumber={stepNumber}
               watch={watch}
               onTry={hasHow ? openHow : undefined}
+              whyOpen={why}
             />
           )}
-          {!running && <HandLine position={handOf(played)} />}
-          {/* One hand line, one note, one "how", folded: the how-to, with
-              nothing the lines above or the picture already said
-              (acceptance P1-4). */}
-          {!running && hasHow && (
-            <HowLines detailsRef={howRef}>
-              {how && (
-                <div className="session-why session-how-text" data-testid="session-how-text" data-how-line="0">
-                  {how}
-                </div>
+          {/* One line under the note: the hand, then HOW and WHY, each a strip
+              that opens over the band and never over the board (card #188). */}
+          {!running && (
+            <div className="session-ready-line" data-testid="session-ready-line">
+              <HandLine position={handOf(played)} />
+              {/* One hand line, one note, one "how", folded: the how-to, with
+                  nothing the lines above or the picture already said
+                  (acceptance P1-4). */}
+              {hasHow && (
+                <HowLines detailsRef={howRef}>
+                  {how && (
+                    <div className="session-why session-how-text" data-testid="session-how-text" data-how-line="0">
+                      {how}
+                    </div>
+                  )}
+                  {/* The how-to's further lines (a variant's key and frets among
+                      them), whole and quieter: the numbers in them are the point. */}
+                  {words.howTo.slice(1).map((line, i) => (
+                    <div key={i} className="session-why session-how-more" data-testid="session-how-more" data-how-line={i + 1}>
+                      {line}
+                    </div>
+                  ))}
+                </HowLines>
               )}
-              {/* The how-to's further lines (a variant's key and frets among
-                  them), whole and quieter: the numbers in them are the point. */}
-              {words.howTo.slice(1).map((line, i) => (
-                <div key={i} className="session-why session-how-more" data-testid="session-how-more" data-how-line={i + 1}>
-                  {line}
-                </div>
-              ))}
-            </HowLines>
+              <button
+                type="button"
+                className="session-why-toggle"
+                aria-expanded={why}
+                onClick={() => setWhy(!why)}
+                data-testid="session-why-toggle"
+              >
+                {t("session.transport.why")}
+              </button>
+            </div>
           )}
           <BandVolume session={session} hint={!running} />
-          {!running && !inputInFooter && (
-            <ReadyInput
-              session={session}
-              listening={listening}
-              hasSignal={hasSignal}
-              onTestInput={onTestInput}
-              onChooseInput={onChooseInput}
-            />
-          )}
+          {/* Back to the warm-up before anything is played here (the e2e
+              `warmup` scenario; lost with acceptance P1-4's first pass). */}
+          {!running && session.canGoBack && <BackLink session={session} />}
+          {/* "Loop the first bar": a tonal button beside the note (DESIGN 4.2). */}
+          {!running && session.loop && <LoopButton session={session} />}
+          {!running && tabView && portraitPhone && <WatchFooterRow watch={watch} />}
           {engineTrouble && (
             <div className="session-glass session-card" role="alert">
               <div className="session-why session-bad">{t("session.run.engineTrouble")}</div>
             </div>
           )}
         </div>
+        <TransportCluster {...transport} />
       </div>
-
-      <div className="session-actions">
-        {/* Back to the warm-up before anything is played here (the e2e
-            `warmup` scenario; lost with acceptance P1-4's first pass). */}
-        {!running && session.canGoBack && <BackLink session={session} />}
-        {/* The tempo nudges and the button travel together: on a phone the
-            pair is what sticks to the bottom, so Slower and Faster are never
-            under the button (acceptance P1-5). A plain run of the row on a
-            desktop (`display: contents`). */}
-        <div className="session-go" data-testid="session-go">
-          {inputInFooter && (
-            <ReadyInput
-              session={session}
-              listening={listening}
-              hasSignal={hasSignal}
-              onTestInput={onTestInput}
-              onChooseInput={onChooseInput}
-              compact
-            />
-          )}
-          {/* "Loop the first bar" with the tempo controls: first in the row
-              the second time at the same spot (DESIGN 4.2). */}
-          {!running && session.loop?.front && <LoopButton session={session} />}
-          {!running && tabView && portraitPhone && watch.canWatch ? (
-            <WatchFooterRow watch={watch}>
-              <TempoNudges run={run} exercise={exercise} session={session} />
-            </WatchFooterRow>
-          ) : (
-            !running && <TempoNudges run={run} exercise={exercise} session={session} />
-          )}
-          {!running && session.loop && !session.loop.front && <LoopButton session={session} />}
-          {/* `aria-disabled`, not `disabled`, while the next Take loads: ↓ or
-              ↑ reloads it, and a disabled button drops the keyboard's focus
-              to the page (acceptance pass 2, P2-9). */}
-          {/* With the input off it says so and turns it on (owner, beta 6):
-              never a button that does nothing when pressed. */}
-          {/* Grading not decided: two equal answers (owner, 2026-11-18). */}
-          {!running && start.ask ? (
-            <AskStart session={session} label={start.label} canStart={canStart} compact={inputInFooter} />
-          ) : (
-            <button
-              className="session-big"
-              data-size="mid"
-              onClick={!running && !canStart ? undefined : actions.go}
-              aria-disabled={!running && !canStart ? true : undefined}
-              aria-busy={start.busy ? true : undefined}
-              data-input={!running && start.needsInput ? (start.busy ? "starting" : "off") : undefined}
-              data-testid="session-big"
-            >
-              {running ? bigLabel(session.big, t) : start.label}
-            </button>
-          )}
-        </div>
-      </div>
-
     </div>
   );
 }
@@ -991,7 +983,13 @@ export function decidedKick(outcome: Pick<TakeOutcome, "grade" | "measures">, t:
   // 28), named here as a rate's window is.
   const judged = shownWindow(outcome.grade, outcome.measures);
   const over = judged ? t("session.result.judgedBars", judged) : null;
-  const parts = check.met === true ? [t("session.result.decidedPass"), barText(check, t), over] : [t("session.result.decidedMiss"), over];
+  // A pass below the pass tempo must not read like passing the Exercise (w3-attempt v3, item 1).
+  const pass = outcome.grade.passesExercise
+    ? t("session.result.decidedDone")
+    : outcome.grade.cleanBpm !== null
+      ? t("session.result.decidedClean", { bpm: outcome.grade.cleanBpm })
+      : t("session.result.decidedPass");
+  const parts = check.met === true ? [pass, barText(check, t), over] : [t("session.result.decidedMiss"), over];
   return parts.filter(Boolean).join(" · ");
 }
 
@@ -1251,19 +1249,27 @@ export function FairTap({
  * bar by bar; then the big button, which after a miss is Go again and after a
  * pass is what comes next (SES-4).
  */
-function ResultScreen({ session, pedalMapped }: { session: SessionRun; pedalMapped: boolean }) {
+function ResultScreen({
+  session,
+  pedalMapped,
+  listening,
+  keys,
+}: {
+  session: SessionRun;
+  pedalMapped: boolean;
+  listening: boolean;
+  keys: TransportKeys;
+}) {
   const { t } = useTranslation();
-  const { run, exercise, big, actions } = session;
+  const { run, exercise, actions } = session;
   const outcome = run.outcomes[run.outcomes.length - 1];
   const passed = outcome?.grade.verdict === "passed";
   // The warm sweep on every result; the notes green when the bar was met.
   // A phone hides the neck here (phone-learning.css, PHONE-4).
   // Clipped to its own column: never behind the result's words (acceptance P1-2).
   const slot = useExerciseSlot(session, passed ? "tone" : "aim", true, true);
-  // One line in every theme's face (see useFitOneLine).
-  const bigText = bigLabel(big, t);
-  const bigRef = useRef<HTMLButtonElement>(null);
-  useFitOneLine(bigRef, bigText);
+  // Go again, Next and the tempo are the cluster's (w3-attempt), in the place they were before the Take.
+  const transport = useTakeTransport(session, listening, keys);
   if (!outcome) return null;
   const onEdge = isEdgeStep(currentStep(run));
   const edgeDone = onEdge && edgeOf(run, exercise).done;
@@ -1289,36 +1295,21 @@ function ResultScreen({ session, pedalMapped }: { session: SessionRun; pedalMapp
               line, all in one place (DESIGN 4.2; UI_DECISIONS U4.2). The
               number above carries the grade; the note never turns its colour. */}
           <ResultNote session={session} outcome={outcome} howTo={words.howTo} />
-          {/* There at once, with no fade: a pedal tap the moment the result
-              lands must find it (UX audit SES-15). */}
-          <button ref={bigRef} className="session-big" data-size="mid" data-fit="" onClick={actions.go} data-testid="session-big">
-            {bigText}
-          </button>
-          {/* The tonal row: every other way on, the one the big button is not
-              (DESIGN 4.2). P1 puts "Up to N" first; the loop leads the second
-              time at the same spot; after P2 going again is still here. */}
-          <div className="session-nudges" data-testid="session-tonal">
-            <UpToButton session={session} />
-            {session.loop?.front && <LoopButton session={session} />}
-            <TempoNudges run={run} exercise={exercise} session={session} faster={fasterOnRow(session.big)} />
-            {session.loop && !session.loop.front && <LoopButton session={session} />}
-            {/* Every fifth Take where the pick matters: one ungraded Take to watch it. */}
-            {session.eyes && (
-              <button className="session-secondary" onClick={actions.eyesTake} data-testid="session-eyes">
-                {t("session.eyes.offer")}
-              </button>
-            )}
-            {big.kind !== "again" && (
-              <button className="session-secondary" onClick={actions.again} data-testid="session-again">
-                {t("session.run.goAgain", { bpm: run.bpm })}
-              </button>
-            )}
-            {big.kind === "again" && (
-              <button className="session-secondary" onClick={actions.next} data-testid="session-move-on">
-                {t("session.result.moveOn")}
-              </button>
-            )}
-          </div>
+          {/* The result's own secondaries (DESIGN 4.2): "Up to N" first, the
+              loop, the eyes' Take. Go again, Next and the tempo are the
+              cluster's, bottom right, where they were before the Take. */}
+          {(session.big.kind === "again" && session.big.onceMore) || session.loop || session.eyes ? (
+            <div className="session-nudges" data-testid="session-tonal">
+              <UpToButton session={session} />
+              {session.loop && <LoopButton session={session} />}
+              {/* Every fifth Take where the pick matters: one ungraded Take to watch it. */}
+              {session.eyes && (
+                <button className="session-secondary" onClick={actions.eyesTake} data-testid="session-eyes">
+                  {t("session.eyes.offer")}
+                </button>
+              )}
+            </div>
+          ) : null}
           {/* Asked where the answer is worth having: a result near its bar
               that could have gone the other way. The recap asks about the
               rest (UX audit SES-5). Find my edge never asks Take by Take: a
@@ -1343,6 +1334,10 @@ function ResultScreen({ session, pedalMapped }: { session: SessionRun; pedalMapp
           <div className="session-slot" ref={slot} aria-hidden="true" data-exercise="" />
         </div>
       </div>
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-dock-left" />
+        <TransportCluster {...transport} />
+      </div>
     </div>
   );
 }
@@ -1350,13 +1345,18 @@ function ResultScreen({ session, pedalMapped }: { session: SessionRun; pedalMapp
 function NoCatchScreen({
   session,
   onCheckSound,
+  listening,
+  keys,
 }: {
   session: SessionRun;
   onCheckSound: () => void;
+  listening: boolean;
+  keys: TransportKeys;
 }) {
   const { t } = useTranslation();
-  const { run, big, actions } = session;
+  const { run } = session;
   const outcome = run.outcomes[run.outcomes.length - 1];
+  const transport = useTakeTransport(session, listening, keys);
   // The neck quiet: nothing on it was heard well enough to colour.
   const slot = useExerciseSlot(session, "dim");
   // The title is the finding here: what the voice says and the explain key repeats.
@@ -1382,23 +1382,13 @@ function NoCatchScreen({
         <CoachAnswerLine />
       </div>
       <div className="session-slot" ref={slot} aria-hidden="true" data-exercise="" />
-      <div className="session-center">
-        <button
-          className="session-big"
-          data-size="mid"
-          onClick={actions.go}
-          data-testid="session-big"
-        >
-          {bigLabel(big, t)}
-        </button>
-        <div className="session-nudges">
-          <button className="session-link" onClick={onCheckSound}>
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-dock-left">
+          <button className="session-secondary" onClick={onCheckSound} data-testid="session-check-sound">
             {t("session.run.checkSound")}
           </button>
-          <button className="session-link" onClick={actions.next}>
-            {t("session.result.moveOn")}
-          </button>
         </div>
+        <TransportCluster {...transport} />
       </div>
     </div>
   );
@@ -1408,14 +1398,12 @@ function NoCatchScreen({
  * A Take played without grading (owner, 2026-11-18): said plainly, with no
  * score, no bar strip and no fairness question. Next, or the same again.
  */
-function UngradedResultScreen({ session }: { session: SessionRun }) {
+function UngradedResultScreen({ session, listening, keys }: { session: SessionRun; listening: boolean; keys: TransportKeys }) {
   const { t } = useTranslation();
-  const { run, big, actions } = session;
+  const { run } = session;
   const outcome = run.outcomes[run.outcomes.length - 1];
   const slot = useExerciseSlot(session, "dim");
-  const bigText = bigLabel(big, t);
-  const bigRef = useRef<HTMLButtonElement>(null);
-  useFitOneLine(bigRef, bigText);
+  const transport = useTakeTransport(session, listening, keys);
   if (!outcome) return null;
   return (
     <div className="session-body" data-testid="session-ungraded" data-verdict="ungraded">
@@ -1454,19 +1442,12 @@ function UngradedResultScreen({ session }: { session: SessionRun }) {
         <UngradedNote session={session} outcome={outcome} />
       </div>
       <div className="session-slot" ref={slot} aria-hidden="true" data-exercise="" />
-      <div className="session-center">
-        <button ref={bigRef} className="session-big" data-size="mid" data-fit="" onClick={actions.go} data-testid="session-big">
-          {bigText}
-        </button>
-        <div className="session-nudges">
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-dock-left">
           {/* "Not yet" twice: the loop first (DESIGN 4.4). Nothing about the playing. */}
           <LoopButton session={session} />
-          {big.kind !== "again" && (
-            <button className="session-secondary" onClick={actions.again} data-testid="session-again">
-              {t("session.run.goAgain", { bpm: run.bpm })}
-            </button>
-          )}
         </div>
+        <TransportCluster {...transport} />
       </div>
     </div>
   );
@@ -1539,7 +1520,7 @@ function TimedScreen({
   isPlaying,
   viewKey,
   pauseKey,
-  restartKey,
+  keys,
 }: {
   session: SessionRun;
   bpmNow: number;
@@ -1547,10 +1528,10 @@ function TimedScreen({
   isPlaying: boolean;
   viewKey: string;
   pauseKey: string;
-  restartKey: string;
+  keys: TransportKeys;
 }) {
   const { t } = useTranslation();
-  const { run, take, big, actions } = session;
+  const { run, take } = session;
   const step = currentStep(run);
   const ready = run.phase === "timedReady";
   const running = !ready;
@@ -1580,16 +1561,17 @@ function TimedScreen({
   // On a phone held upright the tab runs down the page, so Watch rides in the
   // sticky footer, as on a Take's ready screen.
   const portraitPhone = useMediaQuery(PORTRAIT_PHONE_QUERY);
+  const adjustableNow = !!step && timedTempoAdjustable(step) && (ready || paused || ended || timedTempoLive(step));
+  const timedBpmShown = step && timedTempoAdjustable(step) ? run.bpm : step?.kind === "jam" && step.bpm ? step.bpm : bpmNow;
+  const transport = useTimedTransport(session, step, { bpm: timedBpmShown, slower: adjustableNow, faster: adjustableNow }, keys);
 
-  if (!step) return null;
+  if (!step || !transport) return null;
   const kick =
     step.kind === "metronome"
       ? t(step.why.code === "yourTurn" ? "session.timed.yourTurnKick" : "session.timed.warmUpKick")
       : step.kind === "jam"
         ? t(step.exerciseId ? "session.timed.finisherKick" : "session.timed.jamKick")
         : t("session.timed.drillKick");
-  const adjustable = timedTempoAdjustable(step);
-  const bpm = adjustable ? run.bpm : step.kind === "jam" && step.bpm ? step.bpm : bpmNow;
   const view = session.practiceView;
   const countingIn = !!pattern && live && isPlaying && !!position?.songCountIn;
   const where = pattern ? patternBarOf(pattern, position) : null;
@@ -1612,14 +1594,8 @@ function TimedScreen({
           : null;
 
   const watchInFooter = portraitPhone && ready && !!pattern && view === "tab" && watch.canWatch;
-  const readyLinks = ready && (
-    <>
-      {session.canGoBack && <BackLink session={session} />}
-      <button className="session-link" onClick={actions.next} data-testid="session-skip">
-        {t("session.timed.skip")}
-      </button>
-    </>
-  );
+  // Skip is the cluster's second slot (Next) now; "↺ Again: <the step before>" stays here.
+  const readyLinks = ready && session.canGoBack && <BackLink session={session} />;
 
   const picture = !pattern ? (
     <WholeNeckSlot />
@@ -1678,15 +1654,7 @@ function TimedScreen({
         meta={
           <>
             <MetaClock ms={left} held={ready || paused || ended} />
-            {bpm > 0 && (
-              <MetaTempo
-                bpm={bpm}
-                onSlower={adjustable && (ready || paused || ended || timedTempoLive(step)) ? actions.slower : undefined}
-                onFaster={adjustable && (ready || paused || ended || timedTempoLive(step)) ? actions.faster : undefined}
-                slowerKey="↓"
-                fasterKey="↑"
-              />
-            )}
+            {/* The tempo is the cluster's stepper's (w3-attempt): not said twice. */}
           </>
         }
         status={status}
@@ -1698,29 +1666,22 @@ function TimedScreen({
       {pattern && view !== "tab" && ready && (
         <PracticeTab take={pattern} running={false} beat={null} playing={false} fretStrip={false} compact />
       )}
-      <div className="practice-foot">
-        {ready ? (
-          <span className="practice-note" data-testid="session-timed-how">
-            {pattern && <WarmupOpeningNotes step={step} take={pattern} />}
-            {pattern && <HandLine position={handOf(pattern.exercise)} />} {t(timedHowKey(step))}
-          </span>
-        ) : ended ? (
-          <span className="practice-note" data-testid="session-timed-ended">{t("session.practice.endedFoot")}</span>
-        ) : paused ? (
-          <span className="practice-note">
-            {t("session.practice.pausedFoot")}
-          </span>
-        ) : (
-          <span className="practice-note">
-            {t(checked ? "session.practice.notChecked" : "session.practice.notGraded", { time: clockText(left) })}
-          </span>
-        )}
-        <span className="practice-grow" />
-        {/* Everything a thumb presses, as one group: a plain run of the row
-            on a desktop, and on a phone's ready screen the block that sticks
-            to the bottom of the window, so Start is on the first screen
-            whichever view is on (owner, 2026-11-18). */}
-        <div className="practice-go" data-testid="practice-go">
+      <div className="session-dock" data-testid="session-dock">
+        <div className="session-dock-left">
+          {ready ? (
+            <span className="practice-note" data-testid="session-timed-how">
+              {pattern && <WarmupOpeningNotes step={step} take={pattern} />}
+              {pattern && <HandLine position={handOf(pattern.exercise)} />} {t(timedHowKey(step))}
+            </span>
+          ) : ended ? (
+            <span className="practice-note" data-testid="session-timed-ended">{t("session.practice.endedFoot")}</span>
+          ) : paused ? (
+            <span className="practice-note">{t("session.practice.pausedFoot")}</span>
+          ) : (
+            <span className="practice-note">
+              {t(checked ? "session.practice.notChecked" : "session.practice.notGraded", { time: clockText(left) })}
+            </span>
+          )}
           {watchInFooter ? (
             <WatchFooterRow watch={watch}>
               <span className="practice-footlinks">{readyLinks}</span>
@@ -1733,49 +1694,11 @@ function TimedScreen({
               {t("session.practice.switchAny")} · <b>{viewKey}</b>
             </span>
           )}
-          {running && (
-            <button
-              className="session-secondary practice-control"
-              onClick={actions.restart}
-              data-testid="session-restart"
-              title={t("session.practice.restart")}
-            >
-              <RestartIcon /> {t(ended ? "session.practice.again" : "session.practice.restart")} <Key k={restartKey} />
-            </button>
-          )}
-          {/* The big button is what Space, Enter and the pedal do (SES-1): while
-              it runs that is Pause, so moving on is a link and never a slip. */}
-          {(live || paused) && (
-            <button className="session-link practice-next-link" onClick={actions.go} data-testid="session-next-link">
-              {bigLabel(big, t)} →
-            </button>
-          )}
-          {live ? (
-            <button
-              className="session-big practice-pausebig"
-              data-size="mid"
-              onClick={actions.togglePause}
-              data-testid="session-pause"
-              title={t("session.practice.pauseKeys", { key: pauseKey })}
-            >
-              <PauseIcon /> {t("session.practice.pause")}
-            </button>
-          ) : paused ? (
-            <button className="session-big" data-size="mid" onClick={actions.togglePause} data-testid="session-resume">
-              <PlayIcon /> {t("session.practice.resume")}
-            </button>
-          ) : (
-            <button
-              className="session-big"
-              data-size={ready ? undefined : "mid"}
-              onClick={actions.go}
-              data-testid="session-big"
-              title={ready ? t("session.timed.startKeys") : undefined}
-            >
-              {bigLabel(big, t)}
-            </button>
-          )}
         </div>
+        {/* Start, Pause / Resume, Go again in the play slot; Restart or Next
+            beside it; the tempo between (w3-attempt). Pause's keys on its title. */}
+        <TransportCluster {...transport} />
+        <span className="sr-only">{t("session.practice.pauseKeys", { key: pauseKey })}</span>
       </div>
     </div>
   );
@@ -1793,31 +1716,8 @@ function BackLink({ session }: { session: SessionRun }) {
   );
 }
 
-function PauseIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true">
-      <rect x="3" y="2" width="3.6" height="12" rx="1" fill="currentColor" />
-      <rect x="9.4" y="2" width="3.6" height="12" rx="1" fill="currentColor" />
-    </svg>
-  );
-}
 
-function PlayIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
-      <path d="M4 2.5v11l9.5-5.5z" fill="currentColor" />
-    </svg>
-  );
-}
 
-function RestartIcon() {
-  return (
-    <svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-      <path d="M3 8a5 5 0 1 0 1.5-3.6" strokeLinecap="round" />
-      <path d="M3.2 1.8v3h3" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
 
 function RecapItem({ step, session }: { step: PlanStep; session: SessionRun }) {
   const { t } = useTranslation();
@@ -1995,8 +1895,11 @@ function RecapScreen({ session }: { session: SessionRun }) {
   ).size;
   const takes = run.outcomes.length;
   const notGraded = run.timedSteps.length > 0;
-  // Played, not watched: the Watch demo's time is left out (acceptance 5, P2-11).
-  const minutes = Math.max(1, Math.round(session.playedMs / 60_000));
+  // The time this Session counts, exactly as recorded for Progress and
+  // rounded as Progress rounds (w3-attempt-recap): never more than Progress
+  // will show for it. "<1" for a few seconds, which is more than none.
+  const shown = shownSessionMinutes(session.countedMs ?? 0);
+  const minutes = shown.under ? "<1" : shown.minutes;
   // The best news first: a clean tempo that rose, then a pass, then the time put in.
   // "Rose" against the "before" read now (nf1c L2).
   const raised = lastRaisedOutcome(session.progress, run.outcomes);
@@ -2200,6 +2103,8 @@ export function SessionView({
 }) {
   const { t } = useTranslation();
   const { run, actions } = session;
+  // The cluster's key hints: N on Next, R on Restart (w3-attempt).
+  const keys = useMemo(() => ({ next: skipKey, restart: restartKey }), [skipKey, restartKey]);
   // The coach model's loader starts no load while a Session is in progress,
   // between Takes included: a load begun there runs into the next one (ms1).
   const sessionBusy = run.phase !== "idle" && run.phase !== "recap";
@@ -2246,7 +2151,8 @@ export function SessionView({
       {run.phase !== "recap" && (
         <SessionBar
           session={session}
-          onSkip={run.phase === "ready" ? actions.next : undefined}
+          // "Skip this" left the bar: the cluster's second slot is Next (w3-attempt).
+          onSkip={undefined}
           skipKey={skipKey}
           previousKey={previousKey}
           listening={listening}
@@ -2278,8 +2184,9 @@ export function SessionView({
           }}
         />
       )}
-      {(run.phase === "ready" || run.phase === "playing") && takeView === "runway" && (
+      {(run.phase === "ready" || run.phase === "playing" || (run.phase === "listening" && !!session.take)) && takeView === "runway" && (
         <RunwayTakeScreen
+          keys={keys}
           session={session}
           beat={beat}
           isPlaying={isPlaying}
@@ -2290,8 +2197,9 @@ export function SessionView({
           onChooseInput={chooseInput}
         />
       )}
-      {(run.phase === "ready" || run.phase === "playing") && takeView !== "runway" && (
+      {(run.phase === "ready" || run.phase === "playing" || (run.phase === "listening" && !!session.take)) && takeView !== "runway" && (
         <TakeScreen
+          keys={keys}
           session={session}
           beat={beat}
           isPlaying={isPlaying}
@@ -2303,16 +2211,16 @@ export function SessionView({
         />
       )}
       {run.phase === "looping" && (
-        <LoopScreen session={session} beat={beat} isPlaying={isPlaying} viewKey={viewKey} />
+        <LoopScreen session={session} beat={beat} isPlaying={isPlaying} viewKey={viewKey} keys={keys} />
       )}
-      {run.phase === "listening" && <ListeningScreen session={session} />}
+      {run.phase === "listening" && !session.take && <ListeningScreen session={session} />}
       {run.phase === "result" &&
         (last?.ungraded ? (
-          <UngradedResultScreen session={session} />
+          <UngradedResultScreen session={session} listening={listening} keys={keys} />
         ) : last?.grade.verdict === "notCaught" ? (
-          <NoCatchScreen session={session} onCheckSound={onCheckSound} />
+          <NoCatchScreen session={session} onCheckSound={onCheckSound} listening={listening} keys={keys} />
         ) : (
-          <ResultScreen session={session} pedalMapped={pedalMapped} />
+          <ResultScreen session={session} pedalMapped={pedalMapped} listening={listening} keys={keys} />
         ))}
       {(run.phase === "timedReady" || run.phase === "timed") && (
         <TimedScreen
@@ -2323,7 +2231,7 @@ export function SessionView({
           isPlaying={isPlaying}
           viewKey={viewKey}
           pauseKey={pauseKey}
-          restartKey={restartKey}
+          keys={keys}
         />
       )}
       {run.phase === "recap" && <RecapScreen session={session} />}

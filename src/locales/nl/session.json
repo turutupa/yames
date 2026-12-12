@@ -290,7 +290,8 @@
       "newFromSiblingNoClean": "Nieuw. Hij begint op {{bpm}} BPM, berekend uit je takes op {{sibling}}.",
       "focusChosen": "Je koos vandaag {{path}}, dus de hele sessie komt daaruit.",
       "chosenToday": "Een van je eigen oefeningen, door jou aan de sessie van vandaag toegevoegd.",
-      "playedUngraded": "Waar je was gebleven: {{bpm}} BPM."
+      "playedUngraded": "Waar je was gebleven: {{bpm}} BPM.",
+      "yourTempo": "Vorige keer zette je hem op {{bpm}} BPM, dus daar begint het."
     },
     "bar": {
       "summary": "De lat: {{even}}% gelijkmatig en {{heard}}% van de noten gehoord, op {{bpm}} BPM."
@@ -303,9 +304,6 @@
       "timeUp": "De tijd is om",
       "pathStep": "{{path}}, stap {{step}}",
       "bpm": "BPM",
-      "playTake": "Take starten, {{bpm}} BPM",
-      "endTake": "Take beëindigen",
-      "goAgain": "Nog een keer, {{bpm}} BPM",
       "next": "Volgende: {{title}}",
       "finish": "Sessie afronden",
       "done": "Klaar",
@@ -332,20 +330,17 @@
       "skip": "Deze overslaan",
       "skipped": "Overgeslagen",
       "honestTiming": "Ik luister naar je timing, niet naar de toonhoogtes. De aanslagrichting hoor ik niet, die let je zelf op.",
-      "goAgainUp": "Nog een keer, omhoog naar {{bpm}} BPM",
       "slowerFloor": "Al het langzaamste tempo van deze oefening",
       "fasterCeiling": "Al het snelste tempo van deze oefening",
       "tempoLocked": "Een test speel je op het slagingstempo, dus dat blijft vast",
       "previous": "Vorige",
-      "previousFirst": "Dit is het eerste blok, er komt niets voor",
-      "playUngraded": "Start, {{bpm}} BPM"
+      "previousFirst": "Dit is het eerste blok, er komt niets voor"
     },
     "result": {
       "kick": "Take {{take}} · {{title}} · {{bpm}} BPM · {{bars}} maten",
       "barMet": "Lat gehaald",
       "cleanFirst": "Schoon tempo: {{bpm}} BPM.",
       "cleanMoved": "Schoon tempo: van {{from}} naar {{bpm}} BPM.",
-      "moveOn": "Verder",
       "upTo": "Omhoog naar {{bpm}} BPM",
       "fairAsk": "Was dit oordeel eerlijk?",
       "fairYes": "Ja",
@@ -365,7 +360,9 @@
       "barHeld": "Maat {{n}}: gehouden",
       "barSlipped": "Maat {{n}}: gegleden",
       "barThin": "Maat {{n}}: te weinig noten om te beoordelen",
-      "barMeasured": "{{bar}}, gemeten"
+      "barMeasured": "{{bar}}, gemeten",
+      "decidedDone": "Gehaald · oefening klaar",
+      "decidedClean": "Schoon op {{bpm}} BPM"
     },
     "edge": {
       "kick": "Tempo opvoeren",
@@ -439,7 +436,6 @@
         "finisher": "Speel het over de band, in een loop.",
         "drill": "De klik versnelt terwijl je speelt."
       },
-      "skip": "Overslaan",
       "startKeys": "Enter, spatie of het pedaal start het."
     },
     "pedal": {
@@ -818,7 +814,6 @@
       "bodyOff": "Het telt mee voor je minuten en je takes."
     },
     "ask": {
-      "graded": "Take starten, {{bpm}} BPM · beoordeeld",
       "justPlay": "Gewoon spelen",
       "remember": "Mijn keuze onthouden",
       "line": "Beoordeeld luister ik via je microfoon of ingang. Of speel gewoon: de klik en het beeld, niets beoordeeld."
@@ -990,6 +985,63 @@
       "lastBelow": "Laatste take: onder de lat bij {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Take starten",
+        "startGraded": "Take starten · beoordeeld",
+        "stop": "Stop",
+        "goAgain": "Nog een keer",
+        "scoring": "Beoordelen…"
+      },
+      "second": {
+        "next": "Volgende",
+        "nextTip": "Volgende: {{title}}",
+        "restart": "Opnieuw"
+      },
+      "key": {
+        "space": "Spatie"
+      },
+      "stepper": {
+        "label": "Tempo",
+        "locked": "Het tempo staat vast zolang een take loopt."
+      },
+      "caption": {
+        "firstRung": "Oefening gehaald op {{pass}} BPM · − voor een leertempo",
+        "floor": "Langzaamste tempo · oefening gehaald op {{pass}} BPM",
+        "learning": "Leertempo · oefening gehaald op {{pass}} BPM",
+        "below": "Oefening gehaald op {{pass}} BPM",
+        "belowClean": "Oefening gehaald op {{pass}} BPM · tot nu toe schoon {{clean}}",
+        "passTempo": "Haaltempo",
+        "passTempoClean": "Haaltempo · tot nu toe schoon {{clean}}",
+        "remembered": "Vorige keer stelde je {{bpm}} in · oefening gehaald op {{pass}} BPM",
+        "suggested": "Voorgesteld {{bpm}} · ",
+        "stay": "blijf op {{bpm}}",
+        "timed": "Warming-up · zonder beoordeling · elk tempo",
+        "loop": "Looptempo · zonder beoordeling",
+        "short": {
+          "passes": "Oefening gehaald op {{pass}} BPM",
+          "learning": "Leren · oefening op {{pass}} BPM",
+          "floor": "Langzaamst · oefening op {{pass}} BPM",
+          "remembered": "Jij: {{bpm}} · oefening op {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_one": "Telt als je de hele maat speelt. Stop wanneer je wilt: er wordt niets opgeslagen.",
+        "counts_other": "Telt als je alle {{count}} maten speelt. Stop wanneer je wilt: er wordt niets opgeslagen.",
+        "tryLead": "Oefenpoging",
+        "try": "gestopt in maat {{n}} van {{of}} · {{pct}}% van de noten gehoord · telt niet mee",
+        "try_early": "gestopt in maat {{n}} van {{of}} · {{pct}}% van de noten gehoord · meestal te vroeg · telt niet mee",
+        "try_late": "gestopt in maat {{n}} van {{of}} · {{pct}}% van de noten gehoord · meestal te laat · telt niet mee",
+        "tryNoPct": "gestopt in maat {{n}} van {{of}} · telt niet mee",
+        "threeTries": "Drie pogingen op {{bpm}}",
+        "tries_one": "{{count}} poging op {{bpm}}",
+        "tries_other": "{{count}} pogingen op {{bpm}}",
+        "trySlower": "{{bpm}} proberen?",
+        "nextLink": "Volgende: {{title}} →"
+      },
+      "scoringOverlay": "Terugluisteren…",
+      "why": "Waarom"
     }
   }
 }

@@ -279,6 +279,8 @@ export function isTypingTarget(target: EventTarget | null): boolean {
  *  - The Session's big button IS the Session action, and its click is not
  *    the key's (a key pauses a running warm-up; see `goKey`), so the key
  *    stays the Session's there.
+ *    So do the buttons of the transport cluster (`.session-transport button`:
+ *    the stepper, Next / Restart, the play slot), even reached by keyboard.
  */
 export function focusedControlTakesKey(
   e: KeyboardEvent,
@@ -299,7 +301,11 @@ export function focusedControlTakesKey(
   // A checkbox or radio toggles on Space only; Enter there is still a hotkey.
   if (e.key === "Enter" && el.matches('input[type="checkbox"], input[type="radio"]')) return false;
   if (LEARNING_VIEWS.has(view)) return true;
-  if (el.closest(".session-big")) return false;
+  // The transport cluster (w3-attempt): the stepper's − / +, Next / Restart and
+  // the play slot carry `.session-transport` on their container. A press there
+  // leaves focus on a button, and Space / Enter must go on being the Session's
+  // action, never that button again (design v2 §1).
+  if (el.closest(".session-big, .session-transport button")) return false;
   return focusedByKeyboard(el);
 }
 
@@ -984,14 +990,14 @@ export const HOTKEYS: HotkeyEntry[] = [
     id: "session-slower",
     action: "Slower",
     key: "↓",
-    desc: "Between Takes: one rung slower",
+    desc: "Between Takes: one tempo step slower (below the first rung, 5 BPM at a time, down to 40)",
     group: "session",
   },
   {
     id: "session-faster",
     action: "Faster",
     key: "↑",
-    desc: "Between Takes: one rung faster",
+    desc: "Between Takes: one tempo step faster (below the first rung, 5 BPM at a time)",
     group: "session",
   },
   {
@@ -1014,7 +1020,7 @@ export const HOTKEYS: HotkeyEntry[] = [
     id: "session-pedal",
     action: "One pedal",
     key: "",
-    desc: "For a single footswitch. Tap: the next thing. Double tap: slower. Hold: next step",
+    desc: "For a single footswitch. Tap: the next thing. Double tap: slower. Hold: again from the top. While a Take runs: tap restarts it, hold stops it",
     group: "session",
   },
   // Escape leaves a Session the way Exit does. A `session-` action, so by the
@@ -1043,14 +1049,14 @@ export const HOTKEYS: HotkeyEntry[] = [
     action: "Pause",
     // K, as a video player pauses: P is a common rebinding of Play.
     key: "K",
-    desc: "In a warm-up or a timed block: pause it, or carry on",
+    desc: "In a warm-up or a jam: pause it, or carry on. During a Take: stop it (a practice try, nothing is saved)",
     group: "session",
   },
   {
     id: "session-restart",
     action: "Go again",
     key: "R",
-    desc: "In a warm-up or a timed block: from the top. After a Take: the same Take again",
+    desc: "Again from the top, whatever is on screen: starts the Take, restarts a running one straight into the count-in, or plays a warm-up from the start",
     group: "session",
   },
   // The order, played on the neck without sound before a Take starts (the

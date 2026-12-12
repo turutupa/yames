@@ -1328,6 +1328,21 @@ export function installShotMock(shot: Shot, theme: string): void {
   if (shot.session?.minutes) store.set("session.minutes", shot.session.minutes);
   if (shot.session?.practiceView) store.set("practiceView", shot.session.practiceView);
   else if (shot.session?.deskView && !IS_MOBILE) store.set("practiceView", shot.session.deskView);
+  // `?view=neck|runway|tab` (w3-attempt): any Take scene in another view, so one
+  // state is measured in all three without a scene per view.
+  const urlView = new URLSearchParams(window.location.search).get("view");
+  if (urlView === "neck" || urlView === "runway" || urlView === "tab") store.set("practiceView", urlView);
+  // A tempo the player set on this Exercise last time (w3-attempt, `chosenTempo.ts`):
+  // the Session starts there and the caption says so.
+  if (shot.session?.remembered && shot.session.path && shot.session.exercise) {
+    const at = Date.now();
+    const id = `${shot.session.path}/${shot.session.exercise}`;
+    const short = `${shot.session.path}/${shot.session.exercise.split(".").pop()}`;
+    window.localStorage.setItem(
+      "session.chosenTempos",
+      JSON.stringify({ [id]: { bpm: shot.session.remembered, at }, [short]: { bpm: shot.session.remembered, at } }),
+    );
+  }
   // The 3D neck is an opt-in (w3-neck): a scene, or `?neck3d=on` on its URL, says so; absent is the true default, flat.
   const neck3d = new URLSearchParams(window.location.search).get("neck3d") ?? window.__YAMES_NECK3D__ ?? shot.session?.neck3d;
   if (neck3d) store.set("stage.neck3d", neck3d);
@@ -1656,7 +1671,10 @@ export function installShotMock(shot: Shot, theme: string): void {
     const fast = shot.session && shot.session.stop !== "playing" && shot.session.stop !== "timed" &&
       !watched && !!songTransport && !songTransport.loops && !songDemo;
     const songBpm = songDemo || (shot.session && songTransport?.loops) ? songTransport?.tempoMap[0]?.bpm : undefined;
-    beatIntervalMs = fast ? 15 : 60000 / (songBpm || (STATE.bpm as number));
+    // A scene that stops a Take part-way (w3-attempt's practice tries) paces it
+    // itself: quick, but slow enough to stop in the bar it means to.
+    const pace = (window as unknown as { __SHOT_TAKE_PACE_MS__?: number }).__SHOT_TAKE_PACE_MS__;
+    beatIntervalMs = pace && shot.session && !songDemo ? pace : fast ? 15 : 60000 / (songBpm || (STATE.bpm as number));
     const delayMs = fraction * beatIntervalMs;
     nextBeatAt = performance.now() + delayMs;
     beatTimer = setTimeout(beatLoop, delayMs);
@@ -1715,6 +1733,8 @@ export function installShotMock(shot: Shot, theme: string): void {
     }
 
     const song = songAt(beatCount);
+    // How far the transport is, for a scene that stops a Take in a given bar.
+    (window as unknown as { __SHOT_BEATS__?: number }).__SHOT_BEATS__ = beatCount;
 
     emit("beat", {
       beat: Math.floor(beatCount),
@@ -2502,6 +2522,11 @@ export function installShotMock(shot: Shot, theme: string): void {
       hearBackLog(a?.on === true ? "gate(on)" : "gate(off)");
       return null;
     }
+    if (cmd === "clear_score_schedule" && (window as unknown as { __SHOT_HOLD_GRADE__?: boolean }).__SHOT_HOLD_GRADE__) {
+      // A scene of the scoring itself (w3-attempt): with no input the stop is
+      // settled by this clear, so it never answers either.
+      return new Promise(() => undefined);
+    }
     if (cmd === "clear_score_schedule") {
       // The schedule itself is kept: `analyze_attempt` is asked for a pass
       // over it after the transport has already cleared it, and a review
@@ -2511,6 +2536,8 @@ export function installShotMock(shot: Shot, theme: string): void {
       return null;
     }
     if (cmd === "close_open_segment" && shot.session && songSchedule) {
+      // A scene of the scoring itself (w3-attempt): the scorer never answers.
+      if ((window as unknown as { __SHOT_HOLD_GRADE__?: boolean }).__SHOT_HOLD_GRADE__) return null;
       const recipes = shot.session.take ?? "pass";
       const recipe = Array.isArray(recipes)
         ? recipes[Math.min(takesScored, recipes.length - 1)] ?? "pass"

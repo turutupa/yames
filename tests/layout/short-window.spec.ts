@@ -33,7 +33,8 @@ async function belowFold(page: Page): Promise<string[]> {
     const scroller = document.scrollingElement;
     if (scroller && scroller.scrollTop > 0) out.push(`the page is scrolled ${scroller.scrollTop}px`);
     const els = document.querySelectorAll<HTMLElement>(
-      '[data-testid="session-take"] .session-actions *, [data-testid="session-big"]',
+      // The transport cluster (w3-attempt) is the footer now.
+      '[data-testid="session-take"] [data-testid="session-transport"] *, [data-testid="session-big"]',
     );
     for (const el of els) {
       const r = el.getBoundingClientRect();

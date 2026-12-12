@@ -302,7 +302,8 @@
       "newFromSiblingNoClean": "Novo. Começa em {{bpm}} BPM, calculado a partir dos seus takes em {{sibling}}.",
       "focusChosen": "Você escolheu {{path}} para hoje, então a sessão inteira vem dele.",
       "chosenToday": "Um dos seus próprios exercícios, adicionado por você à sessão de hoje.",
-      "playedUngraded": "De onde você parou: {{bpm}} BPM."
+      "playedUngraded": "De onde você parou: {{bpm}} BPM.",
+      "yourTempo": "Da última vez você ajustou para {{bpm}} BPM, então começa daí."
     },
     "bar": {
       "summary": "A meta: {{even}}% de regularidade e {{heard}}% das notas ouvidas, a {{bpm}} BPM."
@@ -315,9 +316,6 @@
       "timeUp": "Acabou o tempo",
       "pathStep": "{{path}}, etapa {{step}}",
       "bpm": "BPM",
-      "playTake": "Começar tomada, {{bpm}} BPM",
-      "endTake": "Encerrar tomada",
-      "goAgain": "De novo, {{bpm}} BPM",
       "next": "A seguir: {{title}}",
       "finish": "Concluir a sessão",
       "done": "Pronto",
@@ -344,20 +342,17 @@
       "skip": "Pular este",
       "skipped": "Pulado",
       "honestTiming": "Escuto seu tempo, não as alturas. A direção da palheta eu não ouço, então essa fica com você.",
-      "goAgainUp": "De novo, subindo para {{bpm}} BPM",
       "slowerFloor": "Já é o andamento mais lento deste exercício",
       "fasterCeiling": "Já é o andamento mais rápido deste exercício",
       "tempoLocked": "Um teste é tocado no andamento de aprovação, então ele não muda",
       "previous": "Anterior",
-      "previousFirst": "Este é o primeiro bloco, não há nada antes",
-      "playUngraded": "Começar, {{bpm}} BPM"
+      "previousFirst": "Este é o primeiro bloco, não há nada antes"
     },
     "result": {
       "kick": "Tomada {{take}} · {{title}} · {{bpm}} BPM · {{bars}} compassos",
       "barMet": "Meta batida",
       "cleanFirst": "Andamento limpo: {{bpm}} BPM.",
       "cleanMoved": "Andamento limpo: de {{from}} para {{bpm}} BPM.",
-      "moveOn": "Seguir em frente",
       "upTo": "Subir para {{bpm}} BPM",
       "fairAsk": "Esta nota foi justa?",
       "fairYes": "Sim",
@@ -378,7 +373,9 @@
       "barHeld": "Compasso {{n}}: sustentado",
       "barSlipped": "Compasso {{n}}: escapou",
       "barThin": "Compasso {{n}}: poucas notas para julgar",
-      "barMeasured": "{{bar}}, medido"
+      "barMeasured": "{{bar}}, medido",
+      "decidedDone": "Passou · exercício concluído",
+      "decidedClean": "Limpo a {{bpm}} BPM"
     },
     "edge": {
       "kick": "Puxe o tempo",
@@ -455,7 +452,6 @@
         "finisher": "Toque sobre a banda, em loop.",
         "drill": "O clique acelera enquanto você toca."
       },
-      "skip": "Pular",
       "startKeys": "Enter, Espaço ou o pedal começa."
     },
     "pedal": {
@@ -847,7 +843,6 @@
       "bodyOff": "Conta para seus minutos e suas tomadas."
     },
     "ask": {
-      "graded": "Começar tomada, {{bpm}} BPM · com avaliação",
       "justPlay": "Só tocar",
       "remember": "Lembrar minha escolha",
       "line": "Com avaliação, eu escuto pelo seu microfone ou entrada. Ou só toque: o clique e a imagem, sem avaliação."
@@ -1024,6 +1019,65 @@
       "lastBelow": "Última tomada: abaixo da meta em {{bpm}} BPM.",
       "whatNext": "{{action}}. {{why}}",
       "whatNextAlone": "{{action}}."
+    },
+    "transport": {
+      "play": {
+        "start": "Começar tomada",
+        "startGraded": "Começar tomada · avaliada",
+        "stop": "Parar",
+        "goAgain": "De novo",
+        "scoring": "Avaliando…"
+      },
+      "second": {
+        "next": "Próximo",
+        "nextTip": "A seguir: {{title}}",
+        "restart": "Recomeçar"
+      },
+      "key": {
+        "space": "Espaço"
+      },
+      "stepper": {
+        "label": "Andamento",
+        "locked": "O andamento fica travado enquanto uma tomada roda."
+      },
+      "caption": {
+        "firstRung": "O exercício passa a {{pass}} BPM · − para um andamento de aprendizado",
+        "floor": "Andamento mais lento · exercício passa a {{pass}} BPM",
+        "learning": "Andamento de aprendizado · exercício passa a {{pass}} BPM",
+        "below": "Exercício passa a {{pass}} BPM",
+        "belowClean": "Exercício passa a {{pass}} BPM · limpo até agora {{clean}}",
+        "passTempo": "Andamento para passar",
+        "passTempoClean": "Andamento para passar · limpo até agora {{clean}}",
+        "remembered": "Você definiu {{bpm}} da última vez · exercício passa a {{pass}} BPM",
+        "suggested": "Sugerido {{bpm}} · ",
+        "stay": "ficar em {{bpm}}",
+        "timed": "Aquecimento · sem nota · qualquer andamento",
+        "loop": "Andamento da repetição · sem nota",
+        "short": {
+          "passes": "Exercício passa a {{pass}} BPM",
+          "learning": "Aprendizado · exercício a {{pass}} BPM",
+          "floor": "Mais lento · exercício a {{pass}} BPM",
+          "remembered": "Você: {{bpm}} · exercício a {{pass}} BPM"
+        }
+      },
+      "note": {
+        "counts_one": "Vale se você tocar o compasso inteiro. Pare quando quiser: nada é salvo.",
+        "counts_many": "Vale se você tocar todos os {{count}} compassos. Pare quando quiser: nada é salvo.",
+        "counts_other": "Vale se você tocar todos os {{count}} compassos. Pare quando quiser: nada é salvo.",
+        "tryLead": "Tentativa de treino",
+        "try": "parou no compasso {{n}} de {{of}} · {{pct}}% das notas ouvidas · não vale",
+        "try_early": "parou no compasso {{n}} de {{of}} · {{pct}}% das notas ouvidas · quase sempre adiantado · não vale",
+        "try_late": "parou no compasso {{n}} de {{of}} · {{pct}}% das notas ouvidas · quase sempre atrasado · não vale",
+        "tryNoPct": "parou no compasso {{n}} de {{of}} · não vale",
+        "threeTries": "Três tentativas a {{bpm}}",
+        "tries_one": "{{count}} tentativa a {{bpm}}",
+        "tries_many": "{{count}} tentativas a {{bpm}}",
+        "tries_other": "{{count}} tentativas a {{bpm}}",
+        "trySlower": "tentar {{bpm}}?",
+        "nextLink": "A seguir: {{title}} →"
+      },
+      "scoringOverlay": "Reproduzindo…",
+      "why": "Por quê"
     }
   }
 }

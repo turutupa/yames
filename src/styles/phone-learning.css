@@ -589,7 +589,8 @@ body:has(.main-window.is-mobile .session-body:is([data-testid="session-result"],
   font-size: 14px;
 }
 /* The tempo is the stepper's once the transport cluster shows one (the attempt leg): never twice. */
-.main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .practice-tempo {
+.main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .practice-tempo,
+.main-window.is-mobile .session-page:has([data-testid="session-tempo-stepper"]) .session-body[data-phase="playing"] .session-compact-bpm {
   display: none;
 }
 /* The Runway's own head, the same way: no kicker, the title on one line, the numbers a size down. */

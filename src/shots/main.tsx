@@ -24,6 +24,7 @@ import { installShotMock } from "./mockIpc";
 import { installRouterShot } from "./routerRow";
 import { shotById, SHOTS, SHOT_THEMES } from "./scenarios";
 import { RUNNABLE_PATH_IDS } from "../session/packs";
+import { TAKE_COUNT_IN_BARS } from "../session/take";
 import { IS_MOBILE } from "../platform";
 import { CHOSEN_VARIANT } from "../containers/session/hooks/useSessionRun";
 import { stageDebug } from "../stage3d/controller";
@@ -428,12 +429,16 @@ async function drive() {
       // the Session", session-warmup-ready at 1024, card #115). The wait is for
       // the screen itself, so a longer bound costs nothing when it is quick.
       await until("the Session", () => !!byId("session"), 45000);
-      if (stop === "timed" || stop === "timedReady") {
+      if (stop === "timed" || stop === "timedReady" || stop === "timedPaused") {
         const timedPhase = () => byId("session-timed")?.dataset.phase;
         await until("the warm-up, ready", () => timedPhase() === "timedReady");
-        if (stop === "timed") {
+        if (stop === "timed" || stop === "timedPaused") {
           byId("session-big")?.click();
           await until("the warm-up, running", () => timedPhase() === "timed");
+        }
+        if (stop === "timedPaused") {
+          byId("session-pause")?.click();
+          await until("the warm-up, paused", () => byId("session-timed")?.dataset.paused !== undefined);
         }
       } else {
         const big = () => byId("session-big") as HTMLButtonElement | null;
@@ -456,7 +461,43 @@ async function drive() {
         } else {
           await until("the Take to be ready", ready, 20000);
         }
-        if (stop !== "ready") {
+        // w3-attempt: the stepper first (to the floor, up to the pass tempo).
+        const presses = shot!.session.tempo ?? 0;
+        for (let n = 0; n < Math.abs(presses); n += 1) {
+          const step = byId(presses < 0 ? "session-slower" : "session-faster");
+          if (!step || step.getAttribute("aria-disabled") === "true") break;
+          const before = byId("session-tempo-stepper")?.textContent;
+          step.click();
+          await until("the stepper to move", () => byId("session-tempo-stepper")?.textContent !== before);
+          await until("the Take to be ready again", ready, 20000);
+        }
+        const shotWindow = window as unknown as { __SHOT_TAKE_PACE_MS__?: number; __SHOT_BEATS__?: number; __SHOT_HOLD_GRADE__?: boolean };
+        if (stop === "practiceTry" || stop === "threeTries") {
+          // Stopped part-way through the real hook path (Stop pressed while the
+          // Take runs): the Take is dropped and the ready screen says so.
+          shotWindow.__SHOT_TAKE_PACE_MS__ = 70;
+          const tries = stop === "threeTries" ? 3 : 1;
+          const bar = stop === "threeTries" ? 2 : 3;
+          for (let n = 0; n < tries; n += 1) {
+            big()?.click();
+            await until("the Take to run", () => phase() === "playing", 20000);
+            const from = shotWindow.__SHOT_BEATS__ ?? 0;
+            // The runner counts the bar the stop came in; the mock's beats run a bar ahead of it.
+            const into = from + (TAKE_COUNT_IN_BARS + bar - 2) * 4 + 1;
+            await until(`bar ${bar}`, () => (shotWindow.__SHOT_BEATS__ ?? 0) >= into, 20000);
+            big()?.click();
+            await until("the practice try", () => phase() === "ready", 20000);
+            await until("the Take to be ready", ready, 20000);
+          }
+          shotWindow.__SHOT_TAKE_PACE_MS__ = undefined;
+          await until("the practice try's line", () => !byId("session-transport-note")?.hasAttribute("data-empty"));
+        } else if (stop === "scoring") {
+          // Played to its end, and the scorer holds its answer: the frozen Take, "Scoring…".
+          shotWindow.__SHOT_HOLD_GRADE__ = true;
+          big()?.click();
+          await until("the Take to run", () => phase() === "playing", 20000);
+          await until("the scoring", () => byId("session-transport")?.dataset.state === "scoring", 30000);
+        } else if (stop !== "ready") {
           big()?.click();
           await until("the Take to run", () => !!byId("session-live"));
           if (shot!.session.band) await until("the band", () => !!byId("session-band"));
@@ -488,7 +529,8 @@ async function drive() {
               // into the count-in) waits on the ready screen of the next Take,
               // with the coach's note on this one.
               const slower = byId("session-slower") as HTMLButtonElement | null;
-              const nudge = slower && !slower.disabled ? slower : (byId("session-faster") as HTMLButtonElement | null);
+              // The stepper's − / + are `aria-disabled` when they cannot move (w3-attempt), never `disabled`.
+              const nudge = slower && slower.getAttribute("aria-disabled") !== "true" ? slower : (byId("session-faster") as HTMLButtonElement | null);
               nudge?.click();
               await until("the next Take to be ready", ready, 20000);
             }

@@ -7,10 +7,11 @@ import { textContrast, belowAA } from "./contrast";
  * input?"). A Take's ready screen in each of the three answers:
  *
  * - on (`session-ready`): Start, with the input on by itself;
- * - off (`session-ungraded-ready`): "Start, N BPM", and not one word about the
- *   input anywhere on the screen;
- * - ask (`session-ask-ready`): two buttons of one size, side by side on a
- *   desktop, and "Remember my choice"; nothing red.
+ * - off (`session-ungraded-ready`): "Start take" (no tempo on a play label
+ *   since w3-attempt), and not one word about the input anywhere on the screen;
+ * - ask (`session-ask-ready`): two buttons of one size, "Just play" stacked over
+ *   the play slot on a desktop (w3-attempt: the cluster is bottom-anchored),
+ *   side by side on a phone, and "Remember my choice"; nothing red.
  *
  * At three sizes, in a dark face and a light one, with the text at AA.
  */
@@ -46,7 +47,7 @@ async function shapeOf(page: Page) {
       bigText: document.querySelector<HTMLElement>('[data-testid="session-big"]')?.innerText ?? "",
       text: document.querySelector<HTMLElement>(".session-page")?.innerText ?? "",
       present: [...document.querySelectorAll("[data-testid]")].map((e) => e.getAttribute("data-testid")),
-      clipped: [...document.querySelectorAll<HTMLElement>('[data-testid="session-ask"] .session-big')].filter(
+      clipped: [...document.querySelectorAll<HTMLElement>('[data-testid="session-transport"] .session-big')].filter(
         (b) => b.scrollWidth > b.clientWidth + 1,
       ).length,
     };
@@ -60,7 +61,8 @@ async function check(page: Page, mode: keyof typeof MODES, where: string, phone:
   expect(s.big, `${where}: no Start`).not.toBeNull();
   expect(s.big!.bottom, `${where}: Start under the fold`).toBeLessThanOrEqual(s.vh + 1);
   if (mode === "off") {
-    expect(s.bigText).toMatch(/^Start, \d+ BPM$/);
+    expect(s.bigText).toMatch(/^Start take\b/);
+    expect(s.bigText).not.toMatch(/BPM/);
     for (const id of INPUT_WORDS) expect(s.present, `${where}: ${id} shown with grading off`).not.toContain(id);
     expect(s.text).not.toMatch(/input|microphone|can't hear/i);
     expect(s.present).toContain("session-input-chip");
@@ -71,7 +73,10 @@ async function check(page: Page, mode: keyof typeof MODES, where: string, phone:
     expect(s.remember, `${where}: no Remember my choice`).not.toBeNull();
     expect(Math.abs(s.big!.width - s.justPlay!.width), `${where}: the two answers differ in width`).toBeLessThanOrEqual(1);
     expect(Math.abs(s.big!.height - s.justPlay!.height), `${where}: the two answers differ in height`).toBeLessThanOrEqual(1);
-    if (!phone) expect(Math.abs(s.big!.top - s.justPlay!.top), `${where}: not side by side`).toBeLessThanOrEqual(1);
+    // A desktop stacks "Just play" over the play slot (the play slot never moves); a phone pairs them.
+    if (!phone) expect(s.justPlay!.bottom, `${where}: Just play over the play slot`).toBeLessThanOrEqual(s.big!.top);
+    if (!phone) expect(Math.abs(s.big!.left - s.justPlay!.left), `${where}: not one column`).toBeLessThanOrEqual(1);
+    if (phone) expect(Math.abs(s.big!.top - s.justPlay!.top), `${where}: not side by side`).toBeLessThanOrEqual(1);
     expect(s.justPlay!.bottom).toBeLessThanOrEqual(s.vh + 1);
     expect(s.remember!.bottom).toBeLessThanOrEqual(s.vh + 1);
     expect(s.clipped, `${where}: an answer's words are cut`).toBe(0);
@@ -80,7 +85,7 @@ async function check(page: Page, mode: keyof typeof MODES, where: string, phone:
       await notHitTestable(page, '[data-testid="session-big"], [data-testid="session-just-play"], [data-testid="session-ask-remember"]'),
     ).toEqual([]);
   }
-  if (mode === "on") expect(s.bigText).toMatch(/^Start take, \d+ BPM$/);
+  if (mode === "on") expect(s.bigText).toMatch(/^Start take(?! ·)/);
 }
 
 for (const theme of ["ember", "ivory"]) {
@@ -133,16 +138,15 @@ test.describe("on a phone", () => {
       };
       return {
         vh: innerHeight,
-        fit: document.querySelector(".session-ask-buttons")?.getAttribute("data-fit") ?? null,
-        go: box('[data-testid="session-go"]'),
-        ask: box('[data-testid="session-ask"]'),
+        go: box('[data-testid="session-transport"]'),
+        ask: box('.session-transport-askwords'),
         big: box('[data-testid="session-big"]'),
         justPlay: box('[data-testid="session-just-play"]'),
         watch: box('[data-testid="practice-watch"]'),
         picture: box(".practice-tab, .session-practice-hero"),
         bigLines: lines('[data-testid="session-big"]'),
         justPlayLines: lines('[data-testid="session-just-play"]'),
-        clipped: [...document.querySelectorAll<HTMLElement>('[data-testid="session-ask"] .session-big')].filter(
+        clipped: [...document.querySelectorAll<HTMLElement>('[data-testid="session-transport"] .session-big')].filter(
           (b) => b.scrollWidth > b.clientWidth + 1,
         ).length,
         scrollY,
@@ -187,24 +191,17 @@ test.describe("on a phone", () => {
     expect(await notHitTestable(page, '[data-testid="practice-watch"], [data-testid="session-just-play"]')).toEqual([]);
   });
 
-  test("grading ask: a long pair goes one over the other, whole (Russian at 360)", async ({ page }) => {
+  test("grading ask: a long pair stays side by side and whole (Russian at 360)", async ({ page }) => {
     test.slow();
     await openShot(page, "session-ask-ready", SMALL, "ember", { lng: "ru" });
     await settleAnimations(page);
     const f = await askFooter(page);
-    // Which of the two the pair needs depends on the face: Linux's fonts stack
-    // it, Windows' fit it side by side in the smaller words (the RTX,
-    // 2026-11-21). Either is right; it is never left at the full size, and
-    // whichever it is, it is whole.
-    expect(["small", "stack"], `data-fit is ${String(f.fit)}`).toContain(f.fit);
-    if (f.fit === "stack") {
-      expect(f.justPlay!.top, "stacked: Just play is under the big answer").toBeGreaterThanOrEqual(f.big!.bottom);
-    } else {
-      expect(Math.abs(f.big!.top - f.justPlay!.top), "side by side: one row").toBeLessThanOrEqual(1);
-      expect(Math.abs(f.big!.height - f.justPlay!.height), "side by side: one height").toBeLessThanOrEqual(1);
-      const apart = f.justPlay!.left >= f.big!.right - 1 || f.big!.left >= f.justPlay!.right - 1;
-      expect(apart, "side by side: the two do not overlap").toBe(true);
-    }
+    // w3-attempt: the two answers are the play row's halves on a phone, the
+    // graded one in the play slot; a long label shrinks to fit its half, whole.
+    expect(Math.abs(f.big!.top - f.justPlay!.top), "side by side: one row").toBeLessThanOrEqual(1);
+    expect(Math.abs(f.big!.height - f.justPlay!.height), "side by side: one height").toBeLessThanOrEqual(1);
+    const apart = f.justPlay!.left >= f.big!.right - 1 || f.big!.left >= f.justPlay!.right - 1;
+    expect(apart, "side by side: the two do not overlap").toBe(true);
     expect(Math.abs(f.big!.width - f.justPlay!.width)).toBeLessThanOrEqual(1);
     expect(f.big!.height).toBeGreaterThanOrEqual(44);
     expect(f.clipped).toBe(0);
