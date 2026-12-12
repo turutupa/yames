@@ -101,6 +101,16 @@ listed here, not fixed in a leg.
 | `settings:settings.coach.brainHint` (changed) | f677e91e | w3-polish2 | "Standard and Studio put the tools' Listen notes in their own words, on this computer. A Session's notes and Ask's answers stay the same." (Settings → Practice coach → Coach model) |
 | `settings:settings.coach.groups.suggestions` (changed) | f677e91e | w3-polish2 | "Nudges" (Settings → Practice coach, the group over Suggestions and Practice reminder) |
 | `help:help.entry.screen.step` (changed again) | 9456c6df3d | w3-polish2 | "…or Skip by testing out tries each one you haven't passed in a single Take…" (the Step help now names the button by its label, `session.paths.testOut`, in each locale; ru quotes it in «» because the label has a comma) |
+| `ask:ask.card.pointer.lead` (new) | pending | w3-askoff | "Closest match in your Paths:" (model off: the line above the pointer card) |
+| `ask:ask.card.pointer.also` (new) | pending | w3-askoff | "Also:" (above the pointer's other matches) |
+| `ask:ask.card.pointer.openStep` (new) | pending | w3-askoff | "Open this Step" (the pointer card's button) |
+| `ask:ask.card.pointer.openPath` (new) | pending | w3-askoff | "Open this Path" |
+| `help:help.ui.reply.off` (new) | pending | w3-askoff | "No match for that. Try a topic from your Paths, like “{{topic}}”, or one of the buttons below." |
+| `help:help.ui.reply.offSession` (new) | pending | w3-askoff | "No match for that. Try a topic from your Paths, like “{{topic}}”, a tempo, like “{{bpm}} bpm”, or one of the buttons below." |
+| `help:help.ui.reply.offPlain` (new) | pending | w3-askoff | "No match for that. Try one of the buttons below." |
+| `help:help.ui.reply.offModelHint` (new) | pending | w3-askoff | "For anything else, turn on the coach model at the bottom of this panel." |
+| `coachTools:coachTools.why.notNow.tempoRange` (new) | pending | w3-askoff | "This Exercise goes from {{min}} to {{max}} BPM." |
+| `coachTools:coachTools.why.loopWraps` (new, all plural forms; count is 2 or more) | pending | w3-askoff | "This Exercise is {{count}} bars long, so bar {{asked}} is bar {{bar}} again." |
 
 Legs of the same night with no new or changed key: cpuchk, router, flaky.
 | `onboarding:onboarding.coach.reasonNoLlm` (changed) | pending | w3-setup | "The coach works as it is in this build. Nothing to download." (the coach step's one line on a build with no model; the old text was never shown) |

@@ -201,7 +201,8 @@
         "alreadySubdivision": "Es sind schon {{subdivision}} Klicks pro Schlag.",
         "alreadySetting": "{{key}} ist schon {{value}}.",
         "alreadyGoal": "Das ist schon dein Ziel.",
-        "loopHere": "Eine Wiederholung startet bei einer Übung in einer Session, zwischen Takes."
+        "loopHere": "Eine Wiederholung startet bei einer Übung in einer Session, zwischen Takes.",
+        "tempoRange": "Diese Übung geht von {{min}} bis {{max}} BPM."
       },
       "notWiredYet": "Das kann die App von hier aus noch nicht.",
       "refused": {
@@ -255,7 +256,9 @@
           "unreadable": "Der heutige Abschluss ließ sich nicht lesen, deshalb wurde nichts zurückgesetzt.",
           "failed": "Der heutige Abschluss ließ sich gerade nicht speichern, deshalb bleibt er, wie er ist."
         }
-      }
+      },
+      "loopWraps_one": "Diese Übung ist {{count}} Takt lang, also ist Takt {{asked}} wieder Takt {{bar}}.",
+      "loopWraps_other": "Diese Übung ist {{count}} Takte lang, also ist Takt {{asked}} wieder Takt {{bar}}."
     },
     "yours": {
       "input": "Das ist deine Sache. Der Coach schaltet den Eingang nie ein oder aus. „Zuhören“ in den Werkzeugen und die Session-Leiste tun das, und in den Einstellungen liegt der Eingang.",

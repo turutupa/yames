@@ -16,6 +16,7 @@ import { isEnglish } from "./askAnswerers";
 import { askNothingKey } from "./askEmpty";
 import { proseOffered } from "../../coach/ask/model";
 import { answerWithProse, proseTurnWanted } from "./askModelTurn";
+import { answerOffAsk, askModelOff } from "./askOff";
 import {
   appendAskTurn,
   askTurnId,
@@ -71,6 +72,12 @@ export async function answerAsk(
     canRunModel: !snap.rows.some((r) => r.why === "noLlm"),
     prose: proseOffered(language),
   };
+  // Model off (leg w3-askoff): the looser help matcher, the Path/Step pointer, or the fallback that
+  // says what works here, in place of the bare line.
+  if (askModelOff(language)) {
+    answerOffAsk(q, t, where, language);
+    return;
+  }
   appendAskTurn({ id: askTurnId(), kind: "app", text: t(askNothingKey(where)) });
 }
 

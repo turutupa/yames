@@ -392,6 +392,12 @@
         "cleanNone": "Você ainda não tem andamento limpo neste exercício.",
         "cleanNotFair": "As tomadas que você marcou como não justas não contam para ele.",
         "cleanMine": "Seus próprios exercícios não estão em uma trilha, então não cito um andamento limpo para eles."
+      },
+      "pointer": {
+        "lead": "O mais próximo nas suas trilhas:",
+        "also": "Também:",
+        "openStep": "Abrir esta etapa",
+        "openPath": "Abrir esta trilha"
       }
     },
     "source": {

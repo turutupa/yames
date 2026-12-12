@@ -392,6 +392,12 @@
         "cleanNone": "Todavía no tienes un tempo limpio en este ejercicio.",
         "cleanNotFair": "Las tomas que marcaste como no justas no cuentan para él.",
         "cleanMine": "Tus propios ejercicios no están en una ruta, así que no cito un tempo limpio para ellos."
+      },
+      "pointer": {
+        "lead": "Lo más parecido en tus rutas:",
+        "also": "También:",
+        "openStep": "Abrir este paso",
+        "openPath": "Abrir esta ruta"
       }
     },
     "source": {

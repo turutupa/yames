@@ -62,7 +62,11 @@
       "reply": {
         "local": "Nada nas suas tomadas, nas suas trilhas ou na ajuda do app responde a isso. Com um modelo ligado, escolhido no pé deste painel, ele poderia responder com as próprias palavras.",
         "phone": "Nada nas suas tomadas, nas suas trilhas ou na ajuda do app responde a isso.",
-        "search": "Nada nas suas trilhas responde a isso."
+        "search": "Nada nas suas trilhas responde a isso.",
+        "off": "Nada corresponde a isso. Tente um tema das suas trilhas, como “{{topic}}”, ou um dos botões abaixo.",
+        "offSession": "Nada corresponde a isso. Tente um tema das suas trilhas, como “{{topic}}”, um andamento, como “{{bpm}} bpm”, ou um dos botões abaixo.",
+        "offPlain": "Nada corresponde a isso. Tente um dos botões abaixo.",
+        "offModelHint": "Para todo o resto, ligue o modelo do coach no pé deste painel."
       },
       "footer": {
         "local": "Respostas das suas tomadas e trilhas. Nada do que você digita sai deste computador.",

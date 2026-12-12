@@ -207,7 +207,8 @@
         "alreadySubdivision": "Już jest {{subdivision}} kliknięć na uderzenie.",
         "alreadySetting": "{{key}} już ma wartość {{value}}.",
         "alreadyGoal": "To już Twój cel.",
-        "loopHere": "Pętla zaczyna się od ćwiczenia w sesji, między podejściami."
+        "loopHere": "Pętla zaczyna się od ćwiczenia w sesji, między podejściami.",
+        "tempoRange": "To ćwiczenie idzie od {{min}} do {{max}} BPM."
       },
       "notWiredYet": "Aplikacja nie potrafi jeszcze tego zrobić stąd.",
       "refused": {
@@ -265,7 +266,11 @@
           "unreadable": "Dzisiejszego finału nie udało się odczytać, więc nic nie przywrócono.",
           "failed": "Dzisiejszego finału nie udało się teraz zapisać, więc zostaje, jak jest."
         }
-      }
+      },
+      "loopWraps_one": "To ćwiczenie ma {{count}} takt, więc takt {{asked}} to znowu takt {{bar}}.",
+      "loopWraps_few": "To ćwiczenie ma {{count}} takty, więc takt {{asked}} to znowu takt {{bar}}.",
+      "loopWraps_many": "To ćwiczenie ma {{count}} taktów, więc takt {{asked}} to znowu takt {{bar}}.",
+      "loopWraps_other": "To ćwiczenie ma {{count}} taktu, więc takt {{asked}} to znowu takt {{bar}}."
     },
     "yours": {
       "input": "To zależy od Ciebie. Trener nigdy nie włącza ani nie wyłącza wejścia. Robią to Słuchanie w narzędziach i pasek sesji, a wejście jest w Ustawieniach.",

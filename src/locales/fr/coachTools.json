@@ -204,7 +204,8 @@
         "alreadySubdivision": "C'est déjà {{subdivision}} clics par temps.",
         "alreadySetting": "{{key}} est déjà {{value}}.",
         "alreadyGoal": "C'est déjà ton objectif.",
-        "loopHere": "Une boucle part d'un exercice dans une séance, entre deux prises."
+        "loopHere": "Une boucle part d'un exercice dans une séance, entre deux prises.",
+        "tempoRange": "Cet exercice va de {{min}} à {{max}} BPM."
       },
       "notWiredYet": "L'app ne sait pas encore faire ça d'ici.",
       "refused": {
@@ -260,7 +261,10 @@
           "unreadable": "Le final d'aujourd'hui n'a pas pu être lu, donc rien n'a été remis.",
           "failed": "Le final d'aujourd'hui n'a pas pu être enregistré à l'instant, donc il reste tel quel."
         }
-      }
+      },
+      "loopWraps_one": "Cet exercice fait {{count}} mesure, donc la mesure {{asked}} est de nouveau la mesure {{bar}}.",
+      "loopWraps_many": "Cet exercice fait {{count}} mesures, donc la mesure {{asked}} est de nouveau la mesure {{bar}}.",
+      "loopWraps_other": "Cet exercice fait {{count}} mesures, donc la mesure {{asked}} est de nouveau la mesure {{bar}}."
     },
     "yours": {
       "input": "Celui-là te revient. Le coach n'active ni ne coupe jamais l'entrée. Écouter dans les outils et la barre de séance le font, et les Réglages ont l'entrée.",

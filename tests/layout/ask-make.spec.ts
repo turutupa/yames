@@ -41,7 +41,10 @@ async function makeHolds(page: Page, root: string, where: string, minTarget = 0)
         ...document.querySelectorAll(
           `${sel} :is(.ask-tool, .ask-chip, .ask-tool-btn, .ask-tool-quiet, .ask-receipt-text, .ask-proposal-line, .ask-tool-note, [data-testid=ask-make-preview], [data-testid=ask-make-neck], [data-testid=ask-make-graded])`,
         ),
-      ].map((e) => {
+      ]
+        // The keyboard-up chip row scrolls sideways by design (leg w3-askoff): its chips are scrolled to, not cut off.
+        .filter((e) => !e.closest(".ask-sheet[data-typing] .ask-chip-row"))
+        .map((e) => {
         const r = e.getBoundingClientRect();
         return { cls: String(e.className) || e.getAttribute("data-testid") || e.tagName, left: r.left, right: r.right, height: r.height, overflow: e.scrollWidth - e.clientWidth };
       }),

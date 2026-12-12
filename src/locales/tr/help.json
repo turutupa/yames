@@ -62,7 +62,11 @@
       "reply": {
         "local": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok. Bu panelin altında seçilen bir model açıkken kendi sözleriyle yanıtlayabilir.",
         "phone": "Denemelerinde, yollarında ya da uygulamanın yardımında bunu yanıtlayan bir şey yok.",
-        "search": "Yollarında bunu yanıtlayan bir şey yok."
+        "search": "Yollarında bunu yanıtlayan bir şey yok.",
+        "off": "Buna uyan bir şey yok. Yollarından bir konu, örneğin “{{topic}}”, ya da aşağıdaki düğmelerden birini dene.",
+        "offSession": "Buna uyan bir şey yok. Yollarından bir konu, örneğin “{{topic}}”, bir tempo, örneğin “{{bpm}} bpm”, ya da aşağıdaki düğmelerden birini dene.",
+        "offPlain": "Buna uyan bir şey yok. Aşağıdaki düğmelerden birini dene.",
+        "offModelHint": "Geri kalan her şey için bu panelin altından koç modelini aç."
       },
       "footer": {
         "local": "Yanıtlar denemelerinden ve yollarından. Yazdığın hiçbir şey bu bilgisayardan çıkmaz.",

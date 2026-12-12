@@ -204,7 +204,8 @@
         "alreadySubdivision": "Já são {{subdivision}} cliques por tempo.",
         "alreadySetting": "{{key}} já é {{value}}.",
         "alreadyGoal": "Essa já é sua meta.",
-        "loopHere": "Uma repetição começa a partir de um Exercício numa Sessão, entre as Tomadas."
+        "loopHere": "Uma repetição começa a partir de um Exercício numa Sessão, entre as Tomadas.",
+        "tempoRange": "Este exercício vai de {{min}} a {{max}} BPM."
       },
       "notWiredYet": "O app ainda não consegue fazer isso daqui.",
       "refused": {
@@ -260,7 +261,10 @@
           "unreadable": "Não foi possível ler o final de hoje, então nada foi devolvido.",
           "failed": "Não foi possível salvar o final de hoje agora, então continua como está."
         }
-      }
+      },
+      "loopWraps_one": "Este exercício tem {{count}} compasso, então o compasso {{asked}} é de novo o compasso {{bar}}.",
+      "loopWraps_many": "Este exercício tem {{count}} compassos, então o compasso {{asked}} é de novo o compasso {{bar}}.",
+      "loopWraps_other": "Este exercício tem {{count}} compassos, então o compasso {{asked}} é de novo o compasso {{bar}}."
     },
     "yours": {
       "input": "Essa é com você. O coach nunca liga nem desliga a entrada. Ouvir nas ferramentas e a barra da sessão fazem isso, e a entrada fica em Ajustes.",

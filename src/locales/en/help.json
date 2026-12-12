@@ -62,7 +62,11 @@
       "reply": {
         "local": "Nothing in your Takes, your Paths or the app's help answers that. With a model on, chosen at the foot of this panel, it could answer in its own words.",
         "phone": "Nothing in your Takes, your Paths or the app's help answers that.",
-        "search": "Nothing in your Paths answers that."
+        "search": "Nothing in your Paths answers that.",
+        "off": "No match for that. Try a topic from your Paths, like “{{topic}}”, or one of the buttons below.",
+        "offSession": "No match for that. Try a topic from your Paths, like “{{topic}}”, a tempo, like “{{bpm}} bpm”, or one of the buttons below.",
+        "offPlain": "No match for that. Try one of the buttons below.",
+        "offModelHint": "For anything else, turn on the coach model at the bottom of this panel."
       },
       "footer": {
         "local": "Answers from your Takes and Paths. Nothing you type leaves this computer.",
