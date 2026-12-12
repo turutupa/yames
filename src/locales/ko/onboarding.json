@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "준비됐습니다",
-      "start": "내 세션으로",
+      "start": "오늘로 이동",
+      "startSession": "내 세션 시작",
       "tour": "둘러보기",
       "moreOnToday": "오늘에 {{count}}개 더",
       "nextSession": "다음 세션",

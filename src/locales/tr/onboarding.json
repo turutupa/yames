@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "Hazırsın",
-      "start": "Seansa git",
+      "start": "Bugüne git",
+      "startSession": "Seansımı başlat",
       "tour": "Etrafı gezdir",
       "moreOnToday": "Bugün'de {{count}} tane daha",
       "nextSession": "Sıradaki seansın",

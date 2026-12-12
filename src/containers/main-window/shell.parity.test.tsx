@@ -159,7 +159,7 @@ describe("where the wizard lands (ONB-08)", () => {
     // step's own outcome is W5's tests' business.
     await click(new RegExp(i18n.t("instrument.electric-guitar")));
     await click(i18n.t("onboarding.next"));
-    for (let i = 0; i < 8 && !screen.queryByRole("button", { name: i18n.t("onboarding.ready.start") }); i++) {
+    for (let i = 0; i < 8 && !screen.queryByTestId("onboarding-ready-start"); i++) {
       // The input step asks first (owner, 2026-11-18): "No, just the click
       // and the visuals" skips the input, and Next goes on.
       if (document.querySelector('[data-step="audio-input"]')) {
@@ -174,11 +174,48 @@ describe("where the wizard lands (ONB-08)", () => {
         await click(skip ? i18n.t("onboarding.skip") : i18n.t("onboarding.next"));
       }
     }
-    await click(i18n.t("onboarding.ready.start"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("onboarding-ready-start"));
+    });
     await waitFor(() => expect(wizard()).toBeNull());
     await waitFor(() => expect(screen.queryByTestId("today")).not.toBeNull());
     expect(store.values.get("onboarding.completedAt")).toBeDefined();
     await waitFor(() => expect(wasInvoked("set_bpm", { bpm: 80 })).toBe(true));
+  });
+
+  // w3-setup D (the panel, 2026-12-11): the desktop's "Start my Session"
+  // starts the first Session where Today's Start would; it used to stop on
+  // Today behind a second Start. With no plan (or a held run) the player is
+  // on Today, as the test above shows.
+  it("'Start my Session' starts the first Session when Today has a plan", async () => {
+    await installSettings({});
+    // A Path is followed, so Today has a plan the moment the wizard closes.
+    setInvokeResponse("list_path_states", () => [
+      { pathId: "alternate-picking", startedAt: Date.now() - 86_400_000, updatedAt: Date.now() - 86_400_000 },
+    ]);
+    render(<MainWindow />);
+    await waitFor(() => expect(wizard()).not.toBeNull());
+    await click(i18n.t("onboarding.welcome.setup"));
+    await click(new RegExp(i18n.t("instrument.electric-guitar")));
+    await click(i18n.t("onboarding.next"));
+    for (let i = 0; i < 8 && !screen.queryByTestId("onboarding-ready-start"); i++) {
+      if (document.querySelector('[data-step="audio-input"]')) {
+        await act(async () => {
+          fireEvent.click(await screen.findByRole("radio", { name: new RegExp(i18n.t("onboarding.audioInput.ask.no")) }));
+        });
+        await click(i18n.t("onboarding.next"));
+      } else {
+        const skip = screen.queryByRole("button", { name: i18n.t("onboarding.skip") });
+        await click(skip ? i18n.t("onboarding.skip") : i18n.t("onboarding.next"));
+      }
+    }
+    expect(screen.getByTestId("onboarding-ready-start")).toHaveTextContent(i18n.t("onboarding.ready.startSession"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("onboarding-ready-start"));
+    });
+    await waitFor(() => expect(wizard()).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId("session-exit")).not.toBeNull(), { timeout: 5000 });
+    expect(screen.queryByTestId("today")).toBeNull();
   });
 
   it('"Just give me the click" lands on the Metronome', async () => {
@@ -324,7 +361,7 @@ describe("a fallback from before inst1, after a later wizard run", () => {
       screen.getByRole("button", { name: new RegExp(i18n.t("instrument.electric-guitar")) }).getAttribute("aria-pressed"),
     ).not.toBe("true");
     await click(i18n.t("onboarding.next"));
-    for (let i = 0; i < 8 && !screen.queryByRole("button", { name: i18n.t("onboarding.ready.start") }); i++) {
+    for (let i = 0; i < 8 && !screen.queryByTestId("onboarding-ready-start"); i++) {
       if (document.querySelector('[data-step="audio-input"]')) {
         await act(async () => {
           fireEvent.click(await screen.findByRole("radio", { name: new RegExp(i18n.t("onboarding.audioInput.ask.no")) }));
@@ -337,7 +374,9 @@ describe("a fallback from before inst1, after a later wizard run", () => {
         await click(skip ? i18n.t("onboarding.skip") : i18n.t("onboarding.next"));
       }
     }
-    await click(i18n.t("onboarding.ready.start"));
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("onboarding-ready-start"));
+    });
     await waitFor(() => expect(wizard()).toBeNull());
     await act(async () => {
       await new Promise((r) => setTimeout(r, 20));

@@ -739,7 +739,9 @@ describe("W7 — ready", () => {
   it("is one line and one button: no recap of the settings, no rows to jump from", () => {
     const { container } = setup({ ...ready, instrument: "bass", instrumentChosen: true, soundType: "wood" });
     expect(screen.getByRole("heading", { name: "You're ready" })).toBeInTheDocument();
-    expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
+    // The desktop starts the Session from here, so "waiting on Today" is not
+    // said (w3-setup D); the phone keeps it (OnboardingWizard.phone.test.tsx).
+    expect(screen.queryByText("Your first Session is waiting on Today.")).toBeNull();
     expect(container.querySelectorAll(".onboarding-summary-row")).toHaveLength(0);
     for (const gone of ["Bass", "Wood", "Obsidian", "Keyboard", "Not set up", "Always on top"]) {
       expect(screen.queryByText(new RegExp(gone)), gone).toBeNull();
@@ -770,24 +772,36 @@ describe("W7 — ready", () => {
     ]);
   });
 
-  // w3-polish (2026-12-09): a new player does not know "Today" yet, so the
-  // button names where it goes. It only closes the wizard (Today, where the
-  // Session has its own start button): it promises no playing. One label
-  // since the mocks' panel (2026-12-10): "Go to my Session".
-  it("'Go to my Session' closes the wizard", () => {
-    const { dispatch } = setup(ready);
-    expect(screen.queryByRole("button", { name: "Go to Today" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "My first Session" })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
+  // w3-setup D (the panel, 2026-12-11): "Go to my Session" said Session and
+  // landed on Today, behind a second Start. On a computer the button now
+  // starts the first Session: it closes the wizard and hands the shell
+  // `"session"`, which MainWindow turns into Today's own Start.
+  it("'Start my Session' closes the wizard and asks for the Session", () => {
+    const onFinish = vi.fn();
+    const { dispatch, rerender, props } = setup({ ...ready, onFinish });
+    expect(screen.queryByRole("button", { name: "Go to my Session" })).toBeNull();
+    const start = screen.getByTestId("onboarding-ready-start");
+    expect(start).toHaveTextContent("Start my Session");
+    fireEvent.click(start);
     expect(dispatch).toHaveBeenCalledWith({ type: "CLOSE" });
     expect(dispatch).toHaveBeenCalledTimes(1);
+    // The machine closes the run; the shell hands the outcome over once, with the ask.
+    rerender(<OnboardingWizard {...props} onFinish={onFinish} state={{ ...props.state, status: "done", outcome: "completed" }} />);
+    expect(onFinish).toHaveBeenCalledTimes(1);
+    expect(onFinish).toHaveBeenCalledWith("completed", "session");
   });
 
-  it("says the same 'Go to my Session' to a player with Takes behind them; the lead names the next Session", () => {
+  it("a run closed any other way hands over no Session", () => {
+    const onFinish = vi.fn();
+    const { rerender, props } = setup({ ...ready, onFinish });
+    rerender(<OnboardingWizard {...props} onFinish={onFinish} state={{ ...props.state, status: "done", outcome: "skipped" }} />);
+    expect(onFinish).toHaveBeenCalledWith("skipped");
+  });
+
+  it("says the same 'Start my Session' to a player with Takes behind them", () => {
     const progress = { ...NO_PROGRESS, takes: [{}] } as unknown as typeof NO_PROGRESS;
     setup({ ...ready, learning: { paths: [], progress, plan: null, startPath: () => null } });
-    expect(screen.getByText("Your next Session is waiting on Today.")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Start my Session" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "My next Session" })).toBeNull();
   });
 
@@ -866,8 +880,8 @@ describe("step commit contract", () => {
         state={stateAt("ready", ["instrument", "ready"])}
       />,
     );
-    expect(screen.getByRole("button", { name: "Go to my Session" })).toBeEnabled();
-    fireEvent.click(screen.getByRole("button", { name: "Go to my Session" }));
+    expect(screen.getByRole("button", { name: "Start my Session" })).toBeEnabled();
+    fireEvent.click(screen.getByRole("button", { name: "Start my Session" }));
     expect(commitSpy).not.toHaveBeenCalled();
   });
 });

@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "Wszystko gotowe",
-      "start": "Do mojej sesji",
+      "start": "Do Dzisiaj",
+      "startSession": "Zacznij moją sesję",
       "tour": "Oprowadź mnie",
       "moreOnToday": "+{{count}} więcej w Dzisiaj",
       "nextSession": "Twoja następna sesja",

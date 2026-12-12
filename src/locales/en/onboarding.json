@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "You're ready",
-      "start": "Go to my Session",
+      "start": "Go to Today",
+      "startSession": "Start my Session",
       "tour": "Show me around",
       "moreOnToday": "+{{count}} more on Today",
       "nextSession": "Your next session",

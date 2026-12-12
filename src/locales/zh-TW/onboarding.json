@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "準備就緒",
-      "start": "去上我的課",
+      "start": "去「今天」",
+      "startSession": "開始上課",
       "tour": "帶我看看",
       "moreOnToday": "「今天」裡還有 {{count}} 項",
       "nextSession": "你的下一節課",

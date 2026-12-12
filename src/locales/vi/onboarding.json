@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "Đã sẵn sàng",
-      "start": "Vào buổi tập",
+      "start": "Đến Hôm nay",
+      "startSession": "Bắt đầu buổi tập",
       "tour": "Dẫn tôi đi xem",
       "moreOnToday": "Thêm {{count}} mục ở Hôm nay",
       "nextSession": "Buổi tập tiếp theo của bạn",

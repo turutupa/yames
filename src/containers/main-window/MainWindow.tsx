@@ -1634,8 +1634,11 @@ export function MainWindow() {
   // "Run setup again" from Settings: a run closed early (Esc on its welcome
   // screen) goes back to Settings rather than to the tab behind it (P1-6).
   const wizardFromSettingsRef = useRef(false);
+  // W7's "Start my Session" (desktop; w3-setup D): the first Session starts
+  // once the wizard has closed onto Today (the effect below).
+  const [startAfterWizard, setStartAfterWizard] = useState(false);
   const handleWizardFinish = useCallback(
-    (outcome: "completed" | "skipped" | "closed") => {
+    (outcome: "completed" | "skipped" | "closed", then?: "session") => {
       const fromSettings = wizardFromSettingsRef.current;
       wizardFromSettingsRef.current = false;
       void stopSoftClick().then(() => {
@@ -1662,6 +1665,7 @@ export function MainWindow() {
         // early stays where it was.
         if (outcome === "completed") {
           setBpm(SOFT_CLICK_BPM);
+          if (then === "session") setStartAfterWizard(true);
           setView("today");
         } else if (outcome === "skipped") {
           setView("beat");
@@ -1672,6 +1676,15 @@ export function MainWindow() {
     },
     [stopSoftClick, applyInstrument, setView],
   );
+  // The first Session, started where Today's own Start would start it. If
+  // there is no plan, or the run holds it (`startToday` says "held"), the
+  // player is simply on Today with its Start button.
+  useEffect(() => {
+    if (!startAfterWizard || view !== "today" || sessionRun.run.phase !== "idle") return;
+    setStartAfterWizard(false);
+    if (sessionRun.plan.steps.length === 0) return;
+    sessionRun.actions.startToday();
+  }, [startAfterWizard, view, sessionRun.run.phase, sessionRun.plan, sessionRun.actions]);
 
   // Tab switching and settings are handled by the unified dispatcher via keyBindings
   const soundDropdownRef = useRef<HTMLDivElement>(null);

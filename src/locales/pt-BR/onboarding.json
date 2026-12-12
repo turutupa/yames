@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "Tudo pronto",
-      "start": "Ir para minha sessão",
+      "start": "Ir para Hoje",
+      "startSession": "Começar minha sessão",
       "tour": "Me mostre",
       "moreOnToday": "+{{count}} em Hoje",
       "nextSession": "Sua próxima sessão",

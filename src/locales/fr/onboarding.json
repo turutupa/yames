@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "Tout est prêt",
-      "start": "Aller à ma séance",
+      "start": "Vers Aujourd'hui",
+      "startSession": "Commencer ma séance",
       "tour": "Faites-moi visiter",
       "moreOnToday": "+{{count}} de plus dans Aujourd'hui",
       "nextSession": "Ta prochaine séance",

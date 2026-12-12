@@ -259,7 +259,9 @@ async function drive() {
       if (stop !== "start" && stop !== "startPath" && stop !== "startLevel") {
         await until("Next", nextReady);
         button(i18n.t("onboarding.next"))!.click();
-        const start = () => button(i18n.t("onboarding.ready.start"));
+        // W7's button by its test id: its label is "Start my Session" on a
+        // computer and "Go to Today" on a phone (w3-setup D).
+        const start = () => document.querySelector<HTMLButtonElement>('[data-testid="onboarding-ready-start"]');
         if (IS_MOBILE && stop === "ready") {
           // A phone goes from "Where do you start?" straight to Ready (2026-11-28).
           await until("Ready", () => !!start(), 20000);

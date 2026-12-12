@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "準備完了",
-      "start": "セッションへ進む",
+      "start": "「今日」へ進む",
+      "startSession": "セッションを始める",
       "tour": "案内してもらう",
       "moreOnToday": "ほか{{count}}件は「今日」で",
       "nextSession": "次のセッション",

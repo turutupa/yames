@@ -1604,3 +1604,16 @@
   color: var(--text-primary);
 }
 
+/* ---- W7 Ready, as one stage (w3-setup D) ---- */
+.onboarding-overlay[data-mobile] .onboarding-ready-stage {
+  display: contents;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-ready-stage {
+  gap: 12px;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-ready-actions {
+  align-items: center;
+}
+.onboarding-overlay:not([data-mobile]) .onboarding-ready-actions .onboarding-btn-primary {
+  max-width: 404px;
+}

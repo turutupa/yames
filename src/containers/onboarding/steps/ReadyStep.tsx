@@ -14,9 +14,15 @@
  * at the moment it is asked.
  *
  * What stays: the Paths the first Session is built from, at their Level, as
- * the Session card's subtitle; the Session's first rows; "Go to my Session"
- * (it lands on Today); and
+ * the Session card's subtitle; the Session's first rows; the one button; and
  * "Show me around" as a quiet link under it.
+ *
+ * The button (w3-setup D, the panel 2026-12-11): on a computer, "Start my
+ * Session" closes the wizard and starts the first Session (it used to say
+ * "Go to my Session" and stop on Today, behind a second Start); the lead
+ * "Your first Session is waiting on Today." goes, since it is no longer true.
+ * On a phone the behaviour is unchanged, it lands on Today, and the label says
+ * so: "Go to Today".
  */
 import { useTranslation } from "react-i18next";
 import { useWizardEnv } from "../WizardContext";
@@ -25,6 +31,7 @@ import { defaultStart, joinTitles } from "./StartStep";
 import { stepTitle } from "../../session/TodayView";
 import { roleKey } from "../../session/todayPlan";
 import "../../../styles/onboarding-learning.css";
+import { IS_MOBILE } from "../../../platform";
 
 /** Rows of the first Session W7 shows; Today has the rest. */
 const FIRST_SESSION_ROWS = 4;
@@ -68,8 +75,13 @@ export function ReadyStep(_props: WizardStepProps) {
       <h2 className="onboarding-step-title" id="onboarding-title">
         {t("onboarding.ready.title")}
       </h2>
-      <p className="onboarding-step-subtitle">{t(returning ? "onboarding.ready.leadNext" : "onboarding.ready.lead")}</p>
+      {IS_MOBILE && (
+        <p className="onboarding-step-subtitle">{t(returning ? "onboarding.ready.leadNext" : "onboarding.ready.lead")}</p>
+      )}
 
+      {/* The Session card and its button, one stage centred in the desktop
+          card (a wrapper the phone's layout does not see: display contents). */}
+      <div className="onboarding-focal onboarding-ready-stage">
       {/* The first Session, as Today will show it: built from the Path and
           Level chosen, one press away once the wizard closes. */}
       {planSteps.length > 0 && plan && (
@@ -123,15 +135,14 @@ export function ReadyStep(_props: WizardStepProps) {
         <button
           type="button"
           className="onboarding-btn onboarding-btn-primary"
-          onClick={() => finish()}
+          onClick={() => (IS_MOBILE ? finish() : finish("session"))}
+          data-testid="onboarding-ready-start"
         >
-          {/* Named by where it goes (w3-polish, 2026-12-09; one label since
-              the mocks' panel, 2026-12-10): "Go to my Session" closes the
-              wizard onto Today, where the Session waits behind its own start
-              button; it plays nothing, and it reads the same for a new and a
-              returning player. Each locale's is no longer than its old "My
-              first Session", which fits a 360 px phone at 1.3x (wizard-fit). */}
-          {t("onboarding.ready.start")}
+          {/* Named by what it does: the desktop starts the Session; the phone
+              lands on Today, and each locale's "Go to Today" is no longer
+              than its old "Go to my Session", which fit a 360 px phone at
+              1.3x (wizard-fit). */}
+          {t(IS_MOBILE ? "onboarding.ready.start" : "onboarding.ready.startSession")}
         </button>
         {/* "Show me around": the learning tour (card #50), on a phone too. */}
         {onRequestTour && (
@@ -143,6 +154,7 @@ export function ReadyStep(_props: WizardStepProps) {
             {t("onboarding.ready.tour")}
           </button>
         )}
+      </div>
       </div>
     </div>
   );

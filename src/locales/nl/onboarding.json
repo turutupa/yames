@@ -194,7 +194,8 @@
     },
     "ready": {
       "title": "Je bent klaar",
-      "start": "Naar mijn sessie",
+      "start": "Naar Vandaag",
+      "startSession": "Mijn sessie starten",
       "tour": "Laat me rondkijken",
       "moreOnToday": "+{{count}} meer op Vandaag",
       "nextSession": "Je volgende sessie",
