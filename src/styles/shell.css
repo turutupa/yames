@@ -3280,6 +3280,65 @@ body[data-sheet-maximized] .rail {
   color: var(--accent);
 }
 
+/* The tool's own rows at the top of "⋯" (w3-polish2 items 7 and 17): a glyph,
+   the word, and on the right what is behind it ("Presets ›", "Drum ›"). */
+.header-more-menu .header-more-row {
+  min-height: 44px;
+}
+.header-more-menu .header-more-glyph,
+.header-more-menu .header-more-glyph svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+}
+.header-more-menu .header-more-label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.header-more-menu .header-more-value,
+.header-more-menu .header-more-tick {
+  flex: none;
+  margin-left: 12px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.header-more-menu .header-more-sound.open {
+  background: color-mix(in srgb, var(--text-primary) 8%, transparent);
+  color: var(--text-primary);
+}
+.header-more-menu .header-more-sound-option {
+  padding-left: 46px;
+}
+.header-more-menu .header-more-rule {
+  height: 1px;
+  margin: 6px 8px;
+  background: var(--border);
+}
+/* On a phone the menu is the mock's: the raised surface, a thumb's rows. */
+.main-window.is-mobile .header-more-menu {
+  min-width: 228px;
+  padding: 6px;
+  background: var(--bg-raised-solid, var(--bg-secondary));
+}
+.main-window.is-mobile .header-more-menu .sub-dropdown-item {
+  min-height: 44px;
+  gap: 14px;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-primary);
+}
+.main-window.is-mobile .header-more-menu .sub-dropdown-item > svg {
+  width: 18px;
+  height: 18px;
+  color: var(--text-secondary);
+}
+.main-window.is-mobile .header-more-menu .header-more-sound-option {
+  color: var(--text-secondary);
+  padding-left: 44px;
+}
+
 /* ── The band is loading ──────────────────────────────────────────────────
    A small ring, shared by the bottom bar and the jam pickers. Only ever shown
    when a load has taken longer than a blink (`JAM_LOADING_AFTER_MS`), and
@@ -3495,17 +3554,6 @@ body[data-sheet-maximized] .rail {
   color: var(--accent);
 }
 
-/* The library is not a destination, so its open state is the second accent —
-   the app's colour for "this is a different kind of thing". */
-.mobile-tab-library.active {
-  border-top-color: var(--accent-2);
-  color: var(--text-primary);
-}
-
-.mobile-tab-library.active svg {
-  color: var(--accent-2);
-}
-
 /* A newer version is out (M11).
  *
  * Six pixels on the Settings tab, and that is the whole of it: enough that
@@ -3544,13 +3592,6 @@ body[data-sheet-maximized] .rail {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.mobile-tabs-split {
-  flex: 0 0 1px;
-  align-self: center;
-  height: 26px;
-  background: var(--border);
 }
 
 /* While the click runs the furniture recedes, the same three rungs the rail
@@ -3710,34 +3751,12 @@ body[data-sheet-maximized] .rail {
   padding-bottom: 16px;
 }
 
-/* ── Seven along the bottom, and only five of them are places (M09) ────────
+/* ── Five along the bottom, always (w3-polish2 item 7) ─────────────────────
  *
- * Jam made the bar a seventh button and the first label went to "Metrono…"
- * at 360px. Shorter words are not the fix — M03d already spent that budget
- * choosing labels that fit fifteen languages in six tabs — and a smaller font
- * is not one either.
- *
- * So the two on the right of the hairline give up their words. They were
- * never destinations: the library is a sheet over whatever you are on and Zen
- * is a mode of it, neither ever carries `aria-current`, and the hairline has
- * been saying they are a different kind of thing since M03b. A musician
- * reaches for a PLACE by name — Metronome, Drill, Setlist, Jam, Settings —
- * and for these two by the glyph, the way a phone's share and search buttons
- * are reached everywhere else.
- *
- * The full names stay: `aria-label` already carries "Library" and "Zen", so
- * a screen reader hears exactly what it heard before, and the five names on
- * the left get the width back — enough for "Metronome" to be a word again.
- */
-.mobile-tab-library,
-.mobile-tab-zen {
-  flex: 0 0 44px;
-}
-
-.mobile-tab-library .mobile-tab-label,
-.mobile-tab-zen .mobile-tab-label {
-  display: none;
-}
+ * The library and Zen used to join the bar, wordless, while a tool was open
+ * (M09). The bar then changed shape inside every tool and Settings moved
+ * about 90px left under the thumb. They are in the header's "⋯" now, so the
+ * five places are the whole bar. */
 
 /* And the five share the room by what their words need rather than by
    counting to five. Equal columns are the reflex for a bottom bar, and they
@@ -4014,6 +4033,14 @@ body[data-sheet-maximized] .rail {
   font-size: 19px;
   color: var(--text-primary);
   cursor: default;
+}
+/* At 374px and under, 16px (w3-polish2 item 17): with the click's sound in
+   "⋯", "Metronome" is whole at 360 in Ember (65px) and Ivory's serif (87px).
+   A longer word (Russian, Vietnamese) still ellipsizes and keeps its title. */
+@media (max-width: 374px) {
+  .main-window.is-mobile .preset-save-area .preset-active-name--tool {
+    font-size: 16px;
+  }
 }
 
 /* ── What is left of the bar's left half on a phone (M12) ──────────────────

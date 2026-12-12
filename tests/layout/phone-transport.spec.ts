@@ -25,7 +25,7 @@ const PHONES = [
 async function openRunningSetlist(page: Page, size: { width: number; height: number }) {
   await openShot(page, "metronome", size);
   await openTool(page, "setlist");
-  await page.click(".mobile-tab-library");
+  await openPhoneLibrary(page);
   await page.waitForSelector(".sheet--library");
   await page.click(".preset-sidebar-item.setlist-item");
   await page.waitForSelector(".setlist-paragraph");
@@ -95,7 +95,7 @@ test.describe("the transport with a routine on it, on a phone", () => {
     await openShot(page, "metronome", { width: 360, height: 800 });
     await switchLanguage(page, "pt-BR");
     await openTool(page, "setlist");
-    await page.click(".mobile-tab-library");
+    await openPhoneLibrary(page);
     await page.waitForSelector(".sheet--library");
     await page.click(".preset-sidebar-item.setlist-item");
     await page.waitForSelector(".setlist-paragraph");
@@ -103,3 +103,9 @@ test.describe("the transport with a routine on it, on a phone", () => {
     await expectTransportOnScreen(page, "pt-BR @ 360");
   });
 });
+
+/** The tool's library on a phone: "⋯", then Library (w3-polish2 item 7). */
+async function openPhoneLibrary(page: Page) {
+  await page.click(".main-header .header-more-wrap > button");
+  await page.click(".header-more-menu .header-more-library");
+}
