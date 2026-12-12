@@ -10,14 +10,14 @@
 /* The button's amber "on" is the notes-aloud state, as before; it used to be
    read off `aria-pressed`, which a button that opens a menu does not carry. */
 .practice-sound[data-on] {
-  background: var(--l-btn-sel);
-  box-shadow: var(--l-btn-ring);
+  background: var(--l-btn-sel, var(--btn-sel));
+  box-shadow: var(--l-btn-ring, var(--btn-sel-ring));
 }
 .practice-sound[aria-expanded="true"] {
-  background: var(--l-btn-hover);
+  background: var(--l-btn-hover, var(--btn-tint-hover));
 }
 .practice-sound[data-on][aria-expanded="true"] {
-  background: var(--l-btn-sel);
+  background: var(--l-btn-sel, var(--btn-sel));
 }
 
 /* A 5 px caret after the word: the button opens something. Not on a phone,

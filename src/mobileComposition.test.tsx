@@ -376,7 +376,7 @@ describe("the onboarding wizard on a phone", () => {
       />,
     );
 
-    expect(await screen.findByRole("button", { name: "Go to my Session" })).toBeInTheDocument();
+    expect(await screen.findByRole("button", { name: "Go to Today" })).toBeInTheDocument();
     expect(screen.getByText("Your first Session is waiting on Today.")).toBeInTheDocument();
     // The notification prompt is the system's, asked after the click was
     // needed in the background (YamesMobilePlugin.kt), never on the first
