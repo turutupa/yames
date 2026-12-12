@@ -306,9 +306,22 @@
   background: color-mix(in srgb, var(--feedback-perfect) 14%, var(--tint-base));
 }
 
-/* Off, on a screen that grades: the same chip, now the way to set it up. */
+/* Off, on a screen that grades: the same chip, now the way to set it up.
+   It names the input that will be heard ("Scarlett 2i2"), or says "Set up
+   input" when none is listed, in a neutral chip: a fact, not a fault
+   (w3-polish2 item 2). The mic is plain; the name is the chip's ink. */
 button.context-chip-input[data-off] {
   cursor: pointer;
+  background: var(--ui-panel);
+  color: var(--text-secondary);
+}
+button.context-chip-input[data-off] .context-chip-label {
+  color: var(--text-primary);
+}
+button.context-chip-input[data-off] .context-chip-device {
+  max-width: 180px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 /* On a phone it is an icon alone, and still a thumb's width. */
 .main-window.is-mobile button.context-chip-input[data-off] {
@@ -3925,6 +3938,12 @@ body[data-sheet-maximized] .rail {
   height: auto;
   overflow: visible;
   clip-path: none;
+}
+/* A phone names no device: "Pixel 8 (built-in mic)" has no room in a 48px
+   bar, and a phone has one obvious input. The plain mic, a thumb wide, is
+   still the door (w3-polish2 item 2). */
+.main-window.is-mobile .main-header button.context-chip-input[data-off][data-device] .context-chip-label {
+  display: none;
 }
 
 /* Save, as the icon it already carries.

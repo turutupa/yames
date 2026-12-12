@@ -117,6 +117,7 @@ import type { MainView } from "./MainHeader";
 import { TitleBar } from "../../components/TitleBar";
 import { Rail } from "./Rail";
 import { MobileTabBar } from "./MobileTabBar";
+import { inputChipName } from "./inputChipName";
 import { Sheet } from "../../components/Sheet";
 import { Transport } from "./Transport";
 import { ViewTransition } from "../../components/ViewTransition";
@@ -2742,6 +2743,8 @@ export function MainWindow() {
           onSetUpInput={
             view === "today" || view === "paths" || view === "progress" ? openAudioSettings : undefined
           }
+          inputName={inputChipName(evaluation.devices, evaluation.selectedDevice)}
+          inputListed={evaluation.devicesListed}
           /* W36 item 2 — on Songs the bar carries the song, and the click's
              sound picker is not part of it: over a file that brings its own
              band the click starts off, and what it sounds like when it is on

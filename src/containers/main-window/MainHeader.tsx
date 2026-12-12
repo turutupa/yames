@@ -327,6 +327,18 @@ interface MainHeaderProps {
    */
   onSetUpInput?: () => void;
   /**
+   * Outside a Session, the input that will be heard (w3-polish2 item 2): the
+   * saved device if it is plugged in, else the system's default
+   * (`inputChipName`). Null when none is listed: then, and only then, the chip
+   * says "Set up input". "Input off" with a crossed mic read as a fault here.
+   */
+  inputName?: string | null;
+  /**
+   * The first device list has arrived. Before it, the chip is a plain mic with
+   * no word, so "Set up input" never flashes at startup.
+   */
+  inputListed?: boolean;
+  /**
    * Show the input's chip at all. Off on the learning pages for a player who
    * chose to play without grading (owner, 2026-11-18): an "Input off" there
    * reads as something wrong with a choice they made.
@@ -428,6 +440,8 @@ export function MainHeader({
   voiceEnabled = false,
   listening = false,
   onSetUpInput,
+  inputName = null,
+  inputListed = true,
   inputChip = true,
   levelMeter = false,
   soundPicker = true,
@@ -613,17 +627,32 @@ export function MainHeader({
             so the chip does not pretend to. Off, and with somewhere to set it
             up, it is the way there instead: the one place that says so. */}
         {!inputChip ? null : !listening && onSetUpInput ? (
+          /* Not listening, on a page that plans graded work: the chip is the
+             door to input setup (`data-off` keeps meaning exactly that, so
+             shell.css still shows it at every width), and it names the input
+             that will be heard rather than calling it "off" (w3-polish2
+             item 2). A neutral fact, not a fault: no crossed mic. */
           <button
             type="button"
-            className="context-chip context-chip-input"
+            className="context-chip context-chip-input context-chip-setup"
             data-off=""
+            data-device={inputName ? "" : undefined}
+            data-listing={!inputListed ? "" : undefined}
             data-testid="header-input-off"
             onClick={onSetUpInput}
-            aria-label={`${t("transport.inputOff")}. ${t("transport.setUpInput")}`}
-            title={t("transport.setUpInput")}
+            aria-label={
+              inputName
+                ? `${t("transport.inputNamed", { name: inputName })}. ${t("transport.setUpInput")}`
+                : t("transport.setUpInput")
+            }
+            title={inputName ? t("transport.inputNamed", { name: inputName }) : t("transport.setUpInput")}
           >
-            <MicIcon off />
-            <span className="context-chip-label">{t("transport.inputOff")}</span>
+            <MicIcon />
+            {inputName ? (
+              <span className="context-chip-label context-chip-device">{inputName}</span>
+            ) : inputListed ? (
+              <span className="context-chip-label">{t("transport.setUpInput")}</span>
+            ) : null}
           </button>
         ) : (
           !IS_MOBILE && (
