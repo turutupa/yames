@@ -10,6 +10,7 @@ import { DatabaseSync } from "node:sqlite";
 import { Env, appDataDir, canSudo, freeDisplay, seedSettings, startNvidiaX } from "./lib/env.mjs";
 import { Driver } from "./lib/webdriver.mjs";
 import { Player, renderTake } from "./lib/player.mjs";
+import { clickNext } from "./journeys/flows.mjs";
 import {
   FIRST_PATH,
   SECOND_PATH,
@@ -26,6 +27,13 @@ import {
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = resolve(here, "..", "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The tempo the tempo stepper shows (the next Take's BPM on a ready screen or a result). */
+async function readyBpm(d, timeoutMs = 20000) {
+  const read = `const b = document.querySelector('[data-testid="session-tempo-stepper"] b'); const n = b ? b.textContent.trim() : ''; return /^\\d+$/.test(n) ? Number(n) : null;`;
+  if (!(await d.waitFor(read, timeoutMs))) throw new Error("the tempo stepper shows no BPM");
+  return Number(await d.exec(read));
+}
 /** A result that met its bar: the pass leads with its closest call (UX audit SES-3). */
 // A pass heads its result "Passed · Needs …" (acceptance pass 2; it was "Closest to the bar").
 const PASSED = /PASS MARK MET|PASSED · /i;
@@ -356,10 +364,8 @@ const player = new Player(env);
 async function playTake(d, exercise, style, label, { band = false, again = false } = {}) {
   // From a result, Go again starts the count-in by itself (UX audit SES-4):
   // the player is armed before the press, and the press is the start.
-  const m = again
-    ? await d.waitText(/Go again, (?:up to )?(\d+) BPM/)
-    : await d.waitText(/Start(?: take)?, (\d+) BPM/);
-  const bpm = Number(m[1]);
+  await d.waitText(again ? /Go again/ : /Start take/);
+  const bpm = await readyBpm(d);
   const take = renderTake({
     bpm,
     notes: exercise.notes,
@@ -380,8 +386,8 @@ async function playTake(d, exercise, style, label, { band = false, again = false
   // The app's PipeWire threads exist once its streams are open (see Env).
   env.promoteAudioThreads();
   try {
-    // "Start, 80 BPM" when the player chose to play without grading.
-    await d.clickText(again ? /^Go again/ : /^Start(?: take)?, \d+ BPM/, { timeoutMs: 20000 });
+    // The play button reads "Start take" (also when the player chose to play without grading).
+    await d.clickText(again ? /^Go again/ : /^Start take/, { timeoutMs: 20000 });
   } catch (e) {
     const why = await d.exec(`const b = document.querySelector('[data-testid="session-big"]');
       return { phase: document.querySelector('[data-testid="session-take"]')?.dataset.phase ?? null, big: b?.innerText,
@@ -407,12 +413,12 @@ async function playTake(d, exercise, style, label, { band = false, again = false
     await sleep(500);
   }
   check(`${label}: the Take ends by itself at its last bar`, endedItself,
-    endedItself ? "" : `still playing 6 s after the last bar; pressing End take (see README, known bugs); ` +
+    endedItself ? "" : `still playing 6 s after the last bar; pressing Stop (see README, known bugs); ` +
       `the player heard ${heard?.clicksHeard} of ${heard?.expectedClicks} clicks and stopped on ${heard?.endedBy}; ` +
       `the capture lost ${heard?.captureLostMs} ms of audio`);
-  if (!endedItself) await d.clickText(/^End take$/).catch(() => {});
+  if (!endedItself) await d.clickText(/^Stop(\n|$)/).catch(() => {});
   try {
-    await d.waitText(/Go again|Move on|Next|Finish the Session/i, 30000);
+    await d.waitText(/Go again|Next|Finish the Session/i, 30000);
   } catch (e) {
     await shot(d, `stuck-${label}`);
     throw e;
@@ -505,12 +511,13 @@ async function scenarioPlacement() {
     check(`Today's first block is "Find your level" on ${first.exercise.title}`,
       /Find your level/i.test(plan) && plan.includes(first.exercise.title), firstLines(plan, /What's in it/i, 8));
     await startSession(d, 5);
-    const m = await d.waitText(/Start take, (\d+) BPM/, 20000);
+    await d.waitText(/Start take/, 20000);
+    const startBpm = await readyBpm(d);
     const { page, hit } = await exerciseHere(d);
     const onFirst = hit?.path.id === first.path.id && hit?.exercise.id === first.exercise.id;
-    check("placement starts at the bottom of its climb", Number(m[1]) === ladder[0],
-      `${m[1]} BPM, the climb ${ladder.join(" → ")}`);
-    info.placement = { exercise: first.exercise.title, pathId: first.path.id, startBpm: Number(m[1]), ladder };
+    check("placement starts at the bottom of its climb", startBpm === ladder[0],
+      `${startBpm} BPM, the climb ${ladder.join(" → ")}`);
+    info.placement = { exercise: first.exercise.title, pathId: first.path.id, startBpm, ladder };
     if (!hit) {
       check(`the first Session is placement on ${first.path.title}'s first Exercise`, false, page.slice(0, 300));
       return;
@@ -525,7 +532,7 @@ async function scenarioPlacement() {
       PASSED.test(good.text) && row?.passed === 1 && row?.path_id === first.path.id,
       row ? `${row.path_id}/${row.exercise_id} at ${row.bpm}, evenness ${fmt(row.facts.measures.evenness)}` : "no row");
     check("placement: the next Take offered is the next tempo of the climb",
-      new RegExp(`Go again, (up to )?${ladder[1]} BPM`, "i").test(good.text), firstLines(good.text, /Go again|Next|Move on/i));
+      /Go again/.test(good.text) && (await readyBpm(d)) === ladder[1], `${firstLines(good.text, /Go again|Next/i)}; the stepper shows ${await readyBpm(d).catch(() => "?")} BPM`);
     info.placementTake = row?.facts?.measures;
     await d.leaveSession();
     await d.waitText(/How long have you got/, 15000);
@@ -548,15 +555,16 @@ async function scenarioSession() {
   const d = await launchApp();
   try {
     await startSession(d, 5);
-    const m = await d.waitText(/Start take, (\d+) BPM/, 20000);
+    await d.waitText(/Start take/, 20000);
+    const startBpm = await readyBpm(d);
     const { page, hit } = await exerciseHere(d);
     check("a returning 5-minute Session starts on a graded Exercise",
       !!hit && hit.exercise.grading === "graded",
-      hit ? `${hit.path.id}/${hit.exercise.id} at ${m[1]} BPM` : page.slice(0, 300));
+      hit ? `${hit.path.id}/${hit.exercise.id} at ${startBpm} BPM` : page.slice(0, 300));
     if (!hit) return;
     const { exercise, path } = hit;
     const ceilingKey = `${path.id}/${exercise.id}`;
-    info.session = { exercise: exercise.title, pathId: path.id, startBpm: Number(m[1]) };
+    info.session = { exercise: exercise.title, pathId: path.id, startBpm };
     info.neck_session = await neckKind(d);
 
     // 1. The first bar fluffed (80 ms of scatter), the rest clean: the Take's
@@ -651,11 +659,13 @@ async function scenarioSession() {
 
 /** Slower or Faster on a Take's ready screen until it reads `target` BPM. */
 async function setTakeTempo(d, target) {
-  let bpm = Number((await d.waitText(/Start take, (\d+) BPM/, 20000))[1]);
+  await d.waitText(/Start take/, 20000);
+  let bpm = await readyBpm(d);
   for (let i = 0; i < 20 && bpm !== target; i++) {
-    await d.clickText(bpm > target ? /^Slower$/ : /^Faster$/);
+    // The stepper's - / + are aria-disabled at the end of the ladder: nothing to press then.
+    if (!(await d.clickTestId(bpm > target ? "session-slower" : "session-faster", 1500).then(() => true, () => false))) break;
     await sleep(400);
-    const next = Number((await d.waitText(/Start take, (\d+) BPM/))[1]);
+    const next = await readyBpm(d);
     if (next === bpm) break; // at the end of the ladder
     bpm = next;
   }
@@ -786,7 +796,7 @@ async function scenarioWarmup() {
     check("warm-up: Restart plays from the top, the clock full again", st.isPlaying === true && after > before,
       `playing ${st.isPlaying}, clock ${before} -> ${after}`);
 
-    check("warm-up: Next is a link while it runs", await click("session-next-link"));
+    check("warm-up: Next is there while it runs", (await click("session-next-link")) || (await click("session-skip")));
     await sleep(1500);
     st = await d.invoke("get_state");
     const pip = await d.exec(`return document.querySelector('.session-pips .session-pip')?.dataset.state ?? null`);
@@ -843,7 +853,7 @@ async function scenarioTwoPaths() {
     const played = new Set();
     for (let step = 0; step < 12 && played.size < 2; step++) {
       // A Take to play, or a timed step (the warm-up) to start and move past.
-      const m = await d.waitText(/Start take, (\d+) BPM|Start warm-up|Start (?:the (?:jam|ramp|finisher)|your turn)|Next: |Finish the Session/, 20000);
+      const m = await d.waitText(/Start take|Start warm-up|Start (?:the (?:jam|ramp|finisher)|your turn)|Next: |Finish the Session/, 20000);
       if (/Finish the Session/.test(m[0])) break;
       if (/^Start (?:warm-up|the |your turn)/.test(m[0])) {
         // A timed step waits for its Start: nothing plays and the clock holds
@@ -862,7 +872,7 @@ async function scenarioTwoPaths() {
         continue;
       }
       if (m[0].startsWith("Next: ")) {
-        await d.clickText(/^Next: /);
+        await clickNext(d);
         continue;
       }
       const { hit } = await exerciseHere(d);
@@ -873,7 +883,7 @@ async function scenarioTwoPaths() {
       await playTake(d, hit.exercise, "good", `two paths: ${hit.path.id}/${hit.exercise.id}`);
       played.add(hit.path.id);
       // On: the next step, past "Go again" (placement's pass tempo, a climb).
-      await d.clickText(/^Next: |^Move on$|^Finish the Session$/i);
+      await d.clickText(/^Finish the Session$/i, { timeoutMs: 1500 }).catch(() => clickNext(d));
     }
     const rows = takesSince(t0);
     const paths = [...new Set(rows.map((r) => r.path_id))];
@@ -904,13 +914,14 @@ async function scenarioFourFingers() {
     await d.clickText(/^Alternate Picking/);
     await d.clickText(/Even eighths on one string/);
     await d.clickIn(/Four fingers, one string/, /^Play this$/);
-    let m = await d.waitText(/Start take, (\d+) BPM/, 20000);
-    for (let i = 0; i < 10 && Number(m[1]) < target; i++) {
-      await d.clickText(/^Faster$/);
+    await d.waitText(/Start take/, 20000);
+    let bpm = await readyBpm(d);
+    for (let i = 0; i < 10 && bpm < target; i++) {
+      await d.clickTestId("session-faster");
       await sleep(400);
-      m = await d.waitText(/Start take, (\d+) BPM/);
+      bpm = await readyBpm(d);
     }
-    check(`${title}: the Take is set to ${target} BPM`, Number(m[1]) === target, `${m[1]} BPM`);
+    check(`${title}: the Take is set to ${target} BPM`, bpm === target, `${bpm} BPM`);
     info.neck_fourFingers = await neckKind(d);
     const good = await playTake(d, exercise, "good", "four fingers at 80");
     const row = takesOf(exercise.id).at(-1);
@@ -947,7 +958,7 @@ function patchSettings(changes) {
  *    by itself, on the system default, say so, and the Take must be heard.
  * 2. Settings → Practice → "Grade my playing": "Just play" (grading off,
  *    2026-11-18): the Session never turns the input on and never mentions it,
- *    Start reads "Start, N BPM", the result says "Played, not graded", and the
+ *    Start reads "Start take" (no "graded"), the result says "Played, not graded", and the
  *    row is kept as ungraded practice that moves no clean tempo.
  * 3. Not decided yet ("ask", a player from before the choice): the ready
  *    screen asks, nothing is turned on, and "Just play" starts the Take.
@@ -967,7 +978,7 @@ async function scenarioInputOff() {
   let d = await launchApp();
   try {
     await openIt(d);
-    await d.waitText(/Start take, (\d+) BPM/, 30000);
+    await d.waitText(/Start take/, 30000);
     const note = await d
       .exec(`return document.querySelector('[data-testid="session-input-on"]')?.innerText ?? null`)
       .catch(() => null);
@@ -989,7 +1000,7 @@ async function scenarioInputOff() {
   d = await launchApp();
   try {
     await openIt(d);
-    await d.waitText(/Start, (\d+) BPM/, 30000);
+    await d.waitText(/Start take/, 30000);
     const on = await d.invoke("get_evaluation_state");
     check("ungraded: the Session does not turn the input on", on === false, `listening ${on}`);
     const inputWords = await d
@@ -1014,7 +1025,7 @@ async function scenarioInputOff() {
   d = await launchApp();
   try {
     await openIt(d);
-    await d.waitText(/Start take, (\d+) BPM · graded/, 30000);
+    await d.waitText(/Start take · graded/, 30000);
     const on = await d.invoke("get_evaluation_state");
     check("ask: nothing is turned on before the player answers", on === false, `listening ${on}`);
     const both = await d
@@ -1068,7 +1079,7 @@ async function scenarioBluesBand() {
     await d.clickText(/^Blues and Pentatonics/);
     await d.clickText(/Chord tones: A7, D7 and E7/);
     await d.clickIn(/A on every downbeat/, /^Play this$/);
-    await d.waitText(/Start take, (\d+) BPM/, 20000);
+    await d.waitText(/Start take/, 20000);
     const banded = await d.exec(`return document.querySelector('[data-testid="session-band"] input')?.value ?? null`);
     check(`${title}: the Take shows its band`, banded !== null);
     // The virtual sound card is not an interface the app knows, so it is a
@@ -1122,11 +1133,12 @@ async function scenarioBluesBand() {
     await d.clickText(/Chord tones: A7, D7 and E7/);
     await d.clickIn(/A on every downbeat/, /^Play this$/);
     // At the tempo of the Takes above, so the two sets compare.
-    let m = await d.waitText(/Start take, (\d+) BPM/, 20000);
-    for (let i = 0; i < 10 && Number(m[1]) > good.bpm; i++) {
-      await d.clickText(/^Slower$/);
+    await d.waitText(/Start take/, 20000);
+    let bpm = await readyBpm(d);
+    for (let i = 0; i < 10 && bpm > good.bpm; i++) {
+      await d.clickTestId("session-slower");
       await sleep(400);
-      m = await d.waitText(/Start take, (\d+) BPM/);
+      bpm = await readyBpm(d);
     }
     await setBand(d, "0");
 
@@ -1146,7 +1158,7 @@ async function scenarioBluesBand() {
 
 /** A good take on whatever the Take screen holds: it must be heard and pass. */
 async function goodTakeHeard(d, label, { again = false } = {}) {
-  await d.waitText(again ? /Go again, (?:up to )?(\d+) BPM/ : /Start take, (\d+) BPM/, 20000);
+  await d.waitText(again ? /Go again/ : /Start take/, 20000);
   // The input starts once the last Session's end has finished (stop, report,
   // save): a few seconds on a busy machine. How long, for the record; a
   // minute is "never".
@@ -1193,7 +1205,7 @@ async function scenarioRestart() {
     // 1. Today, Start, Exit at once, Start at once.
     await d.clickText(/^5$/);
     await d.clickText(/^Start(\n|$)/);
-    await d.waitText(/Start take, (\d+) BPM/, 20000);
+    await d.waitText(/Start take/, 20000);
     await d.leaveSession();
     await backToToday();
     await d.clickText(/^Start(\n|$)/);
@@ -1392,7 +1404,7 @@ async function scenarioNeck() {
     await d.clickText(/^Alternate Picking/);
     await d.clickText(/Even eighths on one string/);
     await d.clickIn(/Four fingers, one string/, /^Play this$/);
-    await d.waitText(/Start take, (\d+) BPM/, 20000);
+    await d.waitText(/Start take/, 20000);
     info.neck = { kind: await neckKind(d), takes: [] };
     // When each frame the neck drew began, and the page's own animation frames
     // (the display's rate as the webview serves it), read off the stage.

@@ -292,6 +292,9 @@ for (const scene of ["coach-take-order", "coach-take-order-runway", "coach-next-
     expect(s.renders.TakeOrder ?? 0, `TakeOrder rendered in ${s.commits} commits`).toBe(0);
     expect(s.renders.CoachNote ?? 0, `CoachNote rendered in ${s.commits} commits`).toBe(0);
     expect(s.renders.CoachLine ?? 0, `CoachLine rendered in ${s.commits} commits`).toBe(0);
+    // w3-attempt v3 item 9: the transport cluster (memo, primitive props) holds still while the Take runs.
+    const cluster = rendersOf(s, "TransportCluster");
+    expect(cluster, `TransportCluster rendered ${cluster} times in ${s.commits} commits`).toBe(0);
   });
 }
 
@@ -313,6 +316,9 @@ test("coach-loop: a loop running holds a Take's rules, and the coach's note neve
   expect(strip, `OverviewStrip rendered ${strip} times in ${s.commits} commits`).toBeLessThanOrEqual(Math.ceil(s.commits * 0.75));
   expect(s.renders.CoachNote ?? 0, `CoachNote rendered in ${s.commits} commits`).toBe(0);
   expect(s.renders.CoachLine ?? 0, `CoachLine rendered in ${s.commits} commits`).toBe(0);
+  // w3-attempt v3 item 9: the loop's cluster holds still too.
+  const cluster = rendersOf(s, "TransportCluster");
+  expect(cluster, `TransportCluster rendered ${cluster} times in ${s.commits} commits`).toBe(0);
 });
 
 /*

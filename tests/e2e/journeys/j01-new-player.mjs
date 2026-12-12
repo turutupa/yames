@@ -242,11 +242,11 @@ export default {
 
     await J.step("first-session-ready", {
       press: "Start",
-      expect: "The placement's ready screen: \"New here? A short climb…\", the honest line about what the coach can hear, \"Start take, N BPM\"",
+      expect: "The placement's ready screen: \"New here? A short climb…\", the honest line about what the coach can hear, \"Start take\" with the tempo on the stepper",
     }, async (s) => {
       await d.clickText(/^Start(\n|$)/);
       await inSession(d);
-      const text = await d.waitText(/Start take, \d+ BPM|Just play/, 30000).then(() => w.settle());
+      const text = await d.waitText(/Start take|Just play/, 30000).then(() => w.settle());
       s.check("the climb is explained", /short climb|Find your level/i.test(text), linesFrom(text, /climb|Find your level/i, 2));
       s.check("the coach says what it can hear", /listening for|can't hear/i.test(text), linesFrom(text, /listening for|can't hear/i, 1));
     });

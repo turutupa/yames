@@ -2,8 +2,8 @@
 // Today, reads the line and the plan, starts, meets the coach's note before a
 // Take, plays a good Take, one that slips in one place, a sloppy one, loops the
 // first bar, moves on, reads the recap, and goes back to Today and Progress.
-import { AppWorld, PASSED, linesFrom } from "./harness.mjs";
-import { inSession, nextTakeOrRecap, finishSession, neckPlacement, resultNumbers, extrasAgree, heldAgrees, oneTakeAgrees, evennessOfRow, evennessOnPage } from "./flows.mjs";
+import { AppWorld, PASSED, linesFrom, readyBpm } from "./harness.mjs";
+import { clickNext, inSession, nextTakeOrRecap, finishSession, neckPlacement, resultNumbers, extrasAgree, heldAgrees, oneTakeAgrees, evennessOfRow, evennessOnPage } from "./flows.mjs";
 
 /** Finding 5's check on a ready screen: the neck framed on its slot, clear of the BEAT row, Watch / Sound and the note. */
 async function checkNeck(s, d, w, where) {
@@ -82,7 +82,7 @@ async function checkNumbers(s, d, row, { held = true } = {}) {
 export default {
   name: "practice-day",
   title: "A practice day: Today, the coach before and after Takes, a loop, the recap, Today and Progress again",
-  covers: "Today's line and plan; the ready note; good / slipped / sloppy Takes and their notes (finding, bar strip, fact line); Loop the first bar; Go again / Move on; the recap; Today after; Progress",
+  covers: "Today's line and plan; the ready note; good / slipped / sloppy Takes and their notes (finding, bar strip, fact line); Loop the first bar; Go again / Next; the recap; Today after; Progress",
   minutes: 16,
   /** @param {import('./harness.mjs').Journey} J @param {AppWorld} w */
   async run(J, w) {
@@ -104,7 +104,7 @@ export default {
       s.keep("pillStart", first);
       // Finding 18 (d): the guitarist is silent here, so by the rule the chip says No signal until it hears something.
       s.keep("pillStartSilent", { words: first.words, noSignalAt: first.noSignalAt });
-      await d.waitText(/Start take, \d+ BPM/, 30000);
+      await d.waitText(/Start take/, 30000);
       const here = await w.exerciseHere();
       if (!here) throw new Error("no shipped Exercise on the first Take screen");
       const t0 = Date.now() - 1000;
@@ -183,7 +183,7 @@ export default {
     let take = null;
     await J.step("ready-before-a-take", {
       press: "Skip any warm-up or timed block until a Take's ready screen",
-      expect: "The ready screen: the Exercise, its tempo, \"Start take, N BPM\", the coach line (why this, the cue), the honest line about what it can hear",
+      expect: "The ready screen: the Exercise, its tempo, \"Start take\" with the tempo on the stepper, the coach line (why this, the cue), the honest line about what it can hear",
     }, async (s) => {
       const where = await nextTakeOrRecap(d, w);
       if (where !== "take") throw new Error(`no Take in today's plan (reached ${where})`);
@@ -192,7 +192,8 @@ export default {
       const text = await w.settle();
       s.keep("exercise", `${take.path.id}/${take.exercise.id} ${take.exercise.title}`);
       s.check("the coach says what it can and cannot hear", /I'm listening for|can't hear/i.test(text), linesFrom(text, /listening for|can't hear/i, 1));
-      s.check("Start take names its tempo", /Start take, \d+ BPM/.test(text));
+      const stepperBpm = await readyBpm(d, 5000).catch(() => null);
+      s.check("the stepper shows the tempo", Number.isFinite(stepperBpm) && /Start take/.test(text), `stepper ${stepperBpm} BPM`);
       // The control for finding 5: the first ready screen was always fine.
       await checkNeck(s, d, w, "the first ready screen");
     });
@@ -201,7 +202,7 @@ export default {
     let good;
     await J.step("good-take-result", {
       press: "Start take; the guitarist plays a good Take (1.5 ms of scatter)",
-      expect: "The result: \"Pass mark met\" / \"Passed\", the coach's note (what decided it, the bar strip, one fact line: N of N notes heard, extras), \"Was this grade fair?\", Go again up to the next rung",
+      expect: "The result: \"Pass mark met\" / \"Passed\", the coach's note (what decided it, the bar strip, one fact line: N of N notes heard, extras), \"Was this grade fair?\", Go again with the stepper at the next rung",
     }, async (s) => {
       let during = null;
       good = await w.playGood(take.exercise, { journey: J, during: async () => { during = await chipOverTime(s, d, 40, 150, { shotsAt: [2, 30], tag: "pill-take" }); } });
@@ -225,7 +226,7 @@ export default {
         `"${held} bars in a row held" with ${notJudged.join(", ") || "none"} not judged`);
       await checkNumbers(s, d, row);
       s.check("the Take ended by itself", good.endedItself);
-      s.check("the next button is Go again (up a rung) or Move on", /Go again|Move on|Next:/.test(good.text), linesFrom(good.text, /Go again|Move on|Next:/, 1));
+      s.check("the next button is Go again (the stepper up a rung) or Next", /Go again|Next/.test(good.text), linesFrom(good.text, /Go again|Next/, 1));
     });
 
     let slipped;
@@ -233,7 +234,7 @@ export default {
       press: "Go again; the guitarist slips the tune's first bar on every other round (±60 ms)",
       expect: "The note names the place: \"Bar 1 of the tune slipped on N of M rounds\" (or the pattern), the direction if measured, the bar strip marks the slipped bars, \"Loop the first bar\" is offered beside the tempo controls",
     }, async (s) => {
-      slipped = await w.playTake(take.exercise, "slipped", { startRe: /^Go again/, bpmRe: /Go again, (?:up to )?(\d+) BPM/ });
+      slipped = await w.playTake(take.exercise, "slipped", { startRe: /^Go again/, bpmRe: /Go again/ });
       const row = w.takesSince(t0).at(-1);
       s.keep("take", AppWorld.takeSummary(row));
       s.check("the note names where it slipped", /slipped on \d+ of \d+ rounds|caught you on \d+ of \d+ rounds|Bar \d+: slipped/i.test(slipped.text),
@@ -268,7 +269,7 @@ export default {
       await d.clickText(/^Stop the loop$/, { timeoutMs: 10000 });
       const text = await w.settle();
       s.check("no Take was saved by the loop", w.takesSince(t0).length === before);
-      s.check("the Session is back on a ready or result screen", /Go again|Start take|Move on|Next:/.test(text), linesFrom(text, /Go again|Start take|Move on|Next:/, 1));
+      s.check("the Session is back on a ready or result screen", /Go again|Start take|Next/.test(text), linesFrom(text, /Go again|Start take|Next/, 1));
       s.keep("afterLine", linesFrom(text, /In the loop/i, 1));
       await checkNeck(s, d, w, "after Stop the loop (1 of 3)");
     });
@@ -307,11 +308,12 @@ export default {
     });
 
     await J.step("move-on", {
-      press: "Move on / Next (whatever moves the Session forward from here)",
+      press: "Next (whatever moves the Session forward from here)",
       expect: "The Session's next block, or the end of the Session",
     }, async (s) => {
-      const hit = await d.clickText(/^(Move on|Next: .*|Finish the Session)$/, { timeoutMs: 10000 });
-      s.keep("pressed", hit);
+      const hit = await d.clickText(/^Finish the Session$/, { timeoutMs: 1500 }).catch(() => null);
+      if (!hit) await clickNext(d);
+      s.keep("pressed", hit ?? "Next");
       await w.settle();
       const pill = await chipNow(d);
       s.keep("pill", pill);
@@ -323,7 +325,7 @@ export default {
     });
 
     await J.step("recap", {
-      press: "Skip the remaining blocks (Skip / Next) and press Finish the Session",
+      press: "Skip the remaining blocks (Next) and press Finish the Session",
       expect: "\"Session done\": what moved, when things come back, \"Did today's grades feel fair?\", \"Next session, N min\", Back to Today; no streak talk (DESIGN 6.1: never a streak)",
     }, async (s) => {
       const text = await finishSession(d, w);
@@ -425,7 +427,7 @@ export default {
       });
       if (!J.here) {
         J.note(`neck round ${round}: the Exercise on screen is not one the guitarist knows; skipped it.`);
-        await d.clickText(/^Skip this(\n|$)/, { timeoutMs: 5000 }).catch(() => {});
+        await clickNext(d, 5000).catch(() => {});
         continue;
       }
       while (J.neck.loop < 3 && !J.aborted) {
@@ -460,14 +462,14 @@ export default {
       if (J.neck.moveOn < 3 && !J.aborted && J.here) {
         const k = J.neck.moveOn + 1;
         await J.step(`neck-after-move-on-${k}`, {
-          press: "Start take; the guitarist plays a good Take; Move on (or Next)",
+          press: "Start take; the guitarist plays a good Take; Next",
           expect: "The next Take's ready screen; the neck in its slot, above the BEAT row, clear of Watch / Sound and the coach's note",
         }, async (s) => {
           // From the ready screen: a good Take, then Move on. If the screen is still a result
           // (the loop above returns to the ready screen), Go again plays it.
           const onReady = await d.exec(`return document.querySelector('[data-testid="session-take"]')?.dataset.phase === 'ready'`).catch(() => false);
           await w.playGood(J.here.exercise, { journey: J, tries: 2, again: !onReady });
-          await d.clickText(/^(Move on|Next: .*)$/, { timeoutMs: 10000 });
+          await clickNext(d);
           await w.settle();
           const ready = await d.exec(`return document.querySelector('[data-testid="session-take"]')?.dataset.phase === 'ready'`).catch(() => false);
           if (!ready) {

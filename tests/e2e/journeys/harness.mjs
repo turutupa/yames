@@ -18,6 +18,13 @@ import { Player, renderTake } from "../lib/player.mjs";
 import { FIRST_PATH, SECOND_PATH, barTicks, exerciseOnScreen, loadPath, takeBars, withVariant } from "../lib/exercises.mjs";
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** The tempo the tempo stepper shows (the next Take's BPM on a ready screen or a result). */
+export async function readyBpm(d, timeoutMs = 20000) {
+  const read = `const b = document.querySelector('[data-testid="session-tempo-stepper"] b'); const n = b ? b.textContent.trim() : ''; return /^\\d+$/.test(n) ? Number(n) : null;`;
+  if (!(await d.waitFor(read, timeoutMs))) throw new Error("the tempo stepper shows no BPM");
+  return Number(await d.exec(read));
+}
 export const PASSED = /PASS MARK MET|PASSED · /i;
 const ON_SCREEN_PATHS = [loadPath(FIRST_PATH), loadPath(SECOND_PATH), loadPath("blues-pentatonics")];
 
@@ -231,10 +238,10 @@ export class AppWorld {
    * Arm the guitarist, press the Take's start (`startRe`), play `style`, and
    * wait for the result screen. Returns { bpm, text, heard, endedItself }.
    */
-  async playTake(exercise, style, { startRe = /^(Start(?: take)?, \d+ BPM|Go again)/, bpmRe = /(?:Start(?: take)?|Go again), (?:up to )?(\d+) BPM/, seed, during, startTestId } = {}) {
+  async playTake(exercise, style, { startRe = /^(Start take|Go again)/, bpmRe = /Start take|Go again/, seed, during, startTestId } = {}) {
     const d = this.d;
-    const m = await d.waitText(bpmRe, 30000);
-    const bpm = Number(m[1]);
+    await d.waitText(bpmRe, 30000);
+    const bpm = await readyBpm(d);
     const take = renderTake({
       bpm,
       notes: exercise.notes,
@@ -261,7 +268,7 @@ export class AppWorld {
       }
       await sleep(250);
     }
-    if (!endedItself) await d.clickText(/^End take$/).catch(() => {});
+    if (!endedItself) await d.clickText(/^Stop(\n|$)/).catch(() => {});
     // The result screen, in any language.
     await d.waitFor(`return !!document.querySelector('[data-testid="session-result"]') || /didn.t catch enough/i.test(document.body.innerText)`, 60000);
     const text = await this.settle();
@@ -279,7 +286,7 @@ export class AppWorld {
     let r;
     for (let i = 0; i < tries; i++) {
       const useAgain = again || i > 0;
-      r = await this.playTake(exercise, "good", { ...(useAgain ? { startRe: /^Go again/, bpmRe: /Go again, (?:up to )?(\d+) BPM/ } : {}), during });
+      r = await this.playTake(exercise, "good", { ...(useAgain ? { startRe: /^Go again/, bpmRe: /Go again/ } : {}), during });
       r.attempts = i + 1;
       if (!/didn.t catch enough/i.test(r.text)) return r;
       journey?.note(`A good Take on ${exercise.title} was not caught (attempt ${i + 1}; ${r.heard?.captureLostMs ?? "?"} ms of capture lost, load ${readFileSync("/proc/loadavg", "utf8").split(" ")[0]}); played again.`);
