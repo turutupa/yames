@@ -7186,6 +7186,12 @@ button.session-input-chip:hover {
   .main-window:not(.is-mobile) .session-body:is([data-phase="playing"], [data-phase="ready"], [data-phase="listening"], [data-phase="looping"], [data-phase="timedReady"], [data-phase="timed"]) > .practice-neck {
     margin-block: auto;
   }
+  /* The band is still the body's last row, but its own `margin-top: auto`
+     took a third of the free height, so the neck sat high (38 px above, 64
+     under at 2560x1440, w3-int). The neck's two margins split it alone. */
+  .main-window:not(.is-mobile) .session-body:is([data-phase="playing"], [data-phase="ready"], [data-phase="listening"], [data-phase="looping"], [data-phase="timedReady"], [data-phase="timed"]) > .practice-neck ~ .session-dock {
+    margin-top: 0;
+  }
   .main-window:not(.is-mobile) .practice-neck .practice-beats {
     gap: clamp(12px, calc(0.125 * var(--neck-sp, 0px)), 16px);
   }
@@ -8001,6 +8007,11 @@ button.session-input-chip:hover {
   .session-transport-ask {
     grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
   }
+  /* The play slot is under 340 px here: its key hint ran under the label
+     ("Start take" over "Space" at 620, w3-int). The label keeps the room. */
+  .session-page .session-transport .session-big > kbd {
+    display: none;
+  }
 }
 /* The view's entrance (`fade-scale`, fill-mode both in shell.css) leaves an
    identity transform on the Session's page once it has finished, and a
@@ -8043,6 +8054,14 @@ button.session-input-chip:hover {
 .session-dock > .session-runway-notes.session-dock-left {
   flex-wrap: nowrap;
   align-items: stretch;
+}
+/* Where the band is `display: contents` (a phone, a narrow window) the notes
+   are a row of the Session's column, and their 260 px basis (a width, in the
+   old action row) became a height that took the picture's room (w3-int: a
+   325 px Runway and 240 px of nothing under the cue at 412x915; a 94 px neck
+   on the Runway's ready screen at 620x780). In the band's grid it is moot. */
+.session-dock > .session-runway-notes.session-dock-left {
+  flex: 0 1 auto;
 }
 .session-compact > .session-compact-bpm {
   order: -1;

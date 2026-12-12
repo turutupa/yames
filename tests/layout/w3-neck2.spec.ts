@@ -1,5 +1,5 @@
 import { test, expect, type Page } from "@playwright/test";
-import { MOBILE_URL, openShot, optInNeck3d } from "./fits";
+import { MOBILE_URL, openShot, optInNeck3d, settleAnimations } from "./fits";
 
 /**
  * w3-neck2 (fw-shots/w3-neck2/mocks, panel approved): the Take's picture on a 32-inch window and on a
@@ -37,11 +37,24 @@ test.describe("A1: the neck's slot at D", () => {
     expect(dot.width).toBeGreaterThanOrEqual(17);
   });
 
-  test("at 1920x1080 the slot keeps the 720 px it had", async ({ page }) => {
+  // w3-attempt's band is 208 px at D (its SPEC), so at 1920x1080 the column has
+  // 619 px for the slot, not the 720 it had: the slot takes all of it, held to
+  // 720, and nothing is left empty around it (w3-int; the owner decides
+  // whether a 1080 p window should give the band less).
+  test("at 1920x1080 the slot takes the column's free height, up to 720 px", async ({ page }) => {
     await openShot(page, "w3-neck-scale-playing", HD);
+    await settleAnimations(page);
     const slot = await box(page, ".session-body > .practice-neck");
     expect(slot.height).toBeLessThanOrEqual(720.5);
-    expect(slot.height).toBeGreaterThanOrEqual(700);
+    const free = await page.evaluate(() => {
+      const body = document.querySelector(".session-body")!;
+      const gap = parseFloat(getComputedStyle(body).rowGap) || 0;
+      const head = document.querySelector('[data-testid="practice-head"]')!.getBoundingClientRect();
+      const dock = document.querySelector(".session-body > .session-dock")!.getBoundingClientRect();
+      return dock.top - head.bottom - 2 * gap;
+    });
+    expect(slot.height).toBeGreaterThanOrEqual(Math.min(720, free) - 1);
+    expect(slot.height).toBeGreaterThanOrEqual(600);
   });
 });
 
@@ -179,7 +192,21 @@ test.describe("A3: a phone's Take", () => {
       expect(sw.y + sw.height).toBeLessThanOrEqual(bar.y + bar.height + 1);
       expect(sw.height, "a thumb tall").toBeGreaterThanOrEqual(43);
       const picture = await box(page, scene.includes("runway") ? '[data-testid="runway"]' : ".session-body > .practice-neck");
-      expect(picture.height, "the picture's height").toBeGreaterThanOrEqual(480);
+      // The room is what the Session's column has left over the fixed block
+      // (w3-attempt) once the head (w3-sizes' larger phone text) and the cue
+      // have theirs: the picture takes all of it, and that is at least half the
+      // screen. It was a flat 480 px before the cluster and the 14 px floor
+      // (the neck now 467 at 412x915; the Runway was 325, under a 260 px
+      // band basis, w3-int).
+      expect(picture.height, "the picture's height").toBeGreaterThanOrEqual(915 / 2);
+      const slack = await page.evaluate(() => {
+        const body = document.querySelector(".session-body")!;
+        const rows = [...body.querySelectorAll<HTMLElement>(":scope > *, :scope > .session-dock > *")].filter(
+          (e) => getComputedStyle(e).display !== "contents" && getComputedStyle(e).position !== "fixed" && e.getBoundingClientRect().height > 0,
+        );
+        return body.getBoundingClientRect().bottom - Math.max(...rows.map((e) => e.getBoundingClientRect().bottom));
+      });
+      expect(slack, "room left unused under the column").toBeLessThanOrEqual(2);
     });
   }
 

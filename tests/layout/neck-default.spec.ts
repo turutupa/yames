@@ -308,6 +308,23 @@ for (const theme of ["ember", "obsidian", "ivory"]) {
     // A missed note as it is judged: the last note behind the hit line, made a
     // miss, with the lane held still; its number against its own fill, read
     // off the screen (the past's shade included, where it reaches).
+    // The scene is ready as the Take starts, its first note at the line: wait
+    // until the lane has carried a few past it (w3-int: one theme in three
+    // got there first, by timing).
+    await expect
+      .poll(
+        () =>
+          page.evaluate(() => {
+            const lanes = document.querySelector(".runway-lanes")!.getBoundingClientRect();
+            const hit = document.querySelector(".runway-hit")!.getBoundingClientRect().left;
+            return [...document.querySelectorAll<HTMLElement>(".runway-note:not([data-probe])")].filter((n) => {
+              const b = n.getBoundingClientRect();
+              return b.right < hit - 2 && b.left > lanes.left + 1 && (n.textContent ?? "").trim().length > 0;
+            }).length;
+          }),
+        { timeout: 10_000 },
+      )
+      .toBeGreaterThanOrEqual(3);
     await page.evaluate(() => {
       window.requestAnimationFrame = () => 0;
     });
@@ -349,6 +366,9 @@ for (const theme of ["ember", "ivory"]) {
     await openShot(page, "session-playing", LAPTOP, theme);
     const sw = page.locator('[data-testid="practice-view"]');
     await expect(sw).toHaveAttribute("data-locked", "");
+    // Read as it rests: the lock's colours ease in (button's transition), and
+    // the scene can be ready inside it (w3-int).
+    await sw.evaluate((el) => Promise.all(el.getAnimations({ subtree: true }).map((a) => a.finished.catch(() => undefined))));
     const st = await sw.evaluate((el) => {
       const cs = getComputedStyle(el);
       const on = el.querySelector("button[data-on]")!;
