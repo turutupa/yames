@@ -91,6 +91,27 @@ test.describe("w3-polish2 A on a phone", () => {
         expect(fits, "label and second line inside the button").toBe(true);
         await noSidewaysScroll(page, `Path ${at}`);
       });
+
+      test(`Paths list: "In my Paths" wears the neutral tag, not the accent (${at})`, async ({ page }) => {
+        // Final panel (designer #2): the mock's plain tag; the accent competed with Continue under it.
+        await openShot(page, "phone-paths-mix", size, theme);
+        await settleAnimations(page);
+        const tags = page.locator('.session-path-card .session-tag[data-badge="subscribed"]');
+        expect(await tags.count()).toBeGreaterThan(0);
+        const looks = await tags.evaluateAll((els) => {
+          const probe = document.createElement("span");
+          probe.className = "session-tag";
+          els[0].parentElement!.appendChild(probe);
+          const plain = getComputedStyle(probe);
+          const want = { color: plain.color, border: plain.borderTopColor, bg: plain.backgroundColor };
+          probe.remove();
+          return els.map((el) => {
+            const cs = getComputedStyle(el);
+            return { color: cs.color === want.color, border: cs.borderTopColor === want.border, bg: cs.backgroundColor === want.bg };
+          });
+        });
+        for (const l of looks) expect(l).toEqual({ color: true, border: true, bg: true });
+      });
     }
   }
 });

@@ -718,12 +718,14 @@
   color: var(--l-tone-text);
   border-color: color-mix(in srgb, var(--l-tone) 50%, transparent);
 }
-/* Following a Path is the accent's, not the pass colour's: a green tag read
-   as a grade, and sat off the palette in Ember (acceptance P2-9). */
+/* Following a Path wears the neutral tag, as the mock drew it (w3-polish2
+   final panel, designer #2): never the pass colour's green, which read as a
+   grade (acceptance P2-9), and no longer the accent, which competed with the
+   card's orange Continue under it. The base .session-tag style, said here so
+   the hook stays. */
 .session-tag[data-badge="subscribed"] {
-  color: var(--l-amber);
-  border-color: color-mix(in srgb, var(--l-amber) 50%, transparent);
-  background: color-mix(in srgb, var(--l-amber) 10%, transparent);
+  color: var(--l-quiet);
+  border-color: var(--l-line2);
 }
 .session-glass {
   background: var(--l-panel);
