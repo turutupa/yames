@@ -36,6 +36,8 @@ import {
   removalShown,
   subscribeFinisherRemoval,
 } from "./finisherRemove";
+import { mineKeyOf, removeMine, undoMine } from "./mineRemove";
+import type { MineRemoved } from "./mineRemove";
 import "../../styles/session.css";
 
 /** The staggered entrance the mocks give each block. */
@@ -128,6 +130,8 @@ function PlanRow({
   onRemove,
   removeBusy = false,
   startHeld = false,
+  onRemoveMine,
+  removeMineHeld = false,
 }: {
   step: PlanStep;
   index: number;
@@ -147,6 +151,10 @@ function PlanRow({
   removeBusy?: boolean;
   /** The plan is still settling (pol4: the added exercises being built): the row's Start waits. */
   startHeld?: boolean;
+  /** A YOUR EXERCISE row (w3-polish2 #179 item 8): "Remove from today", its own press beside the row. */
+  onRemoveMine?: () => void;
+  /** A run is going, or the added exercises are still being built: the button is there, and waits. */
+  removeMineHeld?: boolean;
 }) {
   const { t } = useTranslation();
   const pathTitle = showPath ? pathTitleOf(step, paths) : null;
@@ -245,7 +253,30 @@ function PlanRow({
       </button>
     </span>
   ) : null;
-  const side = swap ?? remove;
+  // w3-polish2 #179 item 8: the player's own exercise has its "Remove from
+  // today" in the same cell; it leaves today, and stays in My exercises.
+  const removeMine = onRemoveMine ? (
+    <span className="session-plan-swapcell">
+      <button
+        type="button"
+        className="session-swap-btn session-remove-btn"
+        aria-label={t("session.today.mineRemoveLabel", { title: stepTitle(step, t) })}
+        disabled={removeMineHeld}
+        data-testid={`today-mine-remove-${index}`}
+        onClick={(e) => {
+          e.stopPropagation();
+          if (e.detail > 1) return;
+          onRemoveMine();
+        }}
+        onKeyDown={(e) => e.stopPropagation()}
+      >
+        <span className="session-swap-btn-word" aria-hidden="true">
+          {t("session.today.finisherRemove")}
+        </span>
+      </button>
+    </span>
+  ) : null;
+  const side = swap ?? remove ?? removeMine;
   if (onStart) {
     return (
       <li ref={rowRef} className="session-plan-row" data-swap={side ? "" : undefined}>
@@ -447,6 +478,42 @@ export function TodayView({
   const isFinisherRow = (step: PlanStep) =>
     !!finisher && step.kind === "jam" && "jamId" in step && step.jamId === finisher.jamId;
 
+  // w3-polish2 #179 item 8: "Remove from today" on a YOUR EXERCISE row. The
+  // same write as My exercises' "Take off today" (`mineRemove.ts`), a receipt
+  // without the title (the row has just gone from above it), and Undo for the
+  // same day. Held while a run is going or the added exercises are built.
+  const [mineRemoved, setMineRemoved] = useState<MineRemoved | null>(null);
+  const [mineFailed, setMineFailed] = useState(false);
+  const mineBusy = useRef(false);
+  const mineUndoRef = useRef<HTMLButtonElement>(null);
+  const mineHeld = removeHeld || chosenPending;
+  const clockNow = () => (typeof todayNow === "function" ? todayNow() : Date.now());
+  const pressRemoveMine = async (key: string) => {
+    if (mineBusy.current || phaseNow.current !== "idle") return;
+    mineBusy.current = true;
+    try {
+      const done = await removeMine(key, clockNow());
+      setMineFailed(done === "failed");
+      setMineRemoved(done === "failed" ? null : done);
+    } finally {
+      mineBusy.current = false;
+    }
+  };
+  const pressUndoMine = async () => {
+    if (!mineRemoved || mineBusy.current) return;
+    mineBusy.current = true;
+    try {
+      const done = await undoMine(mineRemoved, clockNow());
+      setMineFailed(done === "failed");
+      if (done !== "failed") setMineRemoved(null);
+    } finally {
+      mineBusy.current = false;
+    }
+  };
+  useEffect(() => {
+    if (mineRemoved) mineUndoRef.current?.focus();
+  }, [mineRemoved]);
+
   return (
     <div className="session-page session-today-page" data-testid="today" data-neck3d={neck3d}>
       <div className="session-today" data-steps={steps.length}>
@@ -584,6 +651,11 @@ export function TodayView({
                   onRemove={!removeHeld && isFinisherRow(step) ? removeFinisher : undefined}
                   removeBusy={removeBusy}
                   startHeld={chosenPending}
+                  onRemoveMine={(() => {
+                    const key = mineKeyOf(step, session.chosenToday);
+                    return key ? () => void pressRemoveMine(key) : undefined;
+                  })()}
+                  removeMineHeld={mineHeld}
                 />
               ))}
             </ol>
@@ -684,6 +756,28 @@ export function TodayView({
                     void pressRemoveUndo();
                   }}
                   data-testid="today-finisher-remove-undo"
+                >
+                  {t("coachTools.undo.generic")}
+                </button>
+              )}
+            </div>
+          )}
+          {/* w3-polish2 #179 item 8: what "Remove from today" on your own exercise did, with Undo. */}
+          {!removeHeld && (mineRemoved || mineFailed) && (
+            <div className="session-footnote session-mine-removed" role="status" data-testid="today-mine-removed">
+              <span className="session-why">
+                {t(mineFailed ? "session.myExercises.notSaved" : "session.today.mineRemoved")}
+              </span>
+              {mineRemoved && (
+                <button
+                  ref={mineUndoRef}
+                  type="button"
+                  className="session-link"
+                  onClick={(e) => {
+                    if (e.detail > 1) return;
+                    void pressUndoMine();
+                  }}
+                  data-testid="today-mine-undo"
                 >
                   {t("coachTools.undo.generic")}
                 </button>

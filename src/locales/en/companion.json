@@ -10,10 +10,11 @@
     "weekly": {
       "label": "Your week, from the coach",
       "kick": "Your week · {{from}} to {{to}}",
+      "allTime": "All time",
       "say": {
         "ungraded": "That week: {{sessions}} Sessions, {{minutes}} minutes of playing, Exercises played: {{exercises}}.",
         "ungradedLeftOut": "That week, leaving out your own exercises and Takes marked not fair: {{sessions}} Sessions, {{minutes}} minutes of playing, Exercises played: {{exercises}}.",
-        "held": "No clean tempo moved that week, over {{sessions}} Sessions.",
+        "held": "No clean tempo moved that week.",
         "benchOnly": "No clean tempo moved that week, and the benchmark Take is more even than on day {{fromDay}}.",
         "one": "One clean tempo moved that week.",
         "oneAndBench": "One clean tempo moved that week, and the benchmark Take is more even than on day {{fromDay}}.",
