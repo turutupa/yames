@@ -57,7 +57,15 @@ for (const size of [
     await page.waitForTimeout(1600);
     const watch = page.locator('[data-testid="practice-watch"]');
     const sound = page.locator('[data-testid="practice-sound"]');
-    await expect(sound).toHaveAttribute("aria-pressed", "true");
+    // Sound opens a menu (w3-setup E2); its check item holds the notes-aloud state.
+    await expect(sound).toHaveAttribute("aria-haspopup", "menu");
+    await sound.click();
+    await expect(page.getByTestId("practice-notes-aloud")).toHaveAttribute("aria-checked", "true");
+    await insideViewport(page, '[data-testid="practice-sound-menu"]', `Sound menu at ${size.width}px`, size);
+    // Every row can be pressed: nothing (the neck's slot, the map) clips or covers it.
+    expect(await notHitTestable(page, '[data-testid="practice-sound-menu"] [role^="menuitem"]')).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByTestId("practice-sound-menu")).toHaveCount(0);
     await expect(watch).toHaveAttribute("data-sound", "");
     await insideViewport(page, '[data-testid="practice-sound"]', `Sound at ${size.width}px`, size);
     expect(await notHitTestable(page, '[data-testid="practice-sound"]')).toEqual([]);
@@ -110,7 +118,11 @@ test("Sound off: Watch is the silent preview again, and loops until stopped", as
   await openShot(page, "session-neck-sweep", { width: 1400, height: 900 });
   const sound = page.locator('[data-testid="practice-sound"]');
   await sound.click();
-  await expect(sound).toHaveAttribute("aria-pressed", "false");
+  const aloud = page.getByTestId("practice-notes-aloud");
+  await aloud.click();
+  await expect(aloud).toHaveAttribute("aria-checked", "false");
+  await page.keyboard.press("Escape");
+  await expect(page.getByTestId("practice-sound-menu")).toHaveCount(0);
   const watch = page.locator('[data-testid="practice-watch"]');
   await expect(watch).not.toHaveAttribute("data-sound", "");
   await watch.click();
