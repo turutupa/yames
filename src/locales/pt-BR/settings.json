@@ -62,7 +62,7 @@
       "betaHint": "Recurso experimental — o comportamento pode mudar entre versões",
       "beta": "Beta",
       "brain": "Modelo do coach",
-      "brainHint": "Um modelo neste computador pode pôr com as próprias palavras as notas de Ouvir das ferramentas. As notas de uma sessão e as respostas de Perguntar continuam sendo do próprio app; Desligado deixa todas as notas como do app.",
+      "brainHint": "Padrão e Studio põem com as próprias palavras as notas de Ouvir das ferramentas, neste computador. As notas de uma sessão e as respostas de Perguntar continuam iguais.",
       "brainOffHint": "Sem modelo: todas as notas são do próprio app",
       "brainStandard": "Padrão",
       "brainStandardHint": "Qwen3 4B. ~2,5 GB de download, ~4 GB de RAM em uso. Roda na CPU se você não tiver GPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Respostas",
         "voice": "Voz",
-        "suggestions": "Sugestões",
+        "suggestions": "Toques",
         "notebook": "Caderno",
         "tools": "Nas ferramentas"
       },

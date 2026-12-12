@@ -62,7 +62,7 @@
       "betaHint": "實驗性功能——行為可能隨版本而改變",
       "beta": "測試版",
       "brain": "教練模型",
-      "brainHint": "這台電腦上的模型可以用自己的話改寫工具裡「聆聽」的筆記。課程的筆記和「提問」的回答仍由應用程式自己給出；關閉後，所有筆記都由應用程式自己給出。",
+      "brainHint": "標準和工作室會在這台電腦上，用自己的話改寫工具裡「聆聽」的筆記。課程的筆記和「提問」的回答保持不變。",
       "brainOffHint": "無模型：所有筆記都由應用程式自己給出",
       "brainStandard": "標準",
       "brainStandardHint": "Qwen3 4B。下載約 2.5 GB，執行時約 4 GB 記憶體。沒有 GPU 時在 CPU 上執行。",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "回答",
         "voice": "語音",
-        "suggestions": "建議",
+        "suggestions": "主動提醒",
         "notebook": "筆記本",
         "tools": "在工具裡"
       },

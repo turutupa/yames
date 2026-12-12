@@ -62,7 +62,7 @@
       "betaHint": "Experimental — behaviour may change between builds",
       "beta": "Beta",
       "brain": "Coach model",
-      "brainHint": "A model on this computer may put the tools' Listen notes in its own words. A Session's notes and Ask's answers stay the app's own; Off keeps every note the app's.",
+      "brainHint": "Standard and Studio put the tools' Listen notes in their own words, on this computer. A Session's notes and Ask's answers stay the same.",
       "brainOffHint": "No model: every note is the app's own",
       "brainStandard": "Standard",
       "brainStandardHint": "Qwen3 4B. ~2.5 GB download, ~4 GB RAM while running. Runs on the CPU if you have no GPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Answers",
         "voice": "Voice",
-        "suggestions": "Suggestions",
+        "suggestions": "Nudges",
         "notebook": "Notebook",
         "tools": "In the tools"
       },

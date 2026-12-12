@@ -62,7 +62,7 @@
       "betaHint": "Sperimentale — il comportamento può cambiare tra una build e l'altra",
       "beta": "Beta",
       "brain": "Modello del coach",
-      "brainHint": "Un modello su questo computer può riscrivere con parole sue le note di Ascolta degli strumenti. Le note di una sessione e le risposte di Chiedi restano quelle proprie dell'app; Spento lascia all'app ogni nota.",
+      "brainHint": "Standard e Studio riscrivono con parole loro le note di Ascolta degli strumenti, su questo computer. Le note di una sessione e le risposte di Chiedi restano le stesse.",
       "brainOffHint": "Nessun modello: ogni nota è dell'app",
       "brainStandard": "Standard",
       "brainStandardHint": "Qwen3 4B. ~2,5 GB da scaricare, ~4 GB di RAM in uso. Funziona sulla CPU se non hai una GPU.",
@@ -152,7 +152,7 @@
       "groups": {
         "answers": "Risposte",
         "voice": "Voce",
-        "suggestions": "Suggerimenti",
+        "suggestions": "Spunti",
         "notebook": "Taccuino",
         "tools": "Negli strumenti"
       },
