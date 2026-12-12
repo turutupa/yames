@@ -391,6 +391,31 @@ export async function openTool(page: Page, id: "beat" | "drill" | "setlist" | "j
 }
 
 /**
+ * Ivory's body face set as wide as Windows and Android set it, on any machine.
+ *
+ * Ivory asks for Georgia, which this Linux does not have: it sets Liberation
+ * Serif (Times' metrics, narrow), while Windows sets Georgia and an Android
+ * phone Noto Serif, both much wider. Four layout tests passed here and failed
+ * on the RTX for that alone (2026-12-11). DejaVu Serif, wider than either,
+ * stands in; where Georgia exists it is used. The same stand-in as
+ * wizard-fit.spec.ts. A no-op in any other theme.
+ */
+export async function widenIvory(page: Page) {
+  await page.evaluate(async () => {
+    const root = document.documentElement;
+    if (root.dataset.theme !== "ivory") return;
+    const wide = "'Georgia', 'DejaVu Serif', 'Noto Serif', serif";
+    root.style.setProperty("--font-family", wide);
+    root.style.setProperty("--font-body", wide);
+    document.body.style.fontFamily = wide;
+    await document.fonts.ready;
+    // One frame for the restyle, one for anything that measured itself (a
+    // ResizeObserver) to settle.
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+  });
+}
+
+/**
  * Let the learning side's entrance animations (`.session-rise`, `.session-fade`)
  * land, so a measurement sees where things rest rather than where they rise
  * from.

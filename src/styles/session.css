@@ -7830,6 +7830,28 @@ button.session-input-chip:hover {
     width: 150px;
   }
 }
+/* The phone's stepper keeps the mock's rect (150 or 164 x 44) and its two
+   44 px thumbs, so "80 BPM" has 62 to 76 px between them: on one line it took
+   77 in Ember and 92 in Ivory (BPM in Georgia), and the + ran out of its box,
+   in Ivory past the window's edge (int2, the RTX gate 2026-12-11). On a phone
+   the unit sits under the number, as a stepper's label does. */
+@media (max-width: 480px) {
+  .session-tempo-num {
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 0;
+  }
+  .session-tempo-num b {
+    width: auto;
+    min-width: 2ch;
+    text-align: center;
+    font-size: 24px;
+  }
+  .session-tempo-num small {
+    line-height: 1;
+  }
+}
 
 /* The compact ready note in the band (card #188, SPEC "The compact ready
    note"): a 3 px rule and no box, the headline at 20 px, chips 32 px at 13 px
